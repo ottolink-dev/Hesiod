@@ -27,7 +27,7 @@ namespace hesiod
  *
  * It never takes the keyboard focus; the library forwards the keys to it
  * (key()) and closes it on a click elsewhere, Escape or the window going
- * inactive.
+ * inactive. A right-click inside it does nothing.
  */
 class PaletteFlyoutCard : public QWidget
 {
@@ -65,6 +65,11 @@ public:
 
   /// What a click on a node's row does.
   void pick(const QString &node_type);
+
+signals:
+  /// The card closed, whatever closed it. The library listens to this one
+  /// signal so the rail never stays marked for a card that is gone.
+  void dismissed();
 
 protected:
   void enterEvent(QEnterEvent *event) override;

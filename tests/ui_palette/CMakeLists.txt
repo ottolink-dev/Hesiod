@@ -1,31 +1,17 @@
 # Regression tests for the interface scale and the node palette sidebar.
 #
-# Deliberately built from the handful of sources under test rather than by
-# linking the application: both live behind plain value types (no HesiodApplication,
-# no OpenCL, no node registry), so the test binary compiles in seconds and the
-# tests cannot accidentally depend on a running application context.
+# Linked against hesiod_core like the integration tests under Hesiod/, rather
+# than built from a hand-picked list of sources: the sidebar now draws through
+# the shared motion clock, the node_palette/ widgets and gui_utils, and a
+# hand-kept list fell behind the application and broke the link. The tests
+# still construct only the widgets under test (no HesiodApplication, no
+# OpenCL, no node registry), so they cannot depend on a running application
+# context. Run with QT_QPA_PLATFORM=offscreen to keep the windows off screen.
 
 set(TARGET hesiod_ui_palette_test)
 
-set(HESIOD_SRC ${CMAKE_CURRENT_SOURCE_DIR}/../../Hesiod)
-
-add_executable(
-  ${TARGET}
-  main.cpp
-  ${HESIOD_SRC}/src/app/ui_scale.cpp
-  ${HESIOD_SRC}/src/gui/widgets/node_widgets/node_palette_sidebar.cpp
-  ${HESIOD_SRC}/src/gui/widgets/dialogs/scrollable_dialog.cpp
-  ${HESIOD_SRC}/src/logger.cpp
-  ${HESIOD_SRC}/include/hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp
-  ${HESIOD_SRC}/include/hesiod/gui/widgets/dialogs/scrollable_dialog.hpp)
-
-set_target_properties(${TARGET} PROPERTIES AUTOMOC ON)
-
-target_include_directories(${TARGET} PRIVATE ${HESIOD_SRC}/include)
+add_executable(${TARGET} main.cpp)
 
 find_package(Qt6 REQUIRED COMPONENTS Test)
 
-target_link_libraries(${TARGET} PRIVATE Qt6::Core Qt6::Widgets Qt6::Test
-                                        spdlog::spdlog nlohmann_json::nlohmann_json)
-
-target_compile_features(${TARGET} PRIVATE cxx_std_20)
+target_link_libraries(${TARGET} PRIVATE hesiod_core Qt6::Test)

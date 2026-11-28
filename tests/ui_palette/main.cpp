@@ -624,10 +624,12 @@ void test_flyout_geometry()
   style.icon_size = 44;
   style.rail_padding = 18;
 
-  // an inventory big enough that one category cannot fit on the test screen
+  // an inventory big enough that one category cannot fit on the test screen,
+  // its nodes directly on the category: under a sub-category the first card
+  // would hold a single row
   std::map<std::string, std::string> inventory;
   for (int i = 0; i < 120; ++i)
-    inventory["Node" + std::to_string(i)] = "Primitive/Coherent";
+    inventory["Node" + std::to_string(i)] = "Primitive";
 
   NodePaletteSidebar sidebar(inventory, sample_colors(), style);
   sidebar.resize(240, 300); // a short, narrow panel
@@ -673,6 +675,60 @@ void test_flyout_geometry()
               scroll->widget()->height() <= scroll->viewport()->height(),
           "categories that do not fit can be scrolled to");
   }
+
+  sidebar.hide();
+}
+
+void test_flyout_close_paths()
+{
+  section("sidebar: every way the flyout closes clears the rail");
+
+  NodePalettePalette style;
+  style.animations = false;
+
+  NodePaletteSidebar sidebar(sample_inventory(), sample_colors(), style);
+  sidebar.resize(240, 600);
+  sidebar.show();
+  QApplication::processEvents();
+
+  sidebar.open_category(0);
+  QApplication::processEvents();
+
+  PaletteFlyoutCard  *card = sidebar.flyout_card();
+  CategoryRailButton *button = sidebar.button_at(0);
+  check(card != nullptr && card->is_open(), "the flyout opened");
+  if (!card || !button)
+    return;
+
+  QTest::mouseClick(card, Qt::RightButton, Qt::NoModifier, card->rect().center());
+  QApplication::processEvents();
+  check(card->is_open(), "a right-click inside the card keeps it open");
+  check(sidebar.open_category_index() == 0 && button->is_open(),
+        "after a right-click inside the card the rail still marks its category");
+
+  // the card closing on its own, not through the library
+  card->dismiss();
+  QApplication::processEvents();
+  check(sidebar.open_category_index() == -1,
+        "the card closing on its own clears the open category");
+  check(!button->is_open(), "the card closing on its own lets the rail button rest");
+
+  sidebar.open_category(0);
+  QApplication::processEvents();
+  QTest::keyClick(&sidebar, Qt::Key_Escape);
+  QApplication::processEvents();
+  check(!card->is_open() && !button->is_open() && sidebar.open_category_index() == -1,
+        "Escape closes the card and clears the rail");
+
+  sidebar.open_category(0);
+  QApplication::processEvents();
+  const std::vector<std::string> types = sidebar.node_types_at(0);
+  if (!types.empty())
+    card->pick(QString::fromStdString(types.front()));
+  QApplication::processEvents();
+  check(!types.empty() && !card->is_open() && !button->is_open() &&
+            sidebar.open_category_index() == -1,
+        "picking a node closes the card and clears the rail");
 
   sidebar.hide();
 }
@@ -1175,6 +1231,7 @@ int main(int argc, char *argv[])
   test_node_creation_signal();
   test_search();
   test_flyout_geometry();
+  test_flyout_close_paths();
   test_animation_toggle();
   test_hover_quick_leave();
   test_restyle();

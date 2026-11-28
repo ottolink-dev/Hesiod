@@ -442,7 +442,10 @@ bool NodePaletteSidebar::eventFilter(QObject *watched, QEvent *event)
     break;
 
   case QEvent::WindowDeactivate:
-    if (watched == this->window())
+    // a platform that hands the activation to the card as it shows (the
+    // offscreen one, some window managers) must not close it right away
+    if (watched == this->window() &&
+        !qobject_cast<PaletteFlyoutCard *>(QApplication::activeWindow()))
       this->close_flyout();
     break;
 
@@ -675,10 +678,18 @@ void NodePaletteSidebar::open_category(int index)
   button->set_open(true);
 
   if (!this->flyout)
+  {
     this->flyout = new PaletteFlyoutCard(
         this->style,
         [this](const QString &node_type) { this->emit_for_type(node_type); },
         this->window());
+    // however the card closes, by a pick, a click elsewhere, Escape or on its
+    // own, the rail follows it from this one place
+    this->connect(this->flyout,
+                  &PaletteFlyoutCard::dismissed,
+                  this,
+                  &NodePaletteSidebar::close_flyout);
+  }
 
   this->watch_application(true);
 

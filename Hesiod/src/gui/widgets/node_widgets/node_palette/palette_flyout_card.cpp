@@ -257,6 +257,8 @@ void PaletteFlyoutCard::dismiss()
     this->appear_t.set(0.0);
     this->hide();
   }
+
+  Q_EMIT this->dismissed();
 }
 
 void PaletteFlyoutCard::enterEvent(QEnterEvent *event)
@@ -393,15 +395,12 @@ void PaletteFlyoutCard::mouseMoveEvent(QMouseEvent *event)
 
 void PaletteFlyoutCard::mousePressEvent(QMouseEvent *event)
 {
-  if (event->button() == Qt::RightButton)
+  // only the left button acts on a row; a right-click leaves the card open
+  if (event->button() != Qt::LeftButton)
   {
-    this->dismiss();
     event->accept();
     return;
   }
-
-  if (event->button() != Qt::LeftButton)
-    return;
 
   const int row = this->row_at_pos(event->position());
   if (row < 0 || row >= static_cast<int>(this->rows.size()))
@@ -482,9 +481,10 @@ void PaletteFlyoutCard::paint_row(QPainter     &painter,
                         std::round(row_rect.center().y() - np::flyout_icon * 0.5),
                         np::flyout_icon,
                         np::flyout_icon);
-  // a sub-list wears its own glyph, a node its category's
+  // every row wears the glyph of its top-level category, like the rail, a
+  // sub-list's row as much as the nodes inside it
   const QString glyph_of = row.submenu
-                               ? row.submenu->title
+                               ? row.submenu->category
                                : (this->current_node ? this->current_node->category
                                                      : QString());
   draw_node_glyph(painter, icon_box, ink, row.icon, glyph_of);

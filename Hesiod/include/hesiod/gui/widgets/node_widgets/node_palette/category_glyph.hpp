@@ -34,7 +34,8 @@ int category_glyph_shape(const QString &category);
  * search results both draw through it.
  *
  * @param node_type the node, or a sub-category's path for a sub-list's row
- * @param category the top-level category (or the sub-category's own name)
+ * @param category the top-level category, for a sub-list's row as well, so
+ *        every level of a category wears the glyph it has on the rail
  */
 void draw_node_glyph(QPainter      &painter,
                      const QRectF  &box,
