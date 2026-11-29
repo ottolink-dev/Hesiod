@@ -32,6 +32,7 @@ StartAction::StartAction(const QString &label,
   this->setAccessibleName(label);
   this->setCursor(Qt::PointingHandCursor);
   this->setFocusPolicy(Qt::StrongFocus);
+  this->setProperty("hsdFocusRadius", ss::row_radius);
   this->setFixedHeight(ss::action_height);
   this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
   this->setAttribute(Qt::WA_Hover);

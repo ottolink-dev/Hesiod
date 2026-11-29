@@ -1,6 +1,7 @@
 /* Copyright (c) 2025 Otto Link. Distributed under the terms of the GNU General
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
+#include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <algorithm>
@@ -21,6 +22,8 @@ ToggleSwitch::ToggleSwitch(QWidget *parent)
   this->setCheckable(true);
   this->setCursor(Qt::PointingHandCursor);
   this->setFixedSize(38, 22);
+  this->setProperty("hsdArrowKeys", true);                   // Left and Right are its own
+  this->setProperty("hsdFocusRadius", this->height() / 2.0); // a pill
 
   QObject::connect(this,
                    &QAbstractButton::toggled,
@@ -36,6 +39,32 @@ ToggleSwitch::ToggleSwitch(QWidget *parent)
 }
 
 void ToggleSwitch::sync() { this->travel.set(this->isChecked() ? 1.0 : 0.0); }
+
+void ToggleSwitch::keyPressEvent(QKeyEvent *event)
+{
+  switch (event->key())
+  {
+  case Qt::Key_Left:
+  case Qt::Key_Right:
+  {
+    // Left is off, Right is on; already there, the key is still the switch's
+    const bool want = event->key() == Qt::Key_Right;
+    if (this->isChecked() != want)
+      this->click();
+    event->accept();
+    return;
+  }
+
+  case Qt::Key_Up:
+  case Qt::Key_Down:
+    event->ignore(); // walks the rows; QAbstractButton would treat it as Tab
+    return;
+
+  default:
+    break;
+  }
+  QAbstractButton::keyPressEvent(event);
+}
 
 void ToggleSwitch::paintEvent(QPaintEvent *)
 {

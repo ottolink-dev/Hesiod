@@ -34,6 +34,7 @@ constexpr int press_in = 70;
 constexpr int press_out = 180;
 constexpr int focus_in = 150;
 constexpr int focus_out = 130;
+constexpr int focus_glide = 170; // the focus ring, from a control to the next
 constexpr int popup_in = 190;
 constexpr int popup_out = 130;
 constexpr int tip_dwell = 500;

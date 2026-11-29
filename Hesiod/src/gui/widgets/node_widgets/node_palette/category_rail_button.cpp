@@ -30,6 +30,7 @@ CategoryRailButton::CategoryRailButton(const QString            &category,
   this->setFocusPolicy(Qt::TabFocus);
   this->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
   this->setAttribute(Qt::WA_Hover, true);
+  this->setProperty("hsdArrowKeys", true); // Right opens the card, Left closes it
 
   this->surface = this->style.surface;
 
@@ -108,6 +109,13 @@ void CategoryRailButton::keyPressEvent(QKeyEvent *event)
     if (this->open)
       this->click();
     event->accept();
+    return;
+
+  case Qt::Key_Up:
+  case Qt::Key_Down:
+    // walks the categories (the open card takes these first); QAbstractButton
+    // would treat them as Tab
+    event->ignore();
     return;
 
   default:

@@ -10,7 +10,7 @@ namespace hesiod
 
 // Pill switch replacing the bare checkbox. The knob is thrown across on toggle
 // -- a little past its seat, then home -- unless UI animations are off or the
-// switch is not shown yet.
+// switch is not shown yet. Left turns it off, Right on.
 class ToggleSwitch final : public QAbstractButton
 {
 public:
@@ -22,6 +22,7 @@ public:
 protected:
   void paintEvent(QPaintEvent *event) override;
   void enterEvent(QEnterEvent *event) override;
+  void keyPressEvent(QKeyEvent *event) override;
   void leaveEvent(QEvent *event) override;
   void mousePressEvent(QMouseEvent *event) override;
   void mouseReleaseEvent(QMouseEvent *event) override;

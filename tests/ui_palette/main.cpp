@@ -28,11 +28,13 @@
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QGridLayout>
 #include <QPushButton>
 
 #include "hesiod/app/ui_scale.hpp"
 #include "hesiod/gui/widgets/controls/control_tones.hpp"
 #include "hesiod/gui/widgets/dialogs/start_screen/brand_mark.hpp"
+#include "hesiod/gui/widgets/shell/focus_navigator.hpp"
 #include "hesiod/gui/widgets/utils/fractional_repaint_filter.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_flyout_card.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_tree_node.hpp"
@@ -1038,6 +1040,42 @@ void render_brand()
   check(image.save(fname), ("rendered " + fname).toStdString());
 }
 
+// Arrows the focused control has no use for move the focus to the control in
+// that direction, by place on screen.
+void test_focus_navigator()
+{
+  section("focus navigator: arrows between buttons");
+
+  FocusNavigator::install(*qApp);
+
+  QWidget      window;
+  QGridLayout *grid = new QGridLayout(&window);
+  QPushButton *b[2][2];
+  for (int r = 0; r < 2; ++r)
+    for (int c = 0; c < 2; ++c)
+    {
+      b[r][c] = new QPushButton(QString("%1%2").arg(r).arg(c), &window);
+      grid->addWidget(b[r][c], r, c);
+    }
+  window.resize(240, 120);
+  window.show();
+  window.activateWindow();
+  check(QTest::qWaitForWindowActive(&window), "the test window becomes active");
+  QApplication::processEvents();
+
+  b[0][0]->setFocus(Qt::OtherFocusReason);
+  QApplication::processEvents();
+
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Right);
+  check(b[0][1]->hasFocus(), "Right moves to the button on the right");
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Down);
+  check(b[1][1]->hasFocus(), "Down moves to the button below");
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Left);
+  check(b[1][0]->hasFocus(), "Left moves to the button on the left");
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Left);
+  check(b[1][0]->hasFocus(), "an arrow with nothing beyond leaves the focus");
+}
+
 void render_reference_images()
 {
   section("sidebar: rendered references");
@@ -1281,6 +1319,7 @@ int main(int argc, char *argv[])
   test_real_dpi();
   render_reference_images();
   render_brand();
+  test_focus_navigator();
 
   std::cout << "\n" << (g_failures == 0 ? "ALL PASSED" : "FAILURES") << ": "
             << g_failures << " failing check(s)\n";

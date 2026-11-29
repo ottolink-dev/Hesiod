@@ -70,6 +70,7 @@ ExampleTile::ExampleTile(const QString &title,
 {
   this->setCursor(Qt::PointingHandCursor);
   this->setFocusPolicy(Qt::StrongFocus);
+  this->setProperty("hsdFocusRadius", ss::tile_radius);
   this->setAttribute(Qt::WA_Hover);
   this->setAccessibleName(title);
   this->source = load_preview(preview_path, ss::tile_preview_width);

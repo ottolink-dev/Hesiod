@@ -4,7 +4,7 @@
 #pragma once
 #include <QtGlobal>
 
-// Shared by the shell's transient pieces (HsdMenu, PopupEntrance, StatusLine):
+// Shared by the shell's pieces (HsdMenu, PopupEntrance, StatusLine, FocusRing):
 // their lengths and ratios, in logical pixels. Their durations are in
 // motion.hpp with the others.
 namespace hesiod::shell
@@ -33,5 +33,22 @@ constexpr qreal status_rise = 4.0; // how far below its place a message starts
 constexpr int   status_width_hint = 240;   // preferred width in the status bar
 constexpr int   status_min_width = 40;     // narrowest it gets
 constexpr int   status_height_padding = 8; // added to the font height
+
+// --- keyboard focus (FocusNavigator, FocusRing)
+constexpr int   focus_ring_gap = 3;     // between the control and its outline
+constexpr qreal focus_ring_inset = 1.0; // the outline's line, inside the ring widget
+constexpr qreal focus_ring_pen = 1.75;
+constexpr qreal focus_ring_alpha = 0.92;
+constexpr qreal
+    focus_ring_corner = 8.0; // a control that names no corner, at most this round
+constexpr qreal focus_sideways = 48.0; // how far off its axis the next control may sit
+constexpr qreal
+    focus_reach = 220.0; // and how far ahead: a step, not a leap across the window
+constexpr qreal focus_across_weight = 2.5; // straight ahead beats nearer but sideways
+constexpr qreal focus_across_penalty = 30.0;
+constexpr qreal focus_drift_weight = 0.01;
+constexpr int focus_reveal_margin = 16; // a control scrolled into view, clear of the edge
+constexpr int
+    focus_section_depth = 3; // a section header's button sits this deep, at most
 
 } // namespace hesiod::shell
