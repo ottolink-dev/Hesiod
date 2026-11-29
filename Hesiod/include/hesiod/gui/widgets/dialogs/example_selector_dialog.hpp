@@ -5,7 +5,6 @@
 #include <vector>
 
 #include <QDialog>
-#include <QPixmap>
 #include <QPoint>
 #include <QVector>
 
@@ -93,7 +92,6 @@ private:
   bool    selected_project = false;
   Outcome result = Outcome::Closed;
 
-  QPixmap                lockup; // the mark and the name, as one picture
   WindowButton          *close_button = nullptr;
   QVBoxLayout           *recent_layout = nullptr;
   QWidget               *recent_host = nullptr;

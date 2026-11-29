@@ -31,6 +31,8 @@
 #include <QPushButton>
 
 #include "hesiod/app/ui_scale.hpp"
+#include "hesiod/gui/widgets/controls/control_tones.hpp"
+#include "hesiod/gui/widgets/dialogs/start_screen/brand_mark.hpp"
 #include "hesiod/gui/widgets/utils/fractional_repaint_filter.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_flyout_card.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_tree_node.hpp"
@@ -995,6 +997,47 @@ void test_real_dpi()
   sidebar.hide();
 }
 
+// The head of the start screen, drawn at this process's device pixel ratio:
+// the mark is paths and the name is type, so both must come out with
+// antialiased edges and in pure grays on a gray rail.
+void render_brand()
+{
+  section("start screen: the mark and the name");
+
+  ControlTones t;
+  t.content = QColor(0x2B, 0x2B, 0x2B);
+  t.ink = QColor(0xEB, 0xEB, 0xEB);
+  t.ink_faint = QColor(0x8C, 0x8C, 0x8C);
+
+  const qreal dpr = QApplication::primaryScreen()->devicePixelRatio();
+  const QSize logical(240, 72);
+  QImage      image(logical * dpr, QImage::Format_ARGB32_Premultiplied);
+  image.setDevicePixelRatio(dpr);
+  image.fill(t.content);
+  {
+    QPainter p(&image);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setRenderHint(QPainter::TextAntialiasing);
+    draw_brand(p, QPointF(12.0, 10.0), 216.0, t);
+  }
+
+  bool gray = true;
+  int  edge = 0; // pixels between the rail and the ink: the edges are smooth
+  for (int y = 0; y < image.height(); ++y)
+    for (int x = 0; x < image.width(); ++x)
+    {
+      const QColor c = image.pixelColor(x, y);
+      gray = gray && c.red() == c.green() && c.green() == c.blue();
+      if (c.red() > 0x30 && c.red() < 0xE0)
+        ++edge;
+    }
+  check(gray, "the mark and the name are pure gray");
+  check(edge > 50, "the mark and the name have antialiased edges");
+
+  const QString fname = "start-screen-brand-dpr" + dpr_tag() + ".png";
+  check(image.save(fname), ("rendered " + fname).toStdString());
+}
+
 void render_reference_images()
 {
   section("sidebar: rendered references");
@@ -1237,6 +1280,7 @@ int main(int argc, char *argv[])
   test_restyle();
   test_real_dpi();
   render_reference_images();
+  render_brand();
 
   std::cout << "\n" << (g_failures == 0 ? "ALL PASSED" : "FAILURES") << ": "
             << g_failures << " failing check(s)\n";

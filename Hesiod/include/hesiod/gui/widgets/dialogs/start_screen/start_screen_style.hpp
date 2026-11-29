@@ -37,8 +37,26 @@ constexpr qreal brand_left = 26.0;     // the name, from the card's corner
 constexpr qreal brand_top = 28.0;
 constexpr qreal brand_height = 32.0;
 constexpr qreal brand_tagline_gap = 40.0; // the line under the name, from its top
-constexpr qreal brand_rise = 8.0;         // how far below its place the name starts
-constexpr int   recent_max = 6;           // recent projects listed
+constexpr qreal brand_tagline_height = 18.0;
+constexpr int   brand_tagline_size = 12; // pixels
+constexpr qreal brand_rise = 8.0;        // how far below its place the name starts
+constexpr int   brand_name_size = 22;    // pixels
+constexpr qreal
+    brand_mark_gap = 10.0; // between the mark (brand_height across) and the name
+// the upper part of the mark: this far from the name's tone toward the rail's
+constexpr qreal brand_mark_upper = 0.6;
+
+// --- the mark (draw_brand_mark), in radii of its disc, from the disc's center
+constexpr qreal mark_apex_x = -0.20; // both chevrons point up here, left of center
+constexpr qreal
+    mark_outer_apex_y = -0.56; // the outer one runs out to the rim at 45 degrees
+constexpr qreal mark_outer_width = 0.126;  // its cut, square at the apex
+constexpr qreal mark_inner_apex_y = -0.16; // the inner one, with round ends
+constexpr qreal mark_inner_reach = 0.3715; // its arms, across and down
+constexpr qreal mark_inner_width = 0.117;
+constexpr qreal
+    mark_path_scale = 1000.0; // the paths are built this large, then scaled down
+constexpr int recent_max = 6; // recent projects listed
 
 // --- the rows of the rail (StartAction, RecentRow)
 constexpr int   action_height = 40;
