@@ -113,7 +113,7 @@ void compute_crater_field_node(BaseNode &node)
   // --- Params
 
   // clang-format off
-  const auto seed                = static_cast<uint>(node.val<int>(A_SEED));
+  const auto seed                = static_cast<std::uint32_t>(node.val<int>(A_SEED));
   const auto n_craters           = node.val<int>(A_N_CRATERS);
   const auto r_min               = node.val<float>(A_R_MIN);
   const auto r_max                       = node.val<float>(A_R_MAX);

@@ -67,7 +67,7 @@ struct DefaultNoiseOptions
 void generate_noise(BaseNode                  &node,
                     const hmap::VirtualArray *&p_noise,
                     hmap::VirtualArray        &noise,
-                    uint                       seed_increment = 0);
+                    std::uint32_t              seed_increment = 0);
 void setup_default_noise(BaseNode &node, const DefaultNoiseOptions &options);
 
 // --- default map

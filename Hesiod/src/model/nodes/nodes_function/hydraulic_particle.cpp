@@ -154,8 +154,8 @@ void compute_hydraulic_particle_node(BaseNode &node)
                                         .current_container_name()
                                         .value_or(G_SINGLE_SCALE);
 
-  const uint  seed             = uint(node.val<int>(A_SEED));
-  const float particle_density = node.val<float>(A_PARTICLE_DENSITY);
+  const std::uint32_t seed = static_cast<std::uint32_t>(node.val<int>(A_SEED));
+  const float         particle_density = node.val<float>(A_PARTICLE_DENSITY);
 
   const float c_capacity    = node.val<float>(A_C_CAPACITY);
   const float c_erosion     = node.val<float>(A_C_EROSION);

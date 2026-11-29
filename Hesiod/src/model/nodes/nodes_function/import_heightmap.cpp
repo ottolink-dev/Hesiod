@@ -150,8 +150,8 @@ void compute_import_heightmap_node(BaseNode &node)
         {
           auto [pa_out] = unpack<1>(p_arrays_out);
 
-          const uint      tile_seed        = region.key.hash();
-          constexpr float dither_amplitude = 0.01f;
+          const std::uint32_t tile_seed        = region.key.hash();
+          constexpr float     dither_amplitude = 0.01f;
 
           *pa_out = hmap::dequantize(*pa_out, tile_seed, dither_amplitude, iterations);
         },

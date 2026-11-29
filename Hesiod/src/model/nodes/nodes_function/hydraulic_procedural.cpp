@@ -121,7 +121,7 @@ void compute_hydraulic_procedural_node(BaseNode &node)
       int                  octaves;
       float                persistence;
       float                lacunarity;
-      uint                 seed;
+      std::uint32_t        seed;
       hmap::ErosionProfile erosion_profile;
       float                erosion_profile_parameter;
       float                angle_shift;
@@ -145,7 +145,7 @@ void compute_hydraulic_procedural_node(BaseNode &node)
         .octaves                   = node.val<int>(A_OCTAVES),
         .persistence               = node.val<float>(A_PERSISTENCE),
         .lacunarity                = node.val<float>(A_LACUNARITY),
-        .seed                      = uint(node.val<int>(A_SEED)),
+        .seed                      = static_cast<std::uint32_t>(node.val<int>(A_SEED)),
         .erosion_profile           = ep,
         .erosion_profile_parameter = node.val<float>(A_EROSION_PROFILE_PARAMETER),
         .angle_shift               = node.val<float>(A_ANGLE_SHIFT),

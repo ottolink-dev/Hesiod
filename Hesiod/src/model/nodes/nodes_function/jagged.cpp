@@ -115,7 +115,7 @@ void compute_jagged_node(BaseNode &node)
 
   hmap::VirtualArray noise_default_x(CONFIG(node));
   hmap::VirtualArray noise_default_y(CONFIG(node));
-  uint               seed_increment = 0;
+  std::uint32_t      seed_increment = 0;
   generate_noise(node, p_dx, noise_default_x, ++seed_increment);
   generate_noise(node, p_dy, noise_default_y, ++seed_increment);
 
