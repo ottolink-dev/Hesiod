@@ -63,7 +63,7 @@ void compute_cloud_random_density_node(BaseNode &node)
       {
         auto [pa_density] = unpack<1>(p_arrays_in);
 
-        uint tile_seed = node.val<int>(A_SEED) + region.key.hash();
+        std::uint32_t tile_seed = node.val<int>(A_SEED) + region.key.hash();
 
         hmap::Cloud c = hmap::random_cloud_density(npoints_per_tile,
                                                    *pa_density,

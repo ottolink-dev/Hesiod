@@ -27,6 +27,7 @@
 #include "hesiod/gui/widgets/controls/control_tones.hpp"
 #include "hesiod/gui/widgets/controls/toggle_switch.hpp"
 #include "hesiod/gui/widgets/dialogs/example_selector_dialog.hpp"
+#include "hesiod/gui/widgets/dialogs/start_screen/brand_mark.hpp"
 #include "hesiod/gui/widgets/dialogs/start_screen/example_tile.hpp"
 #include "hesiod/gui/widgets/dialogs/start_screen/glide_scroll_area.hpp"
 #include "hesiod/gui/widgets/dialogs/start_screen/recent_row.hpp"
@@ -101,12 +102,6 @@ ExampleSelectorDialog::ExampleSelectorDialog(const QString &examples_path,
   this->setModal(true);
   this->setAttribute(Qt::WA_TranslucentBackground);
   this->setFont(meta::qt::ui_font(13));
-
-  // the lockup is drawn in light grays, made for a dark page; on a light
-  // theme the name is set in type instead
-  const auto &colors = HSD_CTX.app_settings.colors;
-  if (colors.text_primary.lightnessF() > colors.bg_primary.lightnessF())
-    this->lockup.load("data/hesiod_lockup.png");
 
   // --- size: generous, but never the whole screen
   QScreen    *screen = parent ? parent->screen() : QGuiApplication::primaryScreen();
@@ -577,31 +572,10 @@ void ExampleSelectorDialog::paint_brand(QPainter &p, const QRectF &card)
   p.setOpacity(a);
   p.translate(0.0, ss::brand_rise * (1.0 - a));
 
-  const qreal left = card.left() + ss::brand_left;
-  const qreal top = card.top() + ss::brand_top;
-  const qreal room = ss::rail_width - 2.0 * ss::brand_left;
-
-  if (!this->lockup.isNull())
-  {
-    const qreal h = ss::brand_height;
-    const qreal w = h * this->lockup.width() / qreal(this->lockup.height());
-    p.setRenderHint(QPainter::SmoothPixmapTransform);
-    p.drawPixmap(QRectF(left, top, w, h), this->lockup, QRectF(this->lockup.rect()));
-  }
-  else
-  {
-    p.setFont(meta::qt::ui_font(22, true));
-    p.setPen(t.ink);
-    p.drawText(QRectF(left, top, room, ss::brand_height),
-               Qt::AlignLeft | Qt::AlignVCenter,
-               QStringLiteral("Hesiod"));
-  }
-
-  p.setFont(meta::qt::ui_font(12));
-  p.setPen(t.ink_faint);
-  p.drawText(QRectF(left + 1.0, top + ss::brand_tagline_gap, room, 18.0),
-             Qt::AlignLeft | Qt::AlignVCenter,
-             QStringLiteral("Procedural terrain design"));
+  draw_brand(p,
+             QPointF(card.left() + ss::brand_left, card.top() + ss::brand_top),
+             ss::rail_width - 2.0 * ss::brand_left,
+             t);
   p.restore();
 }
 

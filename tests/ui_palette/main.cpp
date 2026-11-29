@@ -28,9 +28,13 @@
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QGridLayout>
 #include <QPushButton>
 
 #include "hesiod/app/ui_scale.hpp"
+#include "hesiod/gui/widgets/controls/control_tones.hpp"
+#include "hesiod/gui/widgets/dialogs/start_screen/brand_mark.hpp"
+#include "hesiod/gui/widgets/shell/focus_navigator.hpp"
 #include "hesiod/gui/widgets/utils/fractional_repaint_filter.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_flyout_card.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_tree_node.hpp"
@@ -995,6 +999,83 @@ void test_real_dpi()
   sidebar.hide();
 }
 
+// The head of the start screen, drawn at this process's device pixel ratio:
+// the mark is paths and the name is type, so both must come out with
+// antialiased edges and in pure grays on a gray rail.
+void render_brand()
+{
+  section("start screen: the mark and the name");
+
+  ControlTones t;
+  t.content = QColor(0x2B, 0x2B, 0x2B);
+  t.ink = QColor(0xEB, 0xEB, 0xEB);
+  t.ink_faint = QColor(0x8C, 0x8C, 0x8C);
+
+  const qreal dpr = QApplication::primaryScreen()->devicePixelRatio();
+  const QSize logical(240, 72);
+  QImage      image(logical * dpr, QImage::Format_ARGB32_Premultiplied);
+  image.setDevicePixelRatio(dpr);
+  image.fill(t.content);
+  {
+    QPainter p(&image);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setRenderHint(QPainter::TextAntialiasing);
+    draw_brand(p, QPointF(12.0, 10.0), 216.0, t);
+  }
+
+  bool gray = true;
+  int  edge = 0; // pixels between the rail and the ink: the edges are smooth
+  for (int y = 0; y < image.height(); ++y)
+    for (int x = 0; x < image.width(); ++x)
+    {
+      const QColor c = image.pixelColor(x, y);
+      gray = gray && c.red() == c.green() && c.green() == c.blue();
+      if (c.red() > 0x30 && c.red() < 0xE0)
+        ++edge;
+    }
+  check(gray, "the mark and the name are pure gray");
+  check(edge > 50, "the mark and the name have antialiased edges");
+
+  const QString fname = "start-screen-brand-dpr" + dpr_tag() + ".png";
+  check(image.save(fname), ("rendered " + fname).toStdString());
+}
+
+// Arrows the focused control has no use for move the focus to the control in
+// that direction, by place on screen.
+void test_focus_navigator()
+{
+  section("focus navigator: arrows between buttons");
+
+  FocusNavigator::install(*qApp);
+
+  QWidget      window;
+  QGridLayout *grid = new QGridLayout(&window);
+  QPushButton *b[2][2];
+  for (int r = 0; r < 2; ++r)
+    for (int c = 0; c < 2; ++c)
+    {
+      b[r][c] = new QPushButton(QString("%1%2").arg(r).arg(c), &window);
+      grid->addWidget(b[r][c], r, c);
+    }
+  window.resize(240, 120);
+  window.show();
+  window.activateWindow();
+  check(QTest::qWaitForWindowActive(&window), "the test window becomes active");
+  QApplication::processEvents();
+
+  b[0][0]->setFocus(Qt::OtherFocusReason);
+  QApplication::processEvents();
+
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Right);
+  check(b[0][1]->hasFocus(), "Right moves to the button on the right");
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Down);
+  check(b[1][1]->hasFocus(), "Down moves to the button below");
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Left);
+  check(b[1][0]->hasFocus(), "Left moves to the button on the left");
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Left);
+  check(b[1][0]->hasFocus(), "an arrow with nothing beyond leaves the focus");
+}
+
 void render_reference_images()
 {
   section("sidebar: rendered references");
@@ -1237,6 +1318,8 @@ int main(int argc, char *argv[])
   test_restyle();
   test_real_dpi();
   render_reference_images();
+  render_brand();
+  test_focus_navigator();
 
   std::cout << "\n" << (g_failures == 0 ? "ALL PASSED" : "FAILURES") << ": "
             << g_failures << " failing check(s)\n";

@@ -58,7 +58,7 @@ void compute_cloud_random_distance_node(BaseNode &node)
         {
           auto [pa_density] = unpack<1>(p_arrays_in);
 
-          uint tile_seed = node.val<int>(A_SEED) + region.key.hash();
+          std::uint32_t tile_seed = node.val<int>(A_SEED) + region.key.hash();
 
           float dmin = node.val<float>(A_DISTANCE_MIN);
           float dmax = node.val<float>(A_DISTANCE_MAX);

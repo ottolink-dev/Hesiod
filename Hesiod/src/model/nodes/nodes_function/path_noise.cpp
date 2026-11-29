@@ -146,7 +146,7 @@ void compute_path_noise_node(BaseNode &node)
       return;
 
     const auto iterations   = node.val<int>(A_ITERATIONS);
-    const auto seed         = uint(node.val<int>(A_SEED));
+    const auto seed         = static_cast<std::uint32_t>(node.val<int>(A_SEED));
     const auto sigma        = node.val<float>(A_SIGMA);
     const auto orientation  = node.val<int>(A_ORIENTATION);
     const auto persistence  = node.val<float>(A_PERSISTENCE);
@@ -171,7 +171,7 @@ void compute_path_noise_node(BaseNode &node)
       return;
 
     const auto iterations   = node.val<int>(A_ITERATIONS);
-    const auto seed         = uint(node.val<int>(A_SEED));
+    const auto seed         = static_cast<std::uint32_t>(node.val<int>(A_SEED));
     const auto height_ratio = node.val<float>(A_HEIGHT_RATIO);
     const auto orientation  = node.val<int>(A_ORIENTATION);
     const auto remove_loops = node.val<bool>(A_REMOVE_LOOPS);
@@ -195,7 +195,7 @@ void compute_path_noise_node(BaseNode &node)
 
     const auto ratio          = node.val<float>(A_RATIO);
     const auto noise_ratio    = node.val<float>(A_NOISE_RATIO);
-    const auto seed           = uint(node.val<int>(A_SEED));
+    const auto seed           = static_cast<std::uint32_t>(node.val<int>(A_SEED));
     const auto iterations     = node.val<int>(A_ITERATIONS);
     const auto edge_divisions = node.val<int>(A_EDGE_DIVISIONS);
     const auto remove_loops   = node.val<bool>(A_REMOVE_LOOPS);

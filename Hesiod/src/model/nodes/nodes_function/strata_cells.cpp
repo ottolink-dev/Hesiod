@@ -103,25 +103,25 @@ void compute_strata_cells_node(BaseNode &node)
   {
     struct P
     {
-      glm::vec2 kw;
-      float     amp;
-      uint      seed;
-      float     gamma;
-      float     gamma_lateral;
-      float     angle;
-      bool      enable_default_noise;
-      float     noise_amp;
-      bool      absolute_displacement;
-      float     occurence_probability;
-      int       octaves;
-      float     persistence;
-      float     lacunarity;
+      glm::vec2     kw;
+      float         amp;
+      std::uint32_t seed;
+      float         gamma;
+      float         gamma_lateral;
+      float         angle;
+      bool          enable_default_noise;
+      float         noise_amp;
+      bool          absolute_displacement;
+      float         occurence_probability;
+      int           octaves;
+      float         persistence;
+      float         lacunarity;
     };
 
     return P{
         .kw                    = node.val_wavenumber(A_KW),
         .amp                   = node.val<float>(A_AMP),
-        .seed                  = uint(node.val<int>(A_SEED)),
+        .seed                  = static_cast<std::uint32_t>(node.val<int>(A_SEED)),
         .gamma                 = node.val<float>(A_GAMMA),
         .gamma_lateral         = node.val<float>(A_GAMMA_LATERAL),
         .angle                 = node.val<float>(A_ANGLE),

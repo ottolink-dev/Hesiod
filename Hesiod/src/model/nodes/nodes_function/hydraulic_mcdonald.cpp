@@ -160,8 +160,8 @@ void compute_hydraulic_mcdonald_node(BaseNode &node)
                                         .current_container_name()
                                         .value_or(G_SINGLE_SCALE);
 
-  const uint seed  = uint(node.val<int>(A_SEED));
-  const int  steps = node.val<int>(A_STEPS);
+  const std::uint32_t seed  = static_cast<std::uint32_t>(node.val<int>(A_SEED));
+  const int           steps = node.val<int>(A_STEPS);
 
   const bool use_physical_override = node.val<bool>(A_USE_PHYSICAL_OVERRIDE);
 

@@ -27,6 +27,7 @@ RecentRow::RecentRow(const QString &title,
 {
   this->setCursor(Qt::PointingHandCursor);
   this->setFocusPolicy(Qt::StrongFocus);
+  this->setProperty("hsdFocusRadius", ss::row_radius);
   this->setFixedHeight(ss::recent_height);
   this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
   this->setAttribute(Qt::WA_Hover);

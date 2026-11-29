@@ -70,8 +70,8 @@ void compute_stamping_node(BaseNode &node)
     std::vector<float> yp = p_cloud->get_y();
     std::vector<float> zp = p_cloud->get_values();
 
-    int  ir   = std::max(1, (int)(node.val<float>(A_KERNEL_RADIUS) * p_out->shape.x));
-    uint seed = node.val<int>(A_SEED);
+    int ir = std::max(1, (int)(node.val<float>(A_KERNEL_RADIUS) * p_out->shape.x));
+    std::uint32_t seed = node.val<int>(A_SEED);
 
     hmap::for_each_tile(
         {},

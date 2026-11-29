@@ -75,7 +75,7 @@ void compute_white_node(BaseNode &node)
       {
         auto [pa_out] = unpack<1>(p_arrays_out);
 
-        const uint tile_seed = seed + region.key.hash();
+        const std::uint32_t tile_seed = seed + region.key.hash();
 
         *pa_out = hmap::white(region.shape, 0.f, 1.f, tile_seed);
       },

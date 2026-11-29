@@ -5,6 +5,7 @@
 
 #include <QContextMenuEvent>
 #include <QHelpEvent>
+#include <QKeyEvent>
 #include <QMouseEvent>
 #include <QPainter>
 #include <QPainterPath>
@@ -73,6 +74,8 @@ GraphTabStrip::GraphTabStrip(Qt::Orientation orientation, QWidget *parent)
   this->setAttribute(Qt::WA_TranslucentBackground);
   this->setAttribute(Qt::WA_Hover);
   this->setMouseTracking(true);
+  // by keyboard only: a click on a tab leaves the focus where it was
+  this->setFocusPolicy(Qt::TabFocus);
 
   if (this->orient == Qt::Vertical)
   {
@@ -343,6 +346,29 @@ void GraphTabStrip::contextMenuEvent(QContextMenuEvent *event)
     return;
   }
   QWidget::contextMenuEvent(event);
+}
+
+void GraphTabStrip::keyPressEvent(QKeyEvent *event)
+{
+  // Along the strip the arrows take the previous and next tab; across it, or
+  // past either end, they are not used and move the focus on.
+  const bool vertical = this->orient == Qt::Vertical;
+  int        step = 0;
+  if (event->key() == (vertical ? Qt::Key_Up : Qt::Key_Left))
+    step = -1;
+  else if (event->key() == (vertical ? Qt::Key_Down : Qt::Key_Right))
+    step = 1;
+
+  const int next = this->current + step;
+  if (step == 0 || next < 0 || next >= int(this->tabs.size()) || !this->on_selected)
+  {
+    QWidget::keyPressEvent(event);
+    return;
+  }
+
+  // called through a copy: the owner may replace the callback while it runs
+  std::function<void(int)>(this->on_selected)(next);
+  event->accept();
 }
 
 void GraphTabStrip::paintEvent(QPaintEvent *)
