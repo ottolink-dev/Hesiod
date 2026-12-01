@@ -7946,6 +7946,61 @@
             }
         }
     },
+    "FillMaskedHoles": {
+        "category": "Operator/Resynthesis",
+        "description": "Smoothly reconstructs masked holes in a heightmap using tileable GPU biharmonic interpolation with C1 continuity while preserving the original terrain outside the mask.",
+        "label": "FillMaskedHoles",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "duration",
+                    "tolerance",
+                    "omega"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "omega": {
+                "description": "Relaxation factor for the iterative solver (0 uses the automatic default of 0.5).",
+                "key": "omega",
+                "label": "Relaxation Factor",
+                "type": "Float"
+            },
+            "tolerance": {
+                "description": "Convergence tolerance for biharmonic interpolation.",
+                "key": "tolerance",
+                "label": "Tolerance",
+                "type": "Float"
+            },
+            "duration": {
+                "description": "Normalized solver duration (scales maximum iterations with terrain resolution).",
+                "key": "duration",
+                "label": "Duration",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "input": {
+                "caption": "input",
+                "data_type": "hmap::VirtualArray",
+                "description": "Input heightmap.",
+                "type": "in"
+            },
+            "mask": {
+                "caption": "mask",
+                "data_type": "hmap::VirtualArray",
+                "description": "Hole mask in [0, 1] (> 0 = holes to fill, <= 0 = preserved terrain).",
+                "type": "in"
+            },
+            "output": {
+                "caption": "output",
+                "data_type": "hmap::VirtualArray",
+                "description": "Heightmap with masked holes filled.",
+                "type": "out"
+            }
+        }
+    },
     "FillTalus": {
         "category": "Filter/Advanced Filters",
         "description": "Fill the heightmap starting from the highest elevations using a regular downslope.",

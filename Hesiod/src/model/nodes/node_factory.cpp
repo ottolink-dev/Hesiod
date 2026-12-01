@@ -220,6 +220,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"ExportTextureStreamed", "Export"},
       {"ExportTiled", "Export"},
       {"Falloff", "Boundaries"},
+      {"FillMaskedHoles", "Operator/Resynthesis"},
       {"FillTalus", "Filter/Advanced Filters"},
       {"FindCutPath", "Geometry/Path"},
       {"FlatbedCarve", "Hydrology"},
@@ -325,7 +326,6 @@ std::map<std::string, std::string> get_node_inventory()
       {"QuiltingShuffle", "Operator/Resynthesis"},
       {"RadialDisplacementToXy", "Math"},
       {"RecastCliff", "Filter/Recast"},
-
       {"Recurve", "Filter/Recurve"},
       {"RecurveKura", "Filter/Recurve"},
       {"RelativeDistanceFromSkeleton", "Terrain Features/Morphology"},
@@ -534,6 +534,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(ExportTextureStreamed, export_texture_streamed);
     SETUP_NODE(ExportTiled, export_tiled);
     SETUP_NODE(Falloff, falloff);
+    SETUP_NODE(FillMaskedHoles, fill_masked_holes);
     SETUP_NODE(FillTalus, fill_talus);
     SETUP_NODE(FindCutPath, find_cut_path);
     SETUP_NODE(FlatbedCarve, flatbed_carve);
