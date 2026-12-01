@@ -229,8 +229,9 @@ void ViewportControls::open_panel(int tool)
       auto      *dome = new SunDome(
           p_model->float_attr(two_d ? "2d.sun_azimuth" : "light_phi"),
           p_model->float_attr(two_d ? "2d.sun_zenith" : "light_theta"),
-          panel);
-      panel->body()->addWidget(dome);
+          panel,
+          !two_d); // the 2D hillshade has no colored light
+      panel->body()->addWidget(dome, 0, Qt::AlignHCenter);
     }
 
     // the settings themselves, in the properties design

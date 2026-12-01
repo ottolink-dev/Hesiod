@@ -35,7 +35,10 @@
 #include "hesiod/gui/widgets/controls/control_tones.hpp"
 #include "hesiod/gui/widgets/dialogs/start_screen/brand_mark.hpp"
 #include "hesiod/gui/widgets/shell/focus_navigator.hpp"
+#include "hesiod/gui/widgets/viewers/viewport/sun_dome.hpp"
+#include "hesiod/gui/widgets/viewers/viewport/viewport_style.hpp"
 #include "hesiod/gui/widgets/utils/fractional_repaint_filter.hpp"
+#include "hesiod/gui/widgets/utils/gui_utils.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_flyout_card.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_tree_node.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp"
@@ -1040,6 +1043,72 @@ void render_brand()
   check(image.save(fname), ("rendered " + fname).toStdString());
 }
 
+// The sun dome of the Lighting panel, drawn at this process's device pixel
+// ratio for a high and a low sun: a high sun is white light, so the dial stays
+// pure gray; a low sun is the orange of qtr::sun_light(). Also the arrow keys.
+void render_sun_dome()
+{
+  section("viewport: the sun dome");
+
+  ControlTones t; // the default Dark theme's grays
+  t.sidebar = QColor(0x19, 0x19, 0x19);
+  t.card = QColor(0x2B, 0x2B, 0x2B);
+  t.field = mix_colors(t.sidebar, t.card, 0.55);
+  t.border = QColor(0x3D, 0x3D, 0x3D);
+  t.ink = QColor(0xEB, 0xEB, 0xEB);
+  t.ink_dim = mix_colors(t.card, t.ink, 0.62);
+
+  const qreal  dpr = QApplication::primaryScreen()->devicePixelRatio();
+  const qreal  side = viewport::sun_dome_size;
+  const QRectF high_box(0.0, 0.0, side, side);
+  const QRectF low_box(side, 0.0, side, side);
+  QImage       image(QSize(int(side) * 2, int(side)) * dpr,
+               QImage::Format_ARGB32_Premultiplied);
+  image.setDevicePixelRatio(dpr);
+  image.fill(t.card);
+  {
+    QPainter p(&image);
+    viewport::draw_sun_dome(p, high_box, 135.f, 70.f, true, 0.0, t);
+  }
+
+  bool gray = true;
+  for (int y = 0; y < image.height(); ++y)
+    for (int x = 0; x < image.width() / 2; ++x)
+    {
+      const QColor c = image.pixelColor(x, y);
+      gray = gray && c.red() == c.green() && c.green() == c.blue();
+    }
+  check(gray, "under a high sun the dome is pure gray");
+
+  {
+    QPainter p(&image);
+    viewport::draw_sun_dome(p, low_box, -60.f, 3.f, true, 1.0, t);
+  }
+  const QPointF sun = viewport::sun_dome_position(low_box, -60.f, 3.f);
+  const QColor  low = image.pixelColor((sun * dpr).toPoint());
+  check(low.red() > low.blue() + 60, "a sun on the horizon is drawn orange");
+
+  const QString fname = "sun-dome-dpr" + dpr_tag() + ".png";
+  check(image.save(fname), ("rendered " + fname).toStdString());
+
+  // the arrows push the sun; outward at the rim they are left unused. The
+  // widget is never shown, so it does not paint (and needs no app context).
+  meta::Attribute<float> azimuth("azimuth", -60.f);
+  meta::Attribute<float> elevation("elevation", 3.f);
+  viewport::SunDome      dome(&azimuth, &elevation, nullptr);
+
+  QKeyEvent up(QEvent::KeyPress, Qt::Key_Up, Qt::NoModifier);
+  QApplication::sendEvent(&dome, &up);
+  check(up.isAccepted() && elevation.value() > 3.f, "Up pushes the sun across the dial");
+
+  azimuth.set_value(-90.f);
+  elevation.set_value(0.f);
+  QKeyEvent left(QEvent::KeyPress, Qt::Key_Left, Qt::NoModifier);
+  QApplication::sendEvent(&dome, &left);
+  check(!left.isAccepted() && elevation.value() == 0.f,
+        "Left at the west rim is left to the focus navigator");
+}
+
 // Arrows the focused control has no use for move the focus to the control in
 // that direction, by place on screen.
 void test_focus_navigator()
@@ -1319,6 +1388,7 @@ int main(int argc, char *argv[])
   test_real_dpi();
   render_reference_images();
   render_brand();
+  render_sun_dome();
   test_focus_navigator();
 
   std::cout << "\n" << (g_failures == 0 ? "ALL PASSED" : "FAILURES") << ": "

@@ -33,6 +33,18 @@
 namespace hesiod
 {
 
+// The sun's color and exposure follow its elevation (qtr::sun_light()), so the
+// terrain is lit in the color the Lighting panel's sun dome draws the sun in.
+// The toolbar has no switch for it: set on every new view and again after a
+// project is loaded, whatever the saved renderer settings say.
+static void use_sun_light(qtr::RenderWidget *renderer)
+{
+  if (!renderer)
+    return;
+  if (bool *p = renderer->bool_setting("sun_light_from_elevation"))
+    *p = true;
+}
+
 // The 3D view does not need a vertex per pixel: a 4K heightmap is a 16M vertex
 // mesh, slow to build on every selection. Capped by viewer.mesh_resolution.
 glm::ivec2 mesh_shape(const glm::ivec2 &shape)
@@ -209,6 +221,7 @@ void Viewer3D::json_from(nlohmann::json const &json)
   if (p_renderer)
   {
     p_renderer->json_from(json["renderer"]);
+    use_sun_light(p_renderer);
 
     // The renderer restored the project's 2D/3D mode. The mode is app-wide (the
     // toolbar's switch sets it for every viewer), so make the restored one the
@@ -350,6 +363,7 @@ void Viewer3D::setup_layout()
 
   // add viewer
   this->p_renderer = new qtr::RenderWidget("");
+  use_sun_light(this->p_renderer);
   this->update_style();
   grid->addWidget(dynamic_cast<QWidget *>(p_renderer), 0, 0, row_count, 1);
 
