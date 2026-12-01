@@ -59,9 +59,12 @@ constexpr qreal sun_dome_well_depth = 0.35;
 constexpr qreal sun_dome_rim_hover = 0.45; // the rim: from the border toward the dim ink
 constexpr qreal sun_dome_sky_reach = 1.05; // the light around the sun, in dial radii
 constexpr qreal sun_dome_sky_alpha = 0.30; // its strength at the sun, for a white sun
-constexpr qreal sun_dome_sky_alpha_mid = 0.10;  // and halfway out
 constexpr qreal sun_dome_sky_alpha_warm = 0.22; // added for a sun on the horizon
-constexpr qreal sun_dome_sky_alpha_mid_warm = 0.08;
+// The light around the sun and its glow fade as (1 - t)^falloff, t from the
+// sun to the gradient's radius, sampled at this many stops: the fade reaches
+// zero with no slope left, so it has no visible end.
+constexpr qreal sun_dome_glow_falloff = 2.4;
+constexpr int   sun_dome_glow_stops = 12;
 // warmth: how far the light's blue is down, scaled
 constexpr qreal sun_dome_warmth_gain = 1.1;
 // the sun's disc: the light's color, this far toward white

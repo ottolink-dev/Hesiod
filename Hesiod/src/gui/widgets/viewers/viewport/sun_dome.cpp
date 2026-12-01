@@ -30,6 +30,19 @@ qreal clamped_elevation(float elevation)
   return std::clamp(double(elevation), 0.0, 90.0);
 }
 
+// `color` at `alpha` at the gradient's center, fading to nothing at its radius
+// with no slope left (beyond it the gradient pads with the last, empty stop)
+void fade_out(QRadialGradient &gradient, const QColor &color, qreal alpha)
+{
+  for (int i = 0; i <= sun_dome_glow_stops; ++i)
+  {
+    const qreal at = qreal(i) / sun_dome_glow_stops;
+    gradient.setColorAt(
+        at,
+        with_alpha(color, alpha * std::pow(1.0 - at, sun_dome_glow_falloff)));
+  }
+}
+
 } // namespace
 
 SunDome::SunDome(meta::Attribute<float> *azimuth,
@@ -114,13 +127,7 @@ void draw_sun_dome(QPainter           &p,
     p.save();
     p.setClipPath(disc);
     QRadialGradient sky(sun, r * sun_dome_sky_reach);
-    sky.setColorAt(
-        0.0,
-        with_alpha(tint, sun_dome_sky_alpha + sun_dome_sky_alpha_warm * warmth));
-    sky.setColorAt(
-        0.5,
-        with_alpha(tint, sun_dome_sky_alpha_mid + sun_dome_sky_alpha_mid_warm * warmth));
-    sky.setColorAt(1.0, with_alpha(tint, 0.0));
+    fade_out(sky, tint, sun_dome_sky_alpha + sun_dome_sky_alpha_warm * warmth);
     p.setBrush(sky);
     p.drawRect(box);
     p.restore();
@@ -163,10 +170,7 @@ void draw_sun_dome(QPainter           &p,
   const QColor    body = mix_colors(tint, white, sun_dome_body_white);
   const qreal     halo_r = sun_dome_halo + sun_dome_halo_hover * hover;
   QRadialGradient glow(sun, halo_r);
-  glow.setColorAt(
-      0.0,
-      with_alpha(body, sun_dome_halo_alpha + sun_dome_halo_alpha_hover * hover));
-  glow.setColorAt(1.0, with_alpha(body, 0.0));
+  fade_out(glow, body, sun_dome_halo_alpha + sun_dome_halo_alpha_hover * hover);
   p.setPen(Qt::NoPen);
   p.setBrush(glow);
   p.save();
