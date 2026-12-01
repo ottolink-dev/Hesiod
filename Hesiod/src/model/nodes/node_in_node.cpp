@@ -94,6 +94,7 @@ void setup_node_in_node(BaseNode &node)
   node.set_current_category("Boundary");
   add_string(node, "slot_name", "Port Name", "input_0");
   add_choice(node, "data_type", "Data Type", boundary_data_types(), "VirtualArray");
+  add_bool(node, "fill_holes", "Fill Holes", false);
 
   if (auto *p_in = dynamic_cast<NodeInNode *>(&node))
     p_in->rebuild_port();

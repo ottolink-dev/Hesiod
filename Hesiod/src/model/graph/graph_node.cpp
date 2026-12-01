@@ -7,6 +7,8 @@
 #include "gnode/graph_worker.hpp"
 
 #include "hesiod/app/hesiod_application.hpp"
+#include "highmap/synthesis.hpp"
+
 #include "hesiod/logger.hpp"
 #include "hesiod/model/graph/graph_node.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
@@ -108,7 +110,12 @@ void GraphNode::setup_boundary_node(BaseNode *p_node)
 
   if (auto *p_in = dynamic_cast<NodeInNode *>(p_node))
   {
-    p_in->boundary_changed = [this]() { this->auto_bind_ports(); };
+    p_in->boundary_changed = [this]()
+    {
+      this->auto_bind_ports();
+      this->pull_inputs_from_parent();
+      this->update();
+    };
   }
   else if (auto *p_out = dynamic_cast<NodeOutNode *>(p_node))
   {
@@ -475,8 +482,43 @@ void GraphNode::pull_inputs_from_parent()
                                     *this->config,
                                     dst_frame,
                                     p_mask);
+
             if constexpr (std::is_same_v<T, hmap::VirtualArray>)
             {
+              if (in_node->val<bool>("fill_holes"))
+              {
+                // scale solver iterations with terrain resolution
+                const int iterations_max = int(p_dst->shape.x);
+
+                Logger::log()->trace(
+                    "pull_inputs_from_parent[VA]: filling holes, iterations = {}",
+                    iterations_max);
+
+                hmap::for_each_tile(
+                    {p_mask},
+                    {p_dst},
+                    [&](std::vector<const hmap::Array *> p_arrays_in,
+                        std::vector<hmap::Array *>       p_arrays_out,
+                        const hmap::UvTile              &region,
+                        hmap::ICommunicator             &comm)
+                    {
+                      const hmap::Array *pa_mask = p_arrays_in[0];
+                      hmap::Array       *pa_dst = p_arrays_out[0];
+
+                      hmap::gpu::fill_masked_holes(*pa_dst,
+                                                   *pa_mask,
+                                                   iterations_max,
+                                                   1e-5f,
+                                                   0.f,
+                                                   16,
+                                                   region,
+                                                   comm);
+                    },
+                    this->config->cm_gpu);
+
+                p_dst->sync_overlap_buffers();
+              }
+
               Logger::log()->trace(
                   "pull_inputs_from_parent[VA]: {} port={} p_src={} ({}, {}), "
                   "src_frame=({},{}; {},{}; {}), dst_frame=({},{}; {},{}; {}), "
