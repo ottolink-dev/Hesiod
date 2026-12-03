@@ -512,7 +512,7 @@ void NodeAttributesWidget::setup_layout()
                                 : std::string{},
       .collapse_regex = std::regex(
           "Post-Process.*|Default Noise|Default Mask Definition|Mask "
-          "Preprocessing|Advanced|Stretching|FBM Layers")};
+          "Preprocessing|Advanced|Stretching|FBM Layers|Solver Options")};
 
   // The shared post-processing attributes are not rows in the list: they are
   // the output chain after the sections, see PostProcessDock. Declining
