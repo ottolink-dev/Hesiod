@@ -234,7 +234,7 @@ void compute_terrain_merge_node(BaseNode &node)
                                        1.f,
                                        patch_size,
                                        0,
-                                       16,
+                                       1,
                                        region,
                                        comm);
         },
