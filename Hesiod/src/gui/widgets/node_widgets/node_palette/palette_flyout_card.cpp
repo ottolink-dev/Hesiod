@@ -481,8 +481,8 @@ void PaletteFlyoutCard::paint_row(QPainter     &painter,
                         std::round(row_rect.center().y() - np::flyout_icon * 0.5),
                         np::flyout_icon,
                         np::flyout_icon);
-  // every row wears the glyph of its top-level category, like the rail, a
-  // sub-list's row as much as the nodes inside it
+  // a row wears its node's icon or its sub-list's; failing that, the glyph
+  // of its top-level category, as on the rail
   const QString glyph_of = row.submenu
                                ? row.submenu->category
                                : (this->current_node ? this->current_node->category

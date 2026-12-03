@@ -19,6 +19,7 @@
 #include "hesiod/gui/theme/theme_registry.hpp"
 #include "hesiod/gui/widgets/graph/graph_node_widget.hpp"
 #include "hesiod/gui/widgets/graph/graph_tab_strip.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_icons.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_settings_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/properties_panel_design.hpp"
@@ -209,6 +210,16 @@ void apply_graph_style()
 
   AppContext   &ctx = HSD_CTX;
   gngui::Style *p_style = gngui::Style::get_style().get();
+
+  // the nodes and the node picker draw the node icons ahead of a caption or a
+  // row; without a glyph for a name they keep their own fallback
+  p_style->icon_painter = [](QPainter          *painter,
+                             const QRectF      &box,
+                             const QColor      &color,
+                             const std::string &name)
+  {
+    return painter && paint_node_icon(*painter, box, color, QString::fromStdString(name));
+  };
 
   p_style->viewer.add_toolbar = false;
   p_style->viewer.add_new_icon = false;
