@@ -18,6 +18,11 @@
 namespace hesiod
 {
 
+constexpr const char *P_VALUE = "value";
+
+constexpr const char *A_SLOT_NAME = "slot_name";
+constexpr const char *A_DATA_TYPE = "data_type";
+
 NodeOutNode::NodeOutNode(const std::string &label, std::weak_ptr<GraphConfig> config)
     : BaseNode(label, config)
 {
@@ -25,12 +30,12 @@ NodeOutNode::NodeOutNode(const std::string &label, std::weak_ptr<GraphConfig> co
 
 std::string NodeOutNode::get_slot_name() const
 {
-  return this->val<std::string>("slot_name");
+  return this->val<std::string>(A_SLOT_NAME);
 }
 
 std::string NodeOutNode::get_data_type_name() const
 {
-  return this->val<std::string>("data_type");
+  return this->val<std::string>(A_DATA_TYPE);
 }
 
 void NodeOutNode::json_from(nlohmann::json const &json)
@@ -51,12 +56,12 @@ void NodeOutNode::rebuild_port()
       g->remove_link(l.from, l.port_from, l.to, l.port_to);
   }
 
-  if (this->has_port("value"))
-    this->remove_port("value");
+  if (this->has_port(P_VALUE))
+    this->remove_port(P_VALUE);
 
   visit_boundary_type(this->get_data_type_name(),
                       [this]<typename T>()
-                      { this->add_port<T>(gnode::PortType::IN, "value"); });
+                      { this->add_port<T>(gnode::PortType::IN, P_VALUE); });
 }
 
 void NodeOutNode::on_settings_changed()
@@ -78,13 +83,13 @@ void setup_node_out_node(BaseNode &node)
   Logger::log()->trace("setup node {}", node.get_label());
 
   node.set_current_category("Boundary");
-  add_string(node, "slot_name", "Port Name", "output_0");
-  add_choice(node, "data_type", "Data Type", boundary_data_types(), "VirtualArray");
+  add_string(node, A_SLOT_NAME, "Port Name", "output_0");
+  add_choice(node, A_DATA_TYPE, "Data Type", boundary_data_types(), "VirtualArray");
 
   if (auto *p_out = dynamic_cast<NodeOutNode *>(&node))
     p_out->rebuild_port();
   else
-    node.add_port<hmap::VirtualArray>(gnode::PortType::IN, "value");
+    node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_VALUE);
 }
 
 void compute_node_out_node(BaseNode & /* node */)

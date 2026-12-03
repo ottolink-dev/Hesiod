@@ -18,6 +18,14 @@
 namespace hesiod
 {
 
+constexpr const char *P_VALUE = "value";
+constexpr const char *P_MASK = "mask";
+
+constexpr const char *A_SLOT_NAME = "slot_name";
+constexpr const char *A_DATA_TYPE = "data_type";
+constexpr const char *A_FILL_HOLES = "fill_holes";
+constexpr const char *A_PATCH_RADIUS = "patch_radius";
+
 NodeInNode::NodeInNode(const std::string &label, std::weak_ptr<GraphConfig> config)
     : BaseNode(label, config)
 {
@@ -25,12 +33,12 @@ NodeInNode::NodeInNode(const std::string &label, std::weak_ptr<GraphConfig> conf
 
 std::string NodeInNode::get_slot_name() const
 {
-  return this->val<std::string>("slot_name");
+  return this->val<std::string>(A_SLOT_NAME);
 }
 
 std::string NodeInNode::get_data_type_name() const
 {
-  return this->val<std::string>("data_type");
+  return this->val<std::string>(A_DATA_TYPE);
 }
 
 void NodeInNode::json_from(nlohmann::json const &json)
@@ -51,26 +59,26 @@ void NodeInNode::rebuild_port()
       g->remove_link(l.from, l.port_from, l.to, l.port_to);
   }
 
-  if (this->has_port("value"))
-    this->remove_port("value");
-  if (this->has_port("mask"))
-    this->remove_port("mask");
+  if (this->has_port(P_VALUE))
+    this->remove_port(P_VALUE);
+  if (this->has_port(P_MASK))
+    this->remove_port(P_MASK);
 
   visit_boundary_type(
       this->get_data_type_name(),
       [this]<typename T>()
       {
         if constexpr (std::is_same_v<T, hmap::VirtualArray>)
-          this->add_port<T>(gnode::PortType::OUT, "value", CONFIG((*this)));
+          this->add_port<T>(gnode::PortType::OUT, P_VALUE, CONFIG((*this)));
         else if constexpr (std::is_same_v<T, hmap::VirtualTexture>)
-          this->add_port<T>(gnode::PortType::OUT, "value", CONFIG_TEX((*this)));
+          this->add_port<T>(gnode::PortType::OUT, P_VALUE, CONFIG_TEX((*this)));
         else if constexpr (std::is_same_v<T, hmap::Array>)
-          this->add_port<T>(gnode::PortType::OUT, "value", this->cfg().shape);
+          this->add_port<T>(gnode::PortType::OUT, P_VALUE, this->cfg().shape);
         else
-          this->add_port<T>(gnode::PortType::OUT, "value");
+          this->add_port<T>(gnode::PortType::OUT, P_VALUE);
       });
 
-  this->add_port<hmap::VirtualArray>(gnode::PortType::OUT, "mask", CONFIG((*this)));
+  this->add_port<hmap::VirtualArray>(gnode::PortType::OUT, P_MASK, CONFIG((*this)));
 }
 
 void NodeInNode::on_settings_changed()
@@ -92,18 +100,17 @@ void setup_node_in_node(BaseNode &node)
   Logger::log()->trace("setup node {}", node.get_label());
 
   node.set_current_category("Boundary");
-  add_string(node, "slot_name", "Port Name", "input_0");
-  add_choice(node, "data_type", "Data Type", boundary_data_types(), "VirtualArray");
+  add_string(node, A_SLOT_NAME, "Port Name", "input_0");
+  add_choice(node, A_DATA_TYPE, "Data Type", boundary_data_types(), "VirtualArray");
 
   node.set_current_category("Fill Holes");
-
-  add_bool(node, "fill_holes", "Fill Holes", false);
-  add_float(node, "patch_radius", "Patch Radius", 0.05f, 0.005f, 0.25f);
+  add_bool(node, A_FILL_HOLES, "Fill Holes", false);
+  add_float(node, A_PATCH_RADIUS, "Patch Radius", 0.05f, 0.005f, 0.25f);
 
   if (auto *p_in = dynamic_cast<NodeInNode *>(&node))
     p_in->rebuild_port();
   else
-    node.add_port<hmap::VirtualArray>(gnode::PortType::OUT, "value", CONFIG(node));
+    node.add_port<hmap::VirtualArray>(gnode::PortType::OUT, P_VALUE, CONFIG(node));
 }
 
 void compute_node_in_node(BaseNode & /* node */)

@@ -3,6 +3,7 @@
 #pragma once
 
 #include "highmap/authoring.hpp"
+#include "highmap/blending.hpp"
 #include "highmap/boundary.hpp"
 #include "highmap/colorize.hpp"
 #include "highmap/colormaps.hpp"
@@ -18,6 +19,7 @@
 #include "highmap/range.hpp"
 #include "highmap/scatter/scatter_field.hpp"
 #include "highmap/transform.hpp"
+#include "highmap/transform/terrain_alignment.hpp"
 
 #include "hesiod/model/nodes/base_node.hpp"
 
@@ -277,6 +279,24 @@ static struct EnumMappings
       {"X (Average)", hmap::SymmetryType::SYMMETRY_X},
       {"XY (Average)", hmap::SymmetryType::SYMMETRY_XY},
       {"Y (Average)", hmap::SymmetryType::SYMMETRY_Y}};
+
+  const std::map<std::string, int> terrain_align_mode_map = {
+      {"Offset", static_cast<int>(hmap::TerrainAlignMode::TAM_OFFSET)},
+      {"Plane", static_cast<int>(hmap::TerrainAlignMode::TAM_PLANE)},
+      {"Robust Offset", static_cast<int>(hmap::TerrainAlignMode::TAM_ROBUST_OFFSET)},
+      {"Robust Plane", static_cast<int>(hmap::TerrainAlignMode::TAM_ROBUST_PLANE)}};
+
+  const std::map<std::string, int> terrain_blend_mode_map = {
+      {"Add", static_cast<int>(hmap::TerrainBlendMode::TBM_ADD)},
+      {"Average", static_cast<int>(hmap::TerrainBlendMode::TBM_AVERAGE)},
+      {"Distance", static_cast<int>(hmap::TerrainBlendMode::TBM_DISTANCE)},
+      {"Height", static_cast<int>(hmap::TerrainBlendMode::TBM_HEIGHT)},
+      {"Max", static_cast<int>(hmap::TerrainBlendMode::TBM_MAX)},
+      {"Max Smooth", static_cast<int>(hmap::TerrainBlendMode::TBM_MAX_SMOOTH)},
+      {"Min", static_cast<int>(hmap::TerrainBlendMode::TBM_MIN)},
+      {"Min Smooth", static_cast<int>(hmap::TerrainBlendMode::TBM_MIN_SMOOTH)},
+      {"Slope", static_cast<int>(hmap::TerrainBlendMode::TBM_SLOPE)},
+      {"Subtract", static_cast<int>(hmap::TerrainBlendMode::TBM_SUBTRACT)}};
 
   const std::map<std::string, int> voronoi_return_type_map = {
       {"F1: squared distance to the closest point", hmap::VoronoiReturnType::F1_SQUARED},
