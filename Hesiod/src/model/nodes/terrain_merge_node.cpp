@@ -212,6 +212,8 @@ void compute_terrain_merge_node(BaseNode &node)
           node.cfg().cm_cpu);
     }
 
+    p_out->sync_overlap_buffers();
+
     const int iterations_max = int(p_out->shape.x);
     const int patch_size = std::max(4, 2 * node.val_pixel_radius(A_PATCH_RADIUS));
 
