@@ -36,6 +36,7 @@ void setup_hydraulic_blur_node(BaseNode &node)
   add_float(node, A_VMAX, "vmax", 0.5f, -1.f, 2.f);
   add_float(node, A_K_SMOOTHING, "k_smoothing", 0.1f, 0.f, 1.f);
 
+  setup_normalize_during_processing_attribute(node);
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});
 }
@@ -44,11 +45,16 @@ void compute_hydraulic_blur_node(BaseNode &node)
 {
   Logger::log()->trace("computing node [{}]/[{}]", node.get_label(), node.get_id());
 
-  auto *p_in  = node.get_value_ref<hmap::VirtualArray>(P_IN);
-  auto *p_out = node.get_value_ref<hmap::VirtualArray>(P_OUT);
+  const auto *p_in  = node.get_value_ref<hmap::VirtualArray>(P_IN);
+  auto       *p_out = node.get_value_ref<hmap::VirtualArray>(P_OUT);
 
   if (!p_in)
     return;
+
+  const auto *p_in_raw = p_in;
+
+  NormalizeDuringProcessingContext norm_ctx;
+  p_in = norm_ctx.begin(node, p_in);
 
   float zmin, zmax;
   {
@@ -88,7 +94,8 @@ void compute_hydraulic_blur_node(BaseNode &node)
   {
     HSD_PROFILE_ZONE("HydraulicBlur::post_process");
     p_out->sync_overlap_buffers();
-    post_process_heightmap(node, *p_out, p_in);
+    norm_ctx.end(node, *p_out);
+    post_process_heightmap(node, *p_out, p_in_raw);
   }
 }
 

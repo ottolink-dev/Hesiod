@@ -21,6 +21,7 @@ int chip_family(PostEffect effect)
 {
   switch (effect)
   {
+  case PostEffect::NORMALIZE_DURING_PROCESSING:
   case PostEffect::MIX:
     return 0;
   case PostEffect::INVERT:

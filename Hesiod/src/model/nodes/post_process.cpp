@@ -277,4 +277,50 @@ void setup_post_process_heightmap_attributes(BaseNode                   &node,
   // clang-format on
 }
 
+const hmap::VirtualArray *NormalizeDuringProcessingContext::begin(
+    BaseNode                 &node,
+    const hmap::VirtualArray *p_in)
+{
+  if (!p_in || !node.val<bool>("normalize_during_processing"))
+    return p_in;
+
+  min_val = p_in->min(node.cfg().cm_cpu);
+  max_val = p_in->max(node.cfg().cm_cpu);
+
+  if (max_val - min_val <= 0.f)
+    return p_in;
+
+  active = true;
+  normalized_in = hmap::VirtualArray(CONFIG(node));
+  normalized_in.copy_from(*p_in, node.cfg().cm_cpu);
+  normalized_in.remap(0.f, 1.f, node.cfg().cm_cpu);
+
+  return &normalized_in;
+}
+
+void NormalizeDuringProcessingContext::end(BaseNode &node, hmap::VirtualArray &out) const
+{
+  if (!active)
+    return;
+
+  float range = max_val - min_val;
+
+  hmap::for_each_tile(
+      {},
+      {&out},
+      [&](std::vector<const hmap::Array *>,
+          std::vector<hmap::Array *> p_arrays_out,
+          const hmap::UvTile &)
+      {
+        auto [pa_out] = unpack<1>(p_arrays_out);
+        *pa_out = min_val + (*pa_out) * range;
+      },
+      node.cfg().cm_cpu);
+}
+
+void setup_normalize_during_processing_attribute(BaseNode &node)
+{
+  add_bool(node, "normalize_during_processing", "Normalize During Processing", false);
+}
+
 } // namespace hesiod

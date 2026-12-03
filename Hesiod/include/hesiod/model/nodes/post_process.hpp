@@ -45,6 +45,21 @@ void post_process_heightmap(BaseNode                 &node,
 void setup_post_process_heightmap_attributes(BaseNode                   &node,
                                              PostProcessHeightmapOptions options);
 
+// --- transient normalization
+
+struct NormalizeDuringProcessingContext
+{
+  bool               active = false;
+  float              min_val = 0.f;
+  float              max_val = 1.f;
+  hmap::VirtualArray normalized_in;
+
+  const hmap::VirtualArray *begin(BaseNode &node, const hmap::VirtualArray *p_in);
+  void                      end(BaseNode &node, hmap::VirtualArray &out) const;
+};
+
+void setup_normalize_during_processing_attribute(BaseNode &node);
+
 // --- mask preprocessing
 
 hmap::VirtualArray pre_process_mask(BaseNode                 &node,

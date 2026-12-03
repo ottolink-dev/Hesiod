@@ -86,6 +86,7 @@ static void setup_common_particle_attributes(BaseNode &node)
   add_float(node, A_RIDGE_ELEVATION_AMPLITUDE, "Ridge Height", 0.1f, 0.f, 1.f);
   // clang-format on
 
+  setup_normalize_during_processing_attribute(node);
   setup_pre_process_mask_attributes(node);
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});
@@ -149,6 +150,11 @@ void compute_hydraulic_particle_node(BaseNode &node)
 
   if (!p_in)
     return;
+
+  const auto *p_in_raw = p_in;
+
+  NormalizeDuringProcessingContext norm_ctx;
+  p_in = norm_ctx.begin(node, p_in);
 
   const std::string current_group = node.get_meta_group()
                                         .current_container_name()
@@ -337,7 +343,8 @@ void compute_hydraulic_particle_node(BaseNode &node)
   p_deposition->sync_overlap_buffers();
   p_deposition->remap(0.f, 1.f, node.cfg().cm_cpu);
 
-  post_process_heightmap(node, *p_out, p_in);
+  norm_ctx.end(node, *p_out);
+  post_process_heightmap(node, *p_out, p_in_raw);
 }
 
 } // namespace hesiod

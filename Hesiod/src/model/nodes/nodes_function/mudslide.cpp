@@ -54,6 +54,7 @@ void setup_mudslide_node(BaseNode &node)
   add_float(node, A_VISCOSITY_LAW_POWER, "viscosity_law_power", 2.f, 1.f, 4.f);
   // clang-format on
 
+  setup_normalize_during_processing_attribute(node);
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});
 }
@@ -66,13 +67,18 @@ void compute_mudslide_node(BaseNode &node)
 {
   Logger::log()->trace("computing node [{}]/[{}]", node.get_label(), node.get_id());
 
-  auto *p_in    = node.get_value_ref<hmap::VirtualArray>(P_IN);
-  auto *p_map   = node.get_value_ref<hmap::VirtualArray>(P_LANDSLIDE_MASK);
-  auto *p_out   = node.get_value_ref<hmap::VirtualArray>(P_OUT);
-  auto *p_depth = node.get_value_ref<hmap::VirtualArray>(P_DEPTH);
+  const auto *p_in    = node.get_value_ref<hmap::VirtualArray>(P_IN);
+  auto       *p_map   = node.get_value_ref<hmap::VirtualArray>(P_LANDSLIDE_MASK);
+  auto       *p_out   = node.get_value_ref<hmap::VirtualArray>(P_OUT);
+  auto       *p_depth = node.get_value_ref<hmap::VirtualArray>(P_DEPTH);
 
   if (!p_in)
     return;
+
+  const auto *p_in_raw = p_in;
+
+  NormalizeDuringProcessingContext norm_ctx;
+  p_in = norm_ctx.begin(node, p_in);
 
   // --- Parameters wrapper
 
@@ -171,7 +177,8 @@ void compute_mudslide_node(BaseNode &node)
   // --- post-process
 
   p_out->sync_overlap_buffers();
-  post_process_heightmap(node, *p_out, p_in);
+  norm_ctx.end(node, *p_out);
+  post_process_heightmap(node, *p_out, p_in_raw);
 }
 
 } // namespace hesiod
