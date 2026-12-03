@@ -489,6 +489,9 @@ void GraphNode::pull_inputs_from_parent()
               {
                 // scale solver iterations with terrain resolution
                 const int iterations_max = int(p_dst->shape.x);
+                const int patch_size = std::max(
+                    4,
+                    2 * in_node->val_pixel_radius("patch_radius"));
 
                 Logger::log()->trace(
                     "pull_inputs_from_parent[VA]: filling holes, iterations = {}",
@@ -510,7 +513,10 @@ void GraphNode::pull_inputs_from_parent()
                                                    iterations_max,
                                                    1e-5f,
                                                    0.f,
-                                                   16,
+                                                   1.f,
+                                                   patch_size,
+                                                   0,
+                                                   1,
                                                    region,
                                                    comm);
                     },

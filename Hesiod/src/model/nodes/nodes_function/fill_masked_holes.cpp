@@ -20,9 +20,12 @@ constexpr const char *P_IN   = "input";
 constexpr const char *P_MASK = "mask";
 constexpr const char *P_OUT  = "output";
 
-constexpr const char *A_DURATION  = "duration";
-constexpr const char *A_TOLERANCE = "tolerance";
-constexpr const char *A_OMEGA     = "omega";
+constexpr const char *A_DURATION         = "duration";
+constexpr const char *A_TOLERANCE        = "tolerance";
+constexpr const char *A_OMEGA            = "omega";
+constexpr const char *A_DETAIL_AMPLITUDE = "detail_amplitude";
+constexpr const char *A_PATCH_RADIUS     = "patch_radius";
+constexpr const char *A_SEED             = "seed";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -45,6 +48,9 @@ void setup_fill_masked_holes_node(BaseNode &node)
   add_float(node, A_DURATION, "Duration", 1.f, 0.05f, 6.f);
   add_float(node, A_TOLERANCE, "Tolerance", 1e-5f, 1e-7f, 1e-2f, "{:.1e}", true);
   add_float(node, A_OMEGA, "Relaxation Factor", 0.f, 0.f, 2.f);
+  add_float(node, A_DETAIL_AMPLITUDE, "Detail Amplitude", 1.f, 0.f, 2.f);
+  add_float(node, A_PATCH_RADIUS, "Patch Radius", 0.1f, 0.005f, 0.25f);
+  add_seed(node, A_SEED, "Seed");
   // clang-format on
 
   setup_pre_process_mask_attributes(node);
@@ -71,10 +77,13 @@ void compute_fill_masked_holes_node(BaseNode &node)
 
   // --- Parameters
 
-  const auto  duration       = node.val<float>(A_DURATION);
-  const int   iterations_max = int(duration * p_out->shape.x);
-  const float tolerance      = node.val<float>(A_TOLERANCE);
-  const float omega          = node.val<float>(A_OMEGA);
+  const auto  duration         = node.val<float>(A_DURATION);
+  const int   iterations_max   = int(duration * p_out->shape.x);
+  const float tolerance        = node.val<float>(A_TOLERANCE);
+  const float omega            = node.val<float>(A_OMEGA);
+  const float detail_amplitude = node.val<float>(A_DETAIL_AMPLITUDE);
+  const int   patch_size       = std::max(4, 2 * node.val_pixel_radius(A_PATCH_RADIUS));
+  const auto  seed             = static_cast<std::uint32_t>(node.val<int>(A_SEED));
 
   // --- Prepare mask
 
@@ -101,13 +110,17 @@ void compute_fill_masked_holes_node(BaseNode &node)
           if (pa_mask->vector[k] != 0.f)
             pa_out->vector[k] = 0.f;
 
-        const int sync_interval = 1;
+        const int   sync_interval    = 1;
+        const float detail_amplitude = 1.f;
 
         hmap::gpu::fill_masked_holes(*pa_out,
                                      *pa_mask,
                                      iterations_max,
                                      tolerance,
                                      omega,
+                                     detail_amplitude,
+                                     patch_size,
+                                     seed,
                                      sync_interval,
                                      region,
                                      comm);
