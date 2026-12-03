@@ -2,6 +2,8 @@
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
 #include "highmap/blending.hpp"
+#include "highmap/opencl/gpu_opencl.hpp"
+#include "highmap/synthesis.hpp"
 #include "highmap/transform/terrain_alignment.hpp"
 #include "highmap/virtual_array/virtual_array.hpp"
 
@@ -9,6 +11,7 @@
 
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/attributes.hpp"
+#include "hesiod/model/nodes/boundary_types.hpp"
 #include "hesiod/model/nodes/terrain_merge_node.hpp"
 
 namespace hesiod
@@ -73,6 +76,10 @@ void setup_terrain_merge_node(BaseNode &node)
             {"Subtract", static_cast<int>(hmap::TerrainBlendMode::TBM_SUBTRACT)}},
            "Distance");
   add_float(node, "blend_param", "Blending Parameter", 0.2f, 0.f, 1.f);
+
+  node.set_current_category("Post-process");
+  add_bool(node, "fill_holes", "Fill Holes", false);
+  add_float(node, "patch_radius", "Patch Radius", 0.1f, 0.005f, 0.25f);
 }
 
 void compute_terrain_merge_node(BaseNode &node)
@@ -163,6 +170,77 @@ void compute_terrain_merge_node(BaseNode &node)
                            blend_param,
                            node.cfg().cm_cpu);
     }
+  }
+
+  if (node.val<bool>("fill_holes"))
+  {
+    hmap::VirtualArray mask(p_out->shape, p_out->tile_shape, p_out->halo);
+    hmap::for_each_tile(
+        mask,
+        [](hmap::Array &array, const hmap::UvTile &) { array = 1.f; },
+        node.cfg().cm_cpu);
+
+    hmap::VirtualArray tmp_out(p_out->shape, p_out->tile_shape, p_out->halo);
+    hmap::VirtualArray slot_mask(p_out->shape, p_out->tile_shape, p_out->halo);
+
+    for (const auto &slot : p_merge->get_input_slots())
+    {
+      if (!slot.p_va || !slot.p_frame)
+        continue;
+
+      transfer_virtual_array(slot.p_va,
+                             node.cfg(),
+                             slot.p_frame,
+                             tmp_out,
+                             node.cfg(),
+                             dst_frame,
+                             &slot_mask);
+
+      hmap::for_each_tile(
+          {&slot_mask},
+          {&mask},
+          [](std::vector<const hmap::Array *> p_arrays_in,
+             std::vector<hmap::Array *>       p_arrays_out,
+             const hmap::UvTile &)
+          {
+            const hmap::Array *pa_slot = p_arrays_in[0];
+            hmap::Array       *pa_mask = p_arrays_out[0];
+
+            for (int k = 0; k < pa_mask->size(); ++k)
+              pa_mask->vector[k] = std::min(pa_mask->vector[k], pa_slot->vector[k]);
+          },
+          node.cfg().cm_cpu);
+    }
+
+    const int iterations_max = int(p_out->shape.x);
+    const int patch_size = std::max(4, 2 * node.val_pixel_radius("patch_radius"));
+
+    hmap::for_each_tile(
+        {&mask},
+        {p_out},
+        [&](std::vector<const hmap::Array *> p_arrays_in,
+            std::vector<hmap::Array *>       p_arrays_out,
+            const hmap::UvTile              &region,
+            hmap::ICommunicator             &comm)
+        {
+          const hmap::Array *pa_mask = p_arrays_in[0];
+          hmap::Array       *pa_out = p_arrays_out[0];
+
+          hmap::gpu::fill_masked_holes(*pa_out,
+                                       *pa_mask,
+                                       iterations_max,
+                                       1e-5f,
+                                       0.f,
+                                       1.f,
+                                       patch_size,
+                                       0,
+                                       16,
+                                       region,
+                                       comm);
+        },
+        node.cfg().cm_gpu);
+
+    p_out->sync_overlap_buffers();
   }
 }
 
