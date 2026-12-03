@@ -26,6 +26,7 @@ inline constexpr char GAIN[] = "post_gain";
 inline constexpr char SMOOTHING_RADIUS[] = "post_smoothing_radius";
 inline constexpr char REMAP[] = "post_remap";
 inline constexpr char SATURATE[] = "post_saturate";
+inline constexpr char NORMALIZE_DURING_PROCESSING[] = "normalize_during_processing";
 
 } // namespace post_keys
 
@@ -37,6 +38,7 @@ inline constexpr char SATURATE[] = "post_saturate";
  */
 enum class PostEffect : int
 {
+  NORMALIZE_DURING_PROCESSING,
   MIX,
   INVERT,
   GAMMA,

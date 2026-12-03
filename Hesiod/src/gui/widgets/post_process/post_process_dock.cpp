@@ -149,6 +149,17 @@ void PostProcessDock::Impl::add_stage(meta::AttributeContainer &container,
     this->add_row(stage, container, post_keys::MIX);
     break;
 
+  case PostEffect::NORMALIZE_DURING_PROCESSING:
+  {
+    std::string label = post_effect_info(effect).name;
+    if (const auto *p_attr = container.find(post_keys::NORMALIZE_DURING_PROCESSING))
+      label = meta::common::try_get<std::string>(*p_attr, meta::keys::ui::label, label);
+
+    stage.row->content->addWidget(
+        new PostStageLabel(QString::fromStdString(label), *this->theme, stage.row));
+    break;
+  }
+
   case PostEffect::INVERT:
   {
     std::string label = post_effect_info(effect).name;

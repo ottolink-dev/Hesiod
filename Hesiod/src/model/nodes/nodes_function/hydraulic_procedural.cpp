@@ -86,6 +86,7 @@ void setup_hydraulic_procedural_node(BaseNode &node)
   // clang-format on
 
   setup_pre_process_mask_attributes(node);
+  setup_normalize_during_processing_attribute(node);
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});
 }
@@ -109,6 +110,11 @@ void compute_hydraulic_procedural_node(BaseNode &node)
 
   if (!p_in)
     return;
+
+  const auto *p_in_raw = p_in;
+
+  NormalizeDuringProcessingContext norm_ctx;
+  p_in = norm_ctx.begin(node, p_in);
 
   // --- Parameters wrapper
 
@@ -217,7 +223,8 @@ void compute_hydraulic_procedural_node(BaseNode &node)
 
   // post-process
   p_out->sync_overlap_buffers();
-  post_process_heightmap(node, *p_out, p_in);
+  norm_ctx.end(node, *p_out);
+  post_process_heightmap(node, *p_out, p_in_raw);
 }
 
 } // namespace hesiod

@@ -166,6 +166,7 @@ const std::vector<PostEffectInfo> &post_effect_catalog()
 {
   // clang-format off
   static const std::vector<PostEffectInfo> catalog = {
+      {PostEffect::NORMALIZE_DURING_PROCESSING, "Normalize", "Temporarily normalize elevation to [0, 1] during processing", {post_keys::NORMALIZE_DURING_PROCESSING}},
       {PostEffect::MIX, "Mix", "Blend the result with the incoming heightmap", {post_keys::MIX_METHOD, post_keys::MIX}},
       {PostEffect::INVERT, "Invert", "Turn the output upside down", {post_keys::INVERSE}},
       {PostEffect::GAMMA, "Gamma", "Bend the mid-heights, both ends stay put", {post_keys::GAMMA}},
@@ -249,6 +250,13 @@ bool is_post_effect_active(const meta::AttributeContainer &container, PostEffect
     return p_value && *p_value;
   }
 
+  case PostEffect::NORMALIZE_DURING_PROCESSING:
+  {
+    const bool *p_value = container.try_value<bool>(
+        post_keys::NORMALIZE_DURING_PROCESSING);
+    return p_value && *p_value;
+  }
+
   case PostEffect::REMAP:
     return is_range_active(container, post_keys::REMAP);
 
@@ -297,6 +305,10 @@ void set_post_effect_active(meta::AttributeContainer &container,
 
   case PostEffect::INVERT:
     set_attribute<bool>(container, post_keys::INVERSE, active);
+    break;
+
+  case PostEffect::NORMALIZE_DURING_PROCESSING:
+    set_attribute<bool>(container, post_keys::NORMALIZE_DURING_PROCESSING, active);
     break;
 
   case PostEffect::REMAP:

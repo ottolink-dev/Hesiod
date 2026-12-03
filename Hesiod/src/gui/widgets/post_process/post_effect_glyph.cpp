@@ -148,6 +148,20 @@ void paint_post_glyph(QPainter              &painter,
     break;
   }
 
+  case PostEffect::NORMALIZE_DURING_PROCESSING:
+  {
+    // vertical [0, 1] range bar with top/bottom ticks
+    const qreal cx = box.center().x();
+    const qreal top = box.top() + 0.18 * box.height();
+    const qreal bot = box.bottom() - 0.18 * box.height();
+    const qreal tick = 0.22 * box.width();
+
+    painter.drawLine(QPointF(cx, top), QPointF(cx, bot));
+    painter.drawLine(QPointF(cx - tick, top), QPointF(cx + tick, top));
+    painter.drawLine(QPointF(cx - tick, bot), QPointF(cx + tick, bot));
+    break;
+  }
+
   case PostEffect::INVERT:
   {
     const qreal  r = 0.42 * box.width();
