@@ -94,6 +94,9 @@ void setup_node_in_node(BaseNode &node)
   node.set_current_category("Boundary");
   add_string(node, "slot_name", "Port Name", "input_0");
   add_choice(node, "data_type", "Data Type", boundary_data_types(), "VirtualArray");
+
+  node.set_current_category("Fill Holes");
+
   add_bool(node, "fill_holes", "Fill Holes", false);
   add_float(node, "patch_radius", "Patch Radius", 0.05f, 0.005f, 0.25f);
 

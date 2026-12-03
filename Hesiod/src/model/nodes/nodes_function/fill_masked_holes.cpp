@@ -44,10 +44,12 @@ void setup_fill_masked_holes_node(BaseNode &node)
   // --- Attributes
 
   // clang-format off
-  node.set_current_category("Main");
+  node.set_current_category("Solver");
   add_float(node, A_DURATION, "Duration", 1.f, 0.05f, 6.f);
   add_float(node, A_TOLERANCE, "Tolerance", 1e-5f, 1e-7f, 1e-2f, "{:.1e}", true);
   add_float(node, A_OMEGA, "Relaxation Factor", 0.f, 0.f, 2.f);
+
+  node.set_current_category("Detail");
   add_float(node, A_DETAIL_AMPLITUDE, "Detail Amplitude", 1.f, 0.f, 2.f);
   add_float(node, A_PATCH_RADIUS, "Patch Radius", 0.1f, 0.005f, 0.25f);
   add_seed(node, A_SEED, "Seed");

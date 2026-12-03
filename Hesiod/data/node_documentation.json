@@ -7957,15 +7957,41 @@
                     "tolerance",
                     "omega"
                 ],
-                "name": "main"
+                "name": "Solver"
+            },
+            {
+                "keys": [
+                    "detail_amplitude",
+                    "patch_radius",
+                    "seed"
+                ],
+                "name": "Detail"
             }
         ],
         "parameters": {
+            "detail_amplitude": {
+                "description": "Amplitude of gradient-patch detail injected inside the hole (0 = pure smooth harmonic fill).",
+                "key": "detail_amplitude",
+                "label": "Detail Amplitude",
+                "type": "Float"
+            },
             "omega": {
                 "description": "Relaxation factor for the iterative solver (0 uses the automatic default of 0.5).",
                 "key": "omega",
                 "label": "Relaxation Factor",
                 "type": "Float"
+            },
+            "patch_radius": {
+                "description": "Normalized radius of gradient patches harvested from the unmasked terrain.",
+                "key": "patch_radius",
+                "label": "Patch Radius",
+                "type": "Float"
+            },
+            "seed": {
+                "description": "Random seed for deterministic patch selection.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Seed"
             },
             "tolerance": {
                 "description": "Convergence tolerance for biharmonic interpolation.",
@@ -16976,7 +17002,9 @@
             {
                 "keys": [
                     "slot_name",
-                    "data_type"
+                    "data_type",
+                    "fill_holes",
+                    "patch_radius"
                 ],
                 "name": "main"
             }
@@ -16987,6 +17015,18 @@
                 "key": "data_type",
                 "label": "Data Type",
                 "type": "Choice"
+            },
+            "fill_holes": {
+                "description": "Fill masked holes in the incoming VirtualArray using biharmonic interpolation.",
+                "key": "fill_holes",
+                "label": "Fill Holes",
+                "type": "Bool"
+            },
+            "patch_radius": {
+                "description": "Normalized radius of gradient patches used when filling masked holes.",
+                "key": "patch_radius",
+                "label": "Patch Radius",
+                "type": "Float"
             },
             "slot_name": {
                 "description": "No description",
@@ -17018,7 +17058,9 @@
             {
                 "keys": [
                     "slot_name",
-                    "data_type"
+                    "data_type",
+                    "fill_holes",
+                    "patch_radius"
                 ],
                 "name": "main"
             }
@@ -17029,6 +17071,18 @@
                 "key": "data_type",
                 "label": "Data Type",
                 "type": "Choice"
+            },
+            "fill_holes": {
+                "description": "Fill masked holes in the incoming VirtualArray using biharmonic interpolation.",
+                "key": "fill_holes",
+                "label": "Fill Holes",
+                "type": "Bool"
+            },
+            "patch_radius": {
+                "description": "Normalized radius of gradient patches used when filling masked holes.",
+                "key": "patch_radius",
+                "label": "Patch Radius",
+                "type": "Float"
             },
             "slot_name": {
                 "description": "No description",
