@@ -52,6 +52,13 @@ void run_batch_mode(const std::string                  &filename,
                     bool                                ipc = false);
 void run_node_inventory();
 void run_snapshot_generation();
+int  run_preview_screenshot(const std::string &filename,
+                            const std::string &output_path,
+                            const glm::ivec2  &size,
+                            const std::string &node_id,
+                            const glm::ivec2  &shape,
+                            const glm::ivec2  &tiling,
+                            float              overlap);
 
 // Verify every legacy .hsd under `dir` decodes correctly through the compat
 // decoders, and that each decoded node round-trips through its `_meta`

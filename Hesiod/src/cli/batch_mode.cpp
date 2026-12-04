@@ -3,6 +3,7 @@
  * this software. */
 #include <filesystem>
 
+#include <QThreadPool>
 #include <QTimer>
 
 #include "gnode/graph_worker.hpp"
@@ -11,7 +12,10 @@
 #include "hesiod/cli/batch_mode.hpp"
 #include "hesiod/gui/project_ui.hpp"
 #include "hesiod/gui/widgets/containers/graph_tabs_widget.hpp"
+#include "hesiod/gui/widgets/containers/graph_workspace_widget.hpp"
+#include "hesiod/gui/widgets/graph/graph_node_widget.hpp"
 #include "hesiod/gui/widgets/utils/gui_utils.hpp"
+#include "hesiod/gui/widgets/viewers/viewer_3d.hpp"
 #include "hesiod/logger.hpp"
 #include "hesiod/model/graph/graph_node.hpp"
 #include "hesiod/model/graph_manager/graph_manager.hpp"
@@ -55,6 +59,12 @@ int parse_args(args::ArgumentParser &parser,
                                      "hsd file",
                                      "Execute Hesiod in batch mode",
                                      {'b', "batch"});
+
+  args::ValueFlag<std::string> preview_screenshot(
+      group,
+      "hsd file",
+      "Render a PNG screenshot of the Preview node in the given .hsd file",
+      {"preview-screenshot"});
 
   args::Group batch_args(group,
                          "batch mode arguments",
@@ -100,6 +110,23 @@ int parse_args(args::ArgumentParser &parser,
                      "Output structured progress IPC messages to stdout",
                      {"ipc"});
 
+  args::ValueFlag<std::string> output_arg(
+      batch_args,
+      "output",
+      "Output PNG file path (for --preview-screenshot)",
+      {'o', "output"});
+
+  args::ValueFlag<glm::ivec2> size_arg(batch_args,
+                                       "size",
+                                       "Screenshot size in pixels, ex. --size=1024,1024",
+                                       {"size"});
+
+  args::ValueFlag<std::string> node_id_arg(
+      batch_args,
+      "node-id",
+      "Specific Preview node ID to render (defaults to first Preview node)",
+      {"node-id"});
+
   try
   {
     parser.ParseCLI(argc, argv);
@@ -131,6 +158,17 @@ int parse_args(args::ArgumentParser &parser,
     else if (check_port_links)
     {
       return hesiod::run_check_port_links();
+    }
+    else if (preview_screenshot)
+    {
+      return run_preview_screenshot(resolve_launch_path(args::get(preview_screenshot)),
+                                    output_arg ? args::get(output_arg) : "",
+                                    size_arg ? args::get(size_arg)
+                                             : glm::ivec2(1024, 1024),
+                                    node_id_arg ? args::get(node_id_arg) : "",
+                                    shape_arg ? args::get(shape_arg) : glm::ivec2(0, 0),
+                                    tiling_arg ? args::get(tiling_arg) : glm::ivec2(0, 0),
+                                    overlap_arg ? args::get(overlap_arg) : -1.f);
     }
 
     if (file_flag && file_positional &&
@@ -421,6 +459,216 @@ void run_snapshot_generation()
   }
 
   ctx.restore_state();
+}
+
+int run_preview_screenshot(const std::string &filename,
+                           const std::string &output_path,
+                           const glm::ivec2  &size,
+                           const std::string &node_id,
+                           const glm::ivec2  &shape,
+                           const glm::ivec2  &tiling,
+                           float              overlap)
+{
+  Logger::log()->info("executing Hesiod in preview screenshot mode");
+  Logger::log()->trace("file: {}", filename);
+
+  if (!std::filesystem::exists(filename))
+  {
+    Logger::log()->error("run_preview_screenshot: file does not exist: {}", filename);
+    return 1;
+  }
+
+  std::string out_file = output_path;
+  if (out_file.empty())
+    out_file = std::filesystem::path(filename).stem().string() + "_preview.png";
+
+  auto *app = static_cast<hesiod::HesiodApplication *>(QCoreApplication::instance());
+
+  AppContext &ctx = app->get_context();
+  ctx.save_state();
+
+  // skip embedded workspace Viewer3D (its uninitialized RenderWidget would call
+  // initializeOpenGLFunctions() without a current GL context during shutdown)
+  ctx.headless = true;
+  ctx.app_settings.node_editor.show_node_settings_pan = false;
+  ctx.app_settings.node_editor.show_viewer = false;
+  ctx.app_settings.node_editor.show_node_library_pan = false;
+  ctx.app_settings.interface.enable_texture_downloader = false;
+
+  app->load_project_model_and_ui(filename);
+
+  // apply optional shape/tiling/overlap overrides if requested
+  if (shape.x || shape.y || tiling.x || tiling.y || overlap >= 0.f)
+  {
+    if (ctx.project_model)
+    {
+      if (auto *p_gm = ctx.project_model->get_graph_manager_ref())
+      {
+        for (const auto &gid : p_gm->get_graph_order())
+        {
+          GraphNode *p_graph = p_gm->get_graph_ref_by_id(gid);
+          if (!p_graph)
+            continue;
+          if (GraphConfig *p_cfg = p_graph->get_config_ref())
+          {
+            GraphConfig new_cfg = *p_cfg;
+
+            if (shape.x && shape.y)
+              new_cfg.set_shape(shape);
+            if (tiling.x && tiling.y)
+              new_cfg.set_tiling(tiling);
+            if (overlap >= 0.f)
+              new_cfg.set_overlap(overlap);
+
+            p_graph->change_config_values(new_cfg);
+          }
+        }
+        p_gm->get_worker().finish();
+      }
+    }
+  }
+  else
+  {
+    if (ctx.project_model)
+    {
+      if (auto *p_gm = ctx.project_model->get_graph_manager_ref())
+        p_gm->get_worker().finish();
+    }
+  }
+
+  QCoreApplication::processEvents();
+
+  // locate the Preview node and its graph
+  std::string target_graph_id;
+  std::string target_node_id = node_id;
+  if (ctx.project_model)
+  {
+    if (auto *p_gm = ctx.project_model->get_graph_manager_ref())
+    {
+      for (const auto &gid : p_gm->get_graph_order())
+      {
+        GraphNode *p_graph = p_gm->get_graph_ref_by_id(gid);
+        if (!p_graph)
+          continue;
+        for (const auto &[nid, p_node] : p_graph->get_nodes())
+        {
+          auto p_base = std::dynamic_pointer_cast<BaseNode>(p_node);
+          if (!p_base)
+            continue;
+          if (target_node_id.empty() && p_base->get_label() == "Preview")
+          {
+            target_node_id = nid;
+            target_graph_id = gid;
+            break;
+          }
+          if (!target_node_id.empty() && nid == target_node_id)
+          {
+            target_graph_id = gid;
+            break;
+          }
+        }
+        if (!target_graph_id.empty())
+          break;
+      }
+    }
+  }
+
+  if (target_node_id.empty() || target_graph_id.empty())
+  {
+    Logger::log()->error("run_preview_screenshot: no Preview node found in {}", filename);
+    ctx.restore_state();
+    return 1;
+  }
+
+  GraphTabsWidget *p_gtw = app->get_project_ui_ref()->get_graph_tabs_widget_ref();
+  if (!p_gtw)
+  {
+    Logger::log()->error("run_preview_screenshot: GraphTabsWidget is null");
+    ctx.restore_state();
+    return 1;
+  }
+
+  auto *workspace = p_gtw->get_workspace_widget(target_graph_id);
+  if (!workspace || !workspace->get_graph_node_widget())
+  {
+    Logger::log()->error("run_preview_screenshot: GraphWorkspaceWidget not available");
+    ctx.restore_state();
+    return 1;
+  }
+
+  // --- Render Preview node in a top-level Viewer3D
+
+  QImage img;
+  {
+    // use a top-level viewer so isVisible() is true (Viewer::set_current_node_id
+    // and Viewer3D::update_renderer skip updates when ancestor widgets are hidden)
+    Viewer3D standalone_viewer(workspace->get_graph_node_widget(), nullptr);
+    standalone_viewer.setAttribute(Qt::WA_DontShowOnScreen, true);
+
+    qtr::RenderWidget *renderer = standalone_viewer.get_renderer_ref();
+    if (!renderer)
+    {
+      Logger::log()->error("run_preview_screenshot: RenderWidget is null");
+      ctx.restore_state();
+      return 1;
+    }
+
+    standalone_viewer.resize(size.x, size.y);
+    renderer->setFixedSize(size.x, size.y);
+    standalone_viewer.show();
+    QCoreApplication::processEvents();
+
+    // force OpenGL context initialization before restoring settings and meshes
+    renderer->grabFramebuffer();
+
+    // restore saved camera, lighting, skybox, and port bindings from project JSON
+    const nlohmann::json project_json = json_from_file(filename);
+    if (project_json.contains("graph_tabs_widget") &&
+        project_json["graph_tabs_widget"].contains("graph_node_widgets") &&
+        project_json["graph_tabs_widget"]["graph_node_widgets"].contains(target_graph_id))
+    {
+      const auto &graph_ui_json = project_json["graph_tabs_widget"]["graph_node_widgets"]
+                                              [target_graph_id];
+
+      std::string viewer_key;
+      if (graph_ui_json.contains("graph_workspace_widget.viewer3d"))
+        viewer_key = "graph_workspace_widget.viewer3d";
+      else if (graph_ui_json.contains("graph_editor_widget.viewer3d"))
+        viewer_key = "graph_editor_widget.viewer3d";
+
+      if (!viewer_key.empty())
+      {
+        nlohmann::json viewer_json = graph_ui_json[viewer_key];
+        viewer_json["current_node_id"] = "";
+        standalone_viewer.json_from(viewer_json);
+      }
+    }
+
+    standalone_viewer.resize(size.x, size.y);
+    renderer->setFixedSize(size.x, size.y);
+    QCoreApplication::processEvents();
+
+    // bind the Preview node and wait for asynchronous heightmap mesh construction
+    standalone_viewer.set_current_node_id(target_node_id);
+    QThreadPool::globalInstance()->waitForDone();
+    QCoreApplication::processEvents();
+
+    renderer->update();
+    QCoreApplication::processEvents();
+
+    img = renderer->grabFramebuffer();
+  }
+  if (img.isNull() || !img.save(QString::fromStdString(out_file)))
+  {
+    Logger::log()->error("run_preview_screenshot: failed to save screenshot to {}",
+                         out_file);
+    ctx.restore_state();
+    return 1;
+  }
+
+  Logger::log()->info("preview screenshot saved to: {}", out_file);
+  ctx.restore_state();
+  return 0;
 }
 
 } // namespace hesiod::cli

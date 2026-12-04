@@ -39,12 +39,13 @@ public:
   void clear() override;
   bool get_param_visibility_state(const std::string &param_name) const override;
   // 0: 2D viewer, 1: 3D renderer (qtr::RenderType)
-  void set_render_type(int new_type);
-  int  get_render_type() const; // 0: 2D viewer, 1: 3D renderer
-  void set_skybox(const std::filesystem::path path);
-  void setup_layout() override;
-  void setup_connections() override;
-  void update_style();
+  void               set_render_type(int new_type);
+  int                get_render_type() const; // 0: 2D viewer, 1: 3D renderer
+  void               set_skybox(const std::filesystem::path path);
+  void               setup_layout() override;
+  void               setup_connections() override;
+  void               update_style();
+  qtr::RenderWidget *get_renderer_ref() const { return this->p_renderer; }
 
   static void restyle_all();
 
