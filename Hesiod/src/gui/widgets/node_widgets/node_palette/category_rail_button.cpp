@@ -187,11 +187,11 @@ void CategoryRailButton::paintEvent(QPaintEvent *)
   const double strength = this->style.accent_strength *
                           (np::glyph_rest_strength +
                            (1.0 - np::glyph_rest_strength) * heat);
-  const double inset = icon * np::glyph_inset;
+  // the node icons keep their own margin inside the box
   draw_category_glyph(painter,
-                      glyph_box.adjusted(inset, inset, -inset, -inset),
+                      glyph_box,
                       mix_colors(this->style.text, this->accent, strength),
-                      category_glyph_shape(this->category));
+                      this->category);
 
   // the name fades cleanly, without re-eliding against the animated width
   // every frame

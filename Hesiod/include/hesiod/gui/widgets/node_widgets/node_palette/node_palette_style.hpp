@@ -37,7 +37,6 @@ constexpr qreal search_fade_to = 0.80;
 constexpr qreal hidden_below = 0.004; // a fade this faint is not drawn at all
 
 // --- a category row (CategoryRailButton)
-constexpr qreal glyph_inset = 0.1; // of the icon size, on each side
 constexpr qreal
     glyph_rest_strength = 0.62;         // the category color at rest, of accent_strength
 constexpr qreal label_fade_from = 0.18; // the name, along the reveal

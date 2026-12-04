@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <limits>
 #include <set>
@@ -39,10 +40,13 @@
 #include "hesiod/gui/widgets/viewers/viewport/viewport_style.hpp"
 #include "hesiod/gui/widgets/utils/fractional_repaint_filter.hpp"
 #include "hesiod/gui/widgets/utils/gui_utils.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_icons.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_palette/category_glyph.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_flyout_card.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_tree_node.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp"
 #include "hesiod/gui/widgets/dialogs/scrollable_dialog.hpp"
+#include "hesiod/model/nodes/node_factory.hpp"
 
 using namespace hesiod;
 
@@ -1046,6 +1050,108 @@ void render_brand()
 // The sun dome of the Lighting panel, drawn at this process's device pixel
 // ratio for a high and a low sun: a high sun is white light, so the dial stays
 // pure gray; a low sun is the orange of qtr::sun_light(). Also the arrow keys.
+void test_node_icons()
+{
+  section("node icons");
+
+  // every node and every category path of the real inventory has a glyph, so
+  // the graph, the node picker and the library never fall back for them
+  const std::map<std::string, std::string> inventory = get_node_inventory();
+  std::set<QString>                        categories;
+  std::vector<QString>                     missing;
+  for (const auto &[type, path] : inventory)
+  {
+    if (!has_node_icon(QString::fromStdString(type)))
+      missing.push_back(QString::fromStdString(type));
+
+    const QStringList parts = QString::fromStdString(path).split('/');
+    categories.insert(parts.front() + "/");
+    for (int i = 2; i <= parts.size(); ++i)
+      categories.insert(parts.mid(0, i).join('/'));
+  }
+  for (const QString &category : categories)
+    if (!has_node_icon(category))
+      missing.push_back(category);
+
+  for (const QString &name : missing)
+    std::cout << "  ..   no icon for " << name.toStdString() << "\n";
+  check(!inventory.empty() && missing.empty(),
+        "every node type and category path has an icon");
+
+  // a top-level category and a node of the same name keep their own glyphs
+  check(has_node_icon("Debug") && has_node_icon("Debug/"),
+        "a category is told from a node of the same name by its slash");
+
+  const QRectF box(4, 4, 16, 16);
+  const QColor gray(200, 200, 200);
+
+  auto drawn = [&](const std::function<bool(QPainter &)> &paint, bool &returned)
+  {
+    QImage image(24, 24, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    returned = paint(painter);
+    painter.end();
+    return image;
+  };
+
+  bool         returned = true;
+  const QImage none = drawn([&](QPainter &p)
+                            { return paint_node_icon(p, box, gray, "NoSuchNode"); },
+                            returned);
+  bool         blank = true;
+  for (int y = 0; y < none.height(); ++y)
+    for (int x = 0; x < none.width(); ++x)
+      blank &= qAlpha(none.pixel(x, y)) == 0;
+  check(!returned && blank, "an unknown name returns false and draws nothing");
+
+  // the ink is the color asked for: gray stays gray, and nothing leaves the box
+  int  inked = 0;
+  bool neutral = true, inside = true;
+  for (const char *name : {"Thermal", "Erosion/", "Graph IO/", "SetBorders", "WaterMask"})
+  {
+    const QImage image = drawn([&](QPainter &p)
+                               { return paint_node_icon(p, box, gray, name); },
+                               returned);
+    check(returned, std::string("the icon of ") + name + " is drawn");
+    for (int y = 0; y < image.height(); ++y)
+      for (int x = 0; x < image.width(); ++x)
+      {
+        const QRgb px = image.pixel(x, y);
+        if (qAlpha(px) == 0)
+          continue;
+        ++inked;
+        neutral &= qRed(px) == qGreen(px) && qGreen(px) == qBlue(px);
+        inside &= box.adjusted(-1, -1, 1, 1).contains(QPointF(x + 0.5, y + 0.5));
+      }
+  }
+  check(inked > 0 && neutral, "a gray icon is drawn in gray only");
+  check(inside, "an icon stays inside its box");
+
+  // the library: a node without an icon of its own wears its category's, and
+  // a category the set does not know still gets a mark
+  const QImage own = drawn(
+      [&](QPainter &p)
+      {
+        draw_node_glyph(p, box, gray, "NoSuchNode", "Erosion");
+        return true;
+      },
+      returned);
+  const QImage category = drawn([&](QPainter &p)
+                                { return paint_node_icon(p, box, gray, "Erosion/"); },
+                                returned);
+  check(own == category, "a node without an icon wears its category's glyph");
+
+  const QImage dot = drawn(
+      [&](QPainter &p)
+      {
+        draw_category_glyph(p, box, gray, "NoSuchCategory");
+        return true;
+      },
+      returned);
+  check(qAlpha(dot.pixel(12, 12)) > 0, "an unknown category still gets a mark");
+}
+
 void render_sun_dome()
 {
   section("viewport: the sun dome");
@@ -1390,6 +1496,7 @@ int main(int argc, char *argv[])
   render_brand();
   render_sun_dome();
   test_focus_navigator();
+  test_node_icons();
 
   std::cout << "\n" << (g_failures == 0 ? "ALL PASSED" : "FAILURES") << ": "
             << g_failures << " failing check(s)\n";
