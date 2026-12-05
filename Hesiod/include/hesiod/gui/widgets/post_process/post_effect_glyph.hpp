@@ -35,6 +35,10 @@ PostEffectGlyph canonical_post_glyph(PostEffect effect);
 PostEffectGlyph model_post_glyph(const meta::AttributeContainer &container,
                                  PostEffect                      effect);
 
+/// The line width of a glyph drawn into @p box: the node icons' stroke, at the
+/// same share of the box, so the two sets read as one.
+double post_glyph_stroke(const QRectF &box);
+
 /** @brief Draw an effect as what it does to the signal.
  *
  * Gamma, gain and saturate are their own transfer curves, input left to right

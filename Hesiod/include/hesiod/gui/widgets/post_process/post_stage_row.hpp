@@ -24,6 +24,8 @@ class PostStageScope;
 /// One effect in the chain: its scope in the gutter, its rows beside it.
 class PostStageRow final : public QWidget
 {
+  Q_OBJECT
+
 public:
   PostStageRow(PostEffect effect, const meta::qt::Theme &theme, QWidget *parent);
 

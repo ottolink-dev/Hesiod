@@ -1,10 +1,11 @@
 /* Copyright (c) 2026 Otto Link. Distributed under the terms of the GNU General
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
+#include <algorithm>
+
 #include <QPainter>
 #include <QResizeEvent>
 
-#include "meta_qt/ui/glide.hpp"
 #include "meta_qt/ui/theme.hpp"
 
 #include "hesiod/gui/widgets/post_process/post_effect_chip.hpp"
@@ -42,9 +43,6 @@ PostEffectTray::PostEffectTray(const meta::qt::Theme &theme, QWidget *parent)
 {
   this->setFixedHeight(post_dock::TRAY_HEIGHT);
   this->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
-
-  this->lit = new meta::qt::Glide(theme.metrics.section_ms, this);
-  QObject::connect(this->lit, &meta::qt::Glide::tick, this, [this]() { this->update(); });
 }
 
 void PostEffectTray::clear()
@@ -56,16 +54,27 @@ void PostEffectTray::clear()
   }
 
   this->chips.clear();
+  this->hot.set(-1);
   this->hint.clear();
   this->update();
 }
 
 PostEffectChip *PostEffectTray::add_chip(PostEffect effect)
 {
-  auto *chip = new PostEffectChip(effect, this->theme, this);
-  chip->on_hover = [this, chip](bool inside)
+  auto     *chip = new PostEffectChip(effect, this->theme, this);
+  const int index = int(this->chips.size());
+
+  // the tray keeps the hover rather than each chip, so the one the pointer
+  // left fades while the next one lights
+  chip->heat = [this, index]() { return this->hot.heat(index); };
+  chip->on_hover = [this, chip, index](bool inside)
   {
     const QString name = QString::fromStdString(post_effect_info(chip->effect).name);
+
+    if (inside)
+      this->hot.set(index);
+    else if (this->hot.index() == index)
+      this->hot.set(-1);
 
     if (inside)
       this->hint = chip->isChecked() ? QObject::tr("Remove %1").arg(name)
@@ -90,10 +99,12 @@ void PostEffectTray::set_live(bool new_live)
   this->live = new_live;
 
   // nothing to animate from on a tray that has not been on screen yet
-  if (this->isVisible())
-    this->lit->to(new_live ? 1.0 : 0.0);
+  if (!this->isVisible())
+    this->lit_t.set(new_live ? 1.0 : 0.0);
+  else if (new_live)
+    this->lit_t.to(1.0, motion::section_in, motion::enter());
   else
-    this->lit->jump(new_live ? 1.0 : 0.0);
+    this->lit_t.to(0.0, motion::section_out, motion::enter());
 }
 
 void PostEffectTray::refresh_hint()
@@ -115,35 +126,48 @@ void PostEffectTray::paintEvent(QPaintEvent *)
   painter.setRenderHint(QPainter::Antialiasing, true);
 
   // --- terminal, and the wire reaching it once there is a stage above. The
-  // ring fills in as the first stage arrives rather than switching.
+  // ring fills in as the first stage arrives rather than switching. Gray like
+  // the wire: it says where the chain ends, it is not a control.
   if (this->origin >= post_dock::GUTTER)
   {
-    const qreal   t = this->lit->current();
-    const QPointF centre(post_dock::SCOPE_SIZE / 2 + 0.5, this->height() / 2 + 0.5);
+    const qreal   t = std::clamp(this->lit_t.value(), 0.0, 1.0);
+    const qreal   r = post_dock::TERMINAL_RADIUS;
+    const QPointF centre(post_dock::SCOPE_SIZE / 2.0, this->height() / 2.0);
 
     if (t > 0.0)
     {
-      painter.setPen(QPen(with_alpha(this->theme.ink_dim, 0.45 * t), 1));
-      painter.drawLine(QPointF(centre.x(), 0), centre - QPointF(0, 6));
-
+      painter.setRenderHint(QPainter::Antialiasing, false);
       painter.setPen(Qt::NoPen);
-      painter.setBrush(with_alpha(this->theme.accent, t));
-      painter.drawEllipse(centre, 2.0 + 1.5 * t, 2.0 + 1.5 * t);
+      painter.setBrush(with_alpha(this->theme.ink_dim, post_dock::WIRE_ALPHA * t));
+      painter.drawRect(QRectF(centre.x() - 0.5, 0.0, 1.0, centre.y() - r - 2.0));
+      painter.setRenderHint(QPainter::Antialiasing, true);
+
+      painter.setBrush(with_alpha(this->theme.ink_secondary, t));
+      painter.drawEllipse(centre, r * (0.6 + 0.4 * t), r * (0.6 + 0.4 * t));
     }
 
     if (t < 1.0)
     {
-      painter.setPen(QPen(with_alpha(this->theme.ink_dim, 1.0 - t), 1.5));
+      painter.setPen(QPen(with_alpha(this->theme.ink_dim, 1.0 - t), 1.25));
       painter.setBrush(Qt::NoBrush);
-      painter.drawEllipse(centre, 3.25, 3.25);
+      painter.drawEllipse(centre, r - 0.25, r - 0.25);
     }
   }
 
-  // --- dividers between the chip families
-  painter.setPen(QPen(with_alpha(this->theme.ink_dim, 0.3), 1));
+  // --- dividers between the chip families: hairlines, as in a popup
+  QColor seam = seam_color();
+  if (!seam.isValid())
+    seam = with_alpha(this->theme.ink_dim, 0.3);
+
+  painter.setRenderHint(QPainter::Antialiasing, false);
+  painter.setPen(Qt::NoPen);
+  painter.setBrush(seam);
   for (int x : this->dividers)
-    painter.drawLine(QPointF(x + 0.5, this->height() / 2 - 6),
-                     QPointF(x + 0.5, this->height() / 2 + 6));
+    painter.drawRect(QRectF(x,
+                            (this->height() - post_dock::DIVIDER_HEIGHT) / 2,
+                            1.0,
+                            post_dock::DIVIDER_HEIGHT));
+  painter.setRenderHint(QPainter::Antialiasing, true);
 
   // --- caption, or what the chip under the pointer would do
   const bool    hinting = !this->hint.isEmpty();

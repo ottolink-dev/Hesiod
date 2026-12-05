@@ -12,6 +12,7 @@
 #include "meta/core/attribute_container.hpp"
 #include "meta_common.hpp"
 
+#include "hesiod/gui/widgets/node_widgets/node_icons.hpp"
 #include "hesiod/gui/widgets/post_process/post_effect_glyph.hpp"
 #include "hesiod/gui/widgets/utils/gui_utils.hpp"
 
@@ -96,6 +97,11 @@ PostEffectGlyph model_post_glyph(const meta::AttributeContainer &container,
   return glyph;
 }
 
+double post_glyph_stroke(const QRectF &box)
+{
+  return node_icon::stroke * std::min(box.width(), box.height()) / node_icon::grid;
+}
+
 void paint_post_glyph(QPainter              &painter,
                       const QRectF          &box,
                       PostEffect             effect,
@@ -104,7 +110,8 @@ void paint_post_glyph(QPainter              &painter,
 {
   painter.save();
   painter.setRenderHint(QPainter::Antialiasing, true);
-  painter.setPen(QPen(ink, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+  painter.setPen(
+      QPen(ink, post_glyph_stroke(box), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
   painter.setBrush(Qt::NoBrush);
 
   // the unit square, y up

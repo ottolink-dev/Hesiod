@@ -16,6 +16,8 @@ namespace hesiod
 /// A stage with nothing to set (invert) still gets a line saying it is there.
 class PostStageLabel final : public QWidget
 {
+  Q_OBJECT
+
 public:
   PostStageLabel(const QString &text, const meta::qt::Theme &theme, QWidget *parent);
 

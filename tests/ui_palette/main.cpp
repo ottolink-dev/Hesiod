@@ -14,6 +14,7 @@
 #include <QCompleter>
 #include <QDir>
 #include <QEnterEvent>
+#include <QFontInfo>
 #include <QMenu>
 #include <QPainter>
 #include <QPaintEvent>
@@ -47,6 +48,16 @@
 #include "hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp"
 #include "hesiod/gui/widgets/dialogs/scrollable_dialog.hpp"
 #include "hesiod/model/nodes/node_factory.hpp"
+#include "hesiod/gui/motion/motion.hpp"
+#include "hesiod/gui/widgets/post_process/post_process_dock.hpp"
+#include "hesiod/model/nodes/base_node.hpp"
+#include "hesiod/model/nodes/post_effects.hpp"
+#include "hesiod/model/nodes/post_process.hpp"
+#include "meta_qt/designs/industrial/industrial.hpp"
+#include "meta_qt/designs/stock/stock.hpp"
+#include "meta_qt/ui/control.hpp"
+#include "meta_qt/ui/design_registry.hpp"
+#include "meta_qt/ui/theme.hpp"
 
 using namespace hesiod;
 
@@ -1459,6 +1470,191 @@ void test_menu_repainting()
   qApp->removeEventFilter(&filter);
 }
 
+// =====================================
+// post-process dock
+// =====================================
+
+namespace
+{
+
+QAbstractButton *dock_button(QWidget &host, const QString &name)
+{
+  for (QAbstractButton *button : host.findChildren<QAbstractButton *>())
+    if (button->accessibleName() == name)
+      return button;
+  return nullptr;
+}
+
+void send_enter(QWidget *widget)
+{
+  if (!widget)
+    return;
+  const QPointF centre(widget->width() / 2.0, widget->height() / 2.0);
+  QEnterEvent   event(centre, centre, widget->mapToGlobal(centre));
+  QApplication::sendEvent(widget, &event);
+}
+
+void send_leave(QWidget *widget)
+{
+  if (!widget)
+    return;
+  QEvent event(QEvent::Leave);
+  QApplication::sendEvent(widget, &event);
+}
+
+bool image_is_gray(const QImage &image, const QRect &area, int tolerance = 2)
+{
+  for (int y = std::max(0, area.top()); y <= std::min(image.height() - 1, area.bottom());
+       ++y)
+    for (int x = std::max(0, area.left()); x <= std::min(image.width() - 1, area.right());
+         ++x)
+    {
+      const QColor c = image.pixelColor(x, y);
+      if (std::abs(c.red() - c.green()) > tolerance ||
+          std::abs(c.green() - c.blue()) > tolerance)
+        return false;
+    }
+  return true;
+}
+
+} // namespace
+
+// The dock as the panel shows it: Hesiod's Dark palette and application font,
+// the industrial design, a range stage and a slider stage in the chain, one
+// effect under the pointer.
+void render_post_process_dock()
+{
+  section("post-process dock");
+
+  // Hesiod's Dark theme, as apply_global_style() hands it to the palette, and
+  // the font the application runs with on Windows (the platform's message
+  // font); offscreen would otherwise fall back to the first face it finds
+  QPalette pal = QApplication::palette();
+  pal.setColor(QPalette::Window, QColor("#2B2B2B"));
+  pal.setColor(QPalette::WindowText, QColor("#F4F4F5"));
+  pal.setColor(QPalette::Base, QColor("#373737"));
+  pal.setColor(QPalette::AlternateBase, QColor("#2B2B2B"));
+  pal.setColor(QPalette::Text, QColor("#F4F4F5"));
+  pal.setColor(QPalette::PlaceholderText, QColor("#949495"));
+  pal.setColor(QPalette::Button, QColor("#373737"));
+  pal.setColor(QPalette::ButtonText, QColor("#F4F4F5"));
+  pal.setColor(QPalette::BrightText, QColor("#F4F4F5"));
+  pal.setColor(QPalette::Highlight, QColor("#5E81AC"));
+  pal.setColor(QPalette::HighlightedText, QColor("#FFFFFF"));
+  pal.setColor(QPalette::Mid, QColor("#5B5B5B"));
+  pal.setColor(QPalette::Dark, QColor("#191919"));
+  pal.setColor(QPalette::Light, QColor("#464646"));
+  for (const auto role : {QPalette::Text,
+                          QPalette::WindowText,
+                          QPalette::ButtonText,
+                          QPalette::HighlightedText})
+    pal.setColor(QPalette::Disabled, role, QColor("#5F5F5F"));
+  QApplication::setPalette(pal);
+  QApplication::setFont(QFont("Segoe UI", 9));
+  meta::qt::ThemeRegistry::instance().update_palette_theme(pal);
+
+  meta::qt::industrial::register_design();
+  meta::qt::stock::register_design();
+  auto &designs = meta::qt::DesignRegistry::instance();
+  designs.set_theme(meta::qt::industrial::kDesignName, "palette");
+  const meta::qt::Theme &theme = designs.theme(meta::qt::industrial::kDesignName);
+
+  check(QFontInfo(QApplication::font()).family().startsWith("Segoe UI"),
+        "the render uses the application's own font");
+
+  auto node = std::make_shared<BaseNode>();
+  setup_post_process_heightmap_attributes(*node, {});
+  meta::AttributeContainer &container = node->get_meta_group().current();
+  set_post_effect_active(container, PostEffect::GAMMA, true);
+  container.value<float>(post_keys::GAMMA) = 1.6f;
+  container.value<glm::vec2>(post_keys::REMAP) = glm::vec2(0.15f, 0.8f);
+
+  meta::qt::RowContext ctx;
+  ctx.theme = &theme;
+
+  QWidget host;
+  host.setAutoFillBackground(true);
+  QPalette host_palette = host.palette();
+  host_palette.setColor(QPalette::Window, theme.page);
+  host.setPalette(host_palette);
+  auto *layout = new QVBoxLayout(&host);
+  layout->setContentsMargins(0, 8, 0, 8);
+  auto *dock = new PostProcessDock([&node]() -> BaseNode * { return node.get(); },
+                                   meta::qt::industrial::kDesignName,
+                                   ctx,
+                                   /* as_card */ true,
+                                   &host);
+  layout->addWidget(dock);
+  layout->addStretch(1);
+  host.resize(380, dock->sizeHint().height() + 16);
+  host.show();
+  dock->sync_from_model();
+  QTest::qWait(400);
+  host.resize(380, dock->sizeHint().height() + 16);
+  QTest::qWait(100);
+
+  // no keyboard focus on a toggle, so no focus ring in the pictures
+  host.setFocusPolicy(Qt::StrongFocus);
+  host.setFocus();
+  QTest::qWait(300);
+
+  QAbstractButton *remap = dock_button(host, "Remap");
+  QAbstractButton *gamma = dock_button(host, "Gamma");
+  QAbstractButton *smoothing = dock_button(host, "Smooth");
+  check(remap && gamma && smoothing, "the tray has a toggle for each effect");
+  if (!remap || !gamma || !smoothing)
+    return;
+  check(remap->isChecked() && gamma->isChecked() && !smoothing->isChecked(),
+        "Remap and Gamma are in the chain, Smooth is not");
+
+  const QString tag = dpr_tag();
+
+  QImage rest = host.grab().toImage();
+  check(rest.save("post-process-rest-dpr" + tag + ".png"),
+        ("rendered post-process-rest-dpr" + tag + ".png").toStdString());
+
+  // a toggle under the pointer, and a stage's scope showing its remove cross
+  QAbstractButton *remove_remap = dock_button(host, "Remove Remap");
+  check(remove_remap != nullptr, "the Remap stage has its scope");
+
+  send_enter(smoothing);
+  send_enter(remove_remap);
+  QTest::qWait(300);
+  QImage hover = host.grab().toImage();
+  check(hover.save("post-process-hover-dpr" + tag + ".png"),
+        ("rendered post-process-hover-dpr" + tag + ".png").toStdString());
+
+  // the tray (toggles, dividers, terminal) stays in the theme's grays: the
+  // Dark accent is blue, so any of it leaking in shows up here
+  const qreal dpr = hover.devicePixelRatio();
+  QWidget    *tray = smoothing->parentWidget();
+  const QRect tray_px(
+      QRectF(QRectF(tray->mapTo(&host, QPoint(0, 0)), tray->size()).topLeft() * dpr,
+             QSizeF(tray->size()) * dpr)
+          .toRect());
+  check(image_is_gray(hover, tray_px), "the tray is drawn in grays only");
+
+  send_leave(smoothing);
+  send_leave(remove_remap);
+  QTest::qWait(300);
+  check(host.grab().toImage() == rest, "a toggle left alone settles back to rest");
+
+  // with interface animations off, hover lands at once
+  motion::set_enabled(false);
+  send_enter(smoothing);
+  send_enter(remove_remap);
+  QApplication::processEvents();
+  const QImage instant = host.grab().toImage();
+  check(instant == hover, "with animations off, a hovered toggle lights at once");
+  send_leave(smoothing);
+  send_leave(remove_remap);
+  QApplication::processEvents();
+  check(host.grab().toImage() == rest, "and goes back at once");
+  motion::set_enabled(true);
+
+  host.hide();
+}
+
 int main(int argc, char *argv[])
 {
   // Startup resolves the portable config before Qt has an application object.
@@ -1497,6 +1693,7 @@ int main(int argc, char *argv[])
   render_sun_dome();
   test_focus_navigator();
   test_node_icons();
+  render_post_process_dock();
 
   std::cout << "\n" << (g_failures == 0 ? "ALL PASSED" : "FAILURES") << ": "
             << g_failures << " failing check(s)\n";

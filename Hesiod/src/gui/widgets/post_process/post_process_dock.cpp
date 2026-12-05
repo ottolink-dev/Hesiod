@@ -8,6 +8,7 @@
 #include <QLabel>
 #include <QMenu>
 #include <QPainter>
+#include <QPushButton>
 #include <QScrollArea>
 #include <QSignalBlocker>
 #include <QVBoxLayout>
@@ -23,6 +24,7 @@
 #include "meta_qt/ui/design_registry.hpp"
 #include "meta_qt/ui/theme.hpp"
 
+#include "hesiod/gui/motion/motion.hpp"
 #include "hesiod/gui/widgets/post_process/post_dock_metrics.hpp"
 #include "hesiod/gui/widgets/post_process/post_effect_chip.hpp"
 #include "hesiod/gui/widgets/post_process/post_effect_glyph.hpp"
@@ -31,11 +33,91 @@
 #include "hesiod/gui/widgets/post_process/post_stage_label.hpp"
 #include "hesiod/gui/widgets/post_process/post_stage_row.hpp"
 #include "hesiod/gui/widgets/post_process/post_stage_scope.hpp"
+#include "hesiod/gui/widgets/utils/gui_utils.hpp"
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
 
 namespace hesiod
 {
+
+namespace
+{
+
+/** @brief The panel's theme, with a range bar drawn the way a slider row is.
+ *
+ * Meta's range bar still has the raised metal thumbs and the dark well the
+ * slider rows had before they went flat. The colors it reads are only read by
+ * it, so a copy of the theme with those set to the slider row's own makes the
+ * range stage sit with the rest of the chain: the field's surface for the
+ * well, its outline for the edge, flat gray thumbs without the grip.
+ */
+meta::qt::Theme range_theme_from(const meta::qt::Theme &theme)
+{
+  meta::qt::Theme range = theme;
+
+  range.rail_well = theme.field;
+  range.hairline = theme.slider_field_border;
+
+  const QColor thumb = mix_colors(theme.field, theme.ink_primary, post_dock::THUMB_INK);
+  range.thumb_top = thumb;
+  range.thumb_bottom = thumb;
+  range.thumb_border = with_alpha(thumb, 0.0);
+  range.thumb_grip = thumb;
+
+  // the stretch between the thumbs, at the strength of a slider's level mark
+  range.rail_fill_alpha = theme.level_mark_alpha;
+
+  return range;
+}
+
+QString rgba(const QColor &color)
+{
+  return QString("rgba(%1, %2, %3, %4)")
+      .arg(color.red())
+      .arg(color.green())
+      .arg(color.blue())
+      .arg(color.alphaF(), 0, 'f', 3);
+}
+
+/** @brief Calm a range row's preset buttons (Full, Center, [0, 1]).
+ *
+ * The design dresses them as raised boxes with an outline that turns to the
+ * accent under the pointer. Here they are plates of the ink over the card, as
+ * the stepper's and the toolbars' buttons are, a shade deeper under the
+ * pointer. Appended to the row's own sheet, so these rules win over the
+ * design's without touching anything else in it.
+ */
+void calm_preset_buttons(QWidget &row, const meta::qt::Theme &theme)
+{
+  const QList<QPushButton *> buttons = row.findChildren<QPushButton *>();
+  if (buttons.isEmpty())
+    return;
+
+  for (QPushButton *button : buttons)
+    if (button && !button->property("preset_name").isValid())
+      button->setFixedHeight(post_dock::PRESET_HEIGHT);
+
+  const QString radius = QString::number(post_dock::PRESET_RADIUS);
+
+  row.setStyleSheet(
+      row.styleSheet() +
+      QString(" #IndustrialEditor QPushButton { color: %1; background: %2;"
+              " border: none; border-radius: %5px; padding: 2px 8px; }"
+              " #IndustrialEditor QPushButton:hover { color: %3; background: %4; }"
+              " #IndustrialEditor QPushButton:pressed { background: %6; }"
+              " #IndustrialEditor QPushButton:checked { color: %3; background: %4; }"
+              " #IndustrialEditor QPushButton:disabled { color: %7;"
+              " background: transparent; }")
+          .arg(theme.ink_secondary.name(),
+               rgba(with_alpha(theme.ink_primary, post_dock::PRESET_PLATE)),
+               theme.ink_primary.name(),
+               rgba(with_alpha(theme.ink_primary, post_dock::PRESET_HOVER)),
+               radius,
+               rgba(with_alpha(theme.ink_primary, post_dock::PRESET_PRESS)),
+               theme.ink_dim.name()));
+}
+
+} // namespace
 
 // =====================================
 // PostProcessDock
@@ -60,6 +142,9 @@ struct PostProcessDock::Impl
   meta::qt::RowContext   ctx;
   const meta::qt::Theme *theme = nullptr;
   bool                   as_card = false;
+
+  /// What the range stages are drawn with, see range_theme_from().
+  meta::qt::Theme range_theme;
 
   PostEffectTray *tray = nullptr;
   QVBoxLayout    *stage_layout = nullptr;
@@ -89,7 +174,10 @@ struct PostProcessDock::Impl
   void rebuild();
   void sync();
   void add_stage(meta::AttributeContainer &container, PostEffect effect);
-  void add_row(Stage &stage, meta::AttributeContainer &container, const char *key);
+  void add_row(Stage                      &stage,
+               meta::AttributeContainer   &container,
+               const char                 *key,
+               const meta::qt::RowContext *row_context = nullptr);
   void add_range(Stage &stage, meta::AttributeContainer &container, const char *key);
   void set_effect(PostEffect effect, bool active);
   void set_shown(Stage &stage, bool shown, bool animate);
@@ -113,6 +201,10 @@ void PostProcessDock::Impl::rebuild()
   this->tray->clear();
   this->editing.reset();
   this->container_name.clear();
+
+  // the panel's theme may have changed since the last build (a theme switch
+  // restyles it in place), and the range stages copy theirs from it
+  this->range_theme = range_theme_from(*this->theme);
 
   BaseNode *p_node = this->resolver ? this->resolver() : nullptr;
   if (!p_node)
@@ -197,8 +289,8 @@ void PostProcessDock::Impl::add_stage(meta::AttributeContainer &container,
   this->stage_layout->addWidget(stage.clip);
 
   stage.reveal = new QVariantAnimation(stage.clip);
-  stage.reveal->setDuration(this->theme->metrics.section_ms);
-  stage.reveal->setEasingCurve(QEasingCurve::OutCubic);
+  stage.reveal->setDuration(motion::section_in);
+  stage.reveal->setEasingCurve(motion::enter());
 
   auto *clip = stage.clip;
   QObject::connect(stage.reveal,
@@ -263,9 +355,10 @@ void PostProcessDock::Impl::add_stage(meta::AttributeContainer &container,
   this->refresh_scope(effect);
 }
 
-void PostProcessDock::Impl::add_row(Stage                    &stage,
-                                    meta::AttributeContainer &container,
-                                    const char               *key)
+void PostProcessDock::Impl::add_row(Stage                      &stage,
+                                    meta::AttributeContainer   &container,
+                                    const char                 *key,
+                                    const meta::qt::RowContext *row_context)
 {
   meta::AbstractAttribute *p_attr = container.find(key);
   if (!p_attr)
@@ -273,7 +366,8 @@ void PostProcessDock::Impl::add_row(Stage                    &stage,
 
   meta::qt::MetaWidget *widget = meta::qt::render_row(p_attr,
                                                       this->design,
-                                                      this->ctx,
+                                                      row_context ? *row_context
+                                                                  : this->ctx,
                                                       stage.row);
   if (!widget)
     return;
@@ -316,8 +410,11 @@ void PostProcessDock::Impl::add_range(Stage                    &stage,
   // The row is the one a range has anywhere else in the panel: its label, the
   // bar and the presets. The attribute asks for it without the On/Off toggle,
   // being in the chain is that switch.
+  meta::qt::RowContext range_ctx = this->ctx;
+  range_ctx.theme = &this->range_theme;
+
   const size_t before = stage.rows.size();
-  this->add_row(stage, container, key);
+  this->add_row(stage, container, key, &range_ctx);
   if (stage.rows.size() == before)
     return;
 
@@ -325,7 +422,16 @@ void PostProcessDock::Impl::add_range(Stage                    &stage,
   // that line is, so the scope sits level with the label and not with the
   // middle of a much taller row.
   meta::qt::MetaWidget *widget = stage.rows.back();
-  const QLabel         *label = widget->findChild<QLabel *>();
+  if (!widget)
+    return;
+
+  calm_preset_buttons(*widget, *this->theme);
+
+  QLabel *label = widget->findChild<QLabel *>();
+
+  // the label in the column a slider row's label starts in, inside its field
+  if (label)
+    label->setIndent(this->theme->metrics.slider_label_inset);
 
   if (label && widget->layout())
     widget->setProperty(post_dock::HEAD_CENTRE_PROPERTY,
@@ -401,6 +507,10 @@ void PostProcessDock::Impl::set_shown(Stage &stage, bool shown, bool animate)
 
   stage.reveal->stop();
 
+  // with interface animations off a stage is simply there, or gone
+  if (!motion::enabled())
+    animate = false;
+
   if (!animate)
   {
     if (shown)
@@ -425,6 +535,8 @@ void PostProcessDock::Impl::set_shown(Stage &stage, bool shown, bool animate)
   {
     // retargeting can emit a sample at the previous animation time
     const QSignalBlocker blocker(stage.reveal);
+    stage.reveal->setDuration(shown ? motion::section_in : motion::section_out);
+    stage.reveal->setEasingCurve(shown ? motion::enter() : motion::leave());
     stage.reveal->setStartValue(from);
     stage.reveal->setEndValue(to);
     stage.reveal->setCurrentTime(0);
@@ -555,7 +667,12 @@ PostProcessDock::PostProcessDock(NodeResolver                resolver,
   this->impl->rebuild();
 }
 
-PostProcessDock::~PostProcessDock() = default;
+PostProcessDock::~PostProcessDock()
+{
+  // the range rows are drawn with a theme the dock owns, so they go first
+  for (Impl::Stage &stage : this->impl->stages)
+    delete stage.clip;
+}
 
 bool PostProcessDock::is_needed(BaseNode &node)
 {
