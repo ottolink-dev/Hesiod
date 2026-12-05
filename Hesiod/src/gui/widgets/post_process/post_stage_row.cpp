@@ -95,13 +95,7 @@ void PostStageRow::place_scope()
 
   if (QLayoutItem *item = this->content->itemAt(0))
     if (QWidget *head = item->widget())
-    {
-      const QVariant declared = head->property(post_dock::HEAD_CENTRE_PROPERTY);
-      centre = declared.isValid()
-                   ? declared.toInt()
-                   : std::min(head->sizeHint().height(), this->theme.metrics.row_height) /
-                         2;
-    }
+      centre = std::min(head->sizeHint().height(), this->theme.metrics.row_height) / 2;
 
   const QPoint spot(0,
                     post_dock::STAGE_PAD +

@@ -24,23 +24,14 @@ inline constexpr double SCOPE_INSET = 4.5;     ///< scope edge to its icon
 inline constexpr double CROSS_ARM = 3.0;       ///< half the scope's remove cross
 inline constexpr int    DIVIDER_HEIGHT = 14;   ///< the hairline between families
 inline constexpr double TERMINAL_RADIUS = 3.0; ///< the chain's end on the tray
-inline constexpr int    PRESET_HEIGHT = 24;    ///< a range stage's preset buttons
-inline constexpr int    PRESET_RADIUS = 6;
 
 // Plates and inks, as the ink laid over whatever surface the dock sits on, so
 // they come out gray on a card and on a bare panel alike; the toolbars use the
 // same steps (rail_style.hpp).
-inline constexpr double HOVER_PLATE = 0.075;  ///< a toggle under the pointer
-inline constexpr double ACTIVE_PLATE = 0.16;  ///< a toggle in the chain
-inline constexpr double PRESS_PLATE = 0.05;   ///< added while held
-inline constexpr double PRESET_PLATE = 0.06;  ///< a preset button at rest
-inline constexpr double PRESET_HOVER = 0.11;  ///< and under the pointer
-inline constexpr double PRESET_PRESS = 0.035; ///< and held
+inline constexpr double HOVER_PLATE = 0.075; ///< a toggle under the pointer
+inline constexpr double ACTIVE_PLATE = 0.16; ///< a toggle in the chain
+inline constexpr double PRESS_PLATE = 0.05;  ///< added while held
 inline constexpr double
-    WIRE_ALPHA = 0.35;                   ///< the wire through the stages, of the dim ink
-inline constexpr double THUMB_INK = 0.7; ///< a range thumb, from the field toward the ink
-
-/// Dynamic property a stage row sets to say where its first line is centered.
-inline constexpr char HEAD_CENTRE_PROPERTY[] = "stage_head_centre";
+    WIRE_ALPHA = 0.35; ///< the wire through the stages, of the dim ink
 
 } // namespace hesiod::post_dock
