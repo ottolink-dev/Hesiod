@@ -24486,6 +24486,246 @@
             }
         }
     },
+    "Snowpack": {
+        "category": "Hydrology",
+        "description": "Computes the snowpack resting on a terrain: snowfall, wind drift, avalanches, settling and melt. Bowls, gullies and the foot of steep slopes collect deep snow, cliffs keep next to none, windward slopes are scoured while the lee side is loaded, and below the snowline only the deep deposits remain. The solve runs from a coarse grid up to the resolution of the graph, which keeps it fast (about two seconds at 4096 x 4096) and consistent across resolutions. The whole domain is solved at once, whatever the tiling.",
+        "label": "Snowpack",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "snow_depth",
+                    "density",
+                    "altitude_gain",
+                    "variability",
+                    "seed",
+                    "relative_slope",
+                    "rock_exposure",
+                    "repose_slope",
+                    "stickiness",
+                    "runout",
+                    "settling",
+                    "wind_strength",
+                    "wind_angle",
+                    "drift_length",
+                    "melt_strength",
+                    "snowline",
+                    "snowline_width",
+                    "sun_strength",
+                    "sun_azimuth",
+                    "sun_zenith",
+                    "iterations",
+                    "outflow_boundaries",
+                    "coloring",
+                    "snow_color",
+                    "ground_color",
+                    "coverage_depth"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "altitude_gain": {
+                "description": "Extra snowfall with altitude. 0 gives the same snowfall everywhere, higher values load the summits and starve the valley floors.",
+                "key": "altitude_gain",
+                "label": "Altitude Gain",
+                "type": "Float"
+            },
+            "coloring": {
+                "description": "What the texture output shows. Snow Cover: snow over the bare ground. Snow Depth: a color ramp from a dusting (pale blue) to deep deposits (dark blue, violet). Processes: wind drifts in blue and avalanche deposits in orange on the snow, avalanche release zones in dark red and melted-out ground in green where it is bare.",
+                "key": "coloring",
+                "label": "Coloring",
+                "type": "Enumeration"
+            },
+            "coverage_depth": {
+                "description": "Depth, as a share of the snowfall depth, at which the ground counts as fully covered in the snow mask and in the texture. Thinner snow shows as a patchy cover.",
+                "key": "coverage_depth",
+                "label": "Full Cover Depth",
+                "type": "Float"
+            },
+            "density": {
+                "description": "Kind of snow. Low values are light powder: it sits deep, drifts with the wind and slides off easily. High values are dense wet snow: it packs thinner, clings to steeper ground and stays where it fell. 0.5 is neutral.",
+                "key": "density",
+                "label": "Snow Density",
+                "type": "Float"
+            },
+            "drift_length": {
+                "description": "Distance the wind needs to pick up its load, as a share of the terrain width. It sets the size of the scoured zones and of the drifts.",
+                "key": "drift_length",
+                "label": "Drift Length",
+                "type": "Float"
+            },
+            "ground_color": {
+                "description": "Color of the bare ground in the texture output.",
+                "key": "ground_color",
+                "label": "Ground Color",
+                "type": "Color"
+            },
+            "iterations": {
+                "description": "Number of relaxation steps at a 4096 wide resolution level; coarser levels scale from it. More steps let avalanches and drifts settle further, at a proportional cost.",
+                "key": "iterations",
+                "label": "Iterations",
+                "type": "Integer"
+            },
+            "melt_strength": {
+                "description": "Overall amount of melt. 0 keeps all the snow; values above 1 also clear the deep deposits below the snowline.",
+                "key": "melt_strength",
+                "label": "Melt Strength",
+                "type": "Float"
+            },
+            "outflow_boundaries": {
+                "description": "When enabled, snow sliding toward the border of the domain leaves it. When disabled, the border acts as a wall and the snow piles up against it.",
+                "key": "outflow_boundaries",
+                "label": "Outflow Boundaries",
+                "type": "Bool"
+            },
+            "relative_slope": {
+                "description": "When enabled, the slope above which snow slides is derived from the terrain itself using Rock Exposure, which makes the node independent of the vertical scale of the heightmap. When disabled, Repose Slope is used as is.",
+                "key": "relative_slope",
+                "label": "Repose Slope From Terrain",
+                "type": "Bool"
+            },
+            "repose_slope": {
+                "description": "Slope (rise over run, the same unit as the talus of the erosion nodes) above which a snow cover starts to slide. Used when Repose Slope From Terrain is disabled.",
+                "key": "repose_slope",
+                "label": "Repose Slope",
+                "type": "Float"
+            },
+            "rock_exposure": {
+                "description": "Share of the ground above the snowline that is left bare because it is too steep. Raise it for more rock faces and deeper deposits below them. Used when Repose Slope From Terrain is enabled.",
+                "key": "rock_exposure",
+                "label": "Rock Exposure",
+                "type": "Float"
+            },
+            "runout": {
+                "description": "How far sliding snow travels before it settles. Low values pile it up in steep aprons at the foot of the slopes, high values spread it far and thin over the gentle ground and into the hollows.",
+                "key": "runout",
+                "label": "Avalanche Runout",
+                "type": "Float"
+            },
+            "seed": {
+                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Random seed number"
+            },
+            "settling": {
+                "description": "How much the snow surface smooths the relief it lies on. Relief smaller than the snow is deep gets buried; 0 keeps a constant depth draped over every detail.",
+                "key": "settling",
+                "label": "Settling",
+                "type": "Float"
+            },
+            "snow_color": {
+                "description": "Color of the snow in the texture output.",
+                "key": "snow_color",
+                "label": "Snow Color",
+                "type": "Color"
+            },
+            "snow_depth": {
+                "description": "Depth of the snowfall on open flat ground, in elevation units. Everything else in the node scales from it: thin values give a patchy dusting that follows the relief, large ones a thick blanket that buries it.",
+                "key": "snow_depth",
+                "label": "Snow Amount",
+                "type": "Float"
+            },
+            "snowline": {
+                "description": "Elevation, as a fraction of the elevation range of the input, at which an undisturbed cover is fully melted. Deeper deposits (avalanche aprons, drifts, filled gullies) survive below it.",
+                "key": "snowline",
+                "label": "Snowline",
+                "type": "Float"
+            },
+            "snowline_width": {
+                "description": "Elevation span, as a fraction of the elevation range, over which the cover thins out above the snowline. Small values give a sharp snowline.",
+                "key": "snowline_width",
+                "label": "Snowline Width",
+                "type": "Float"
+            },
+            "stickiness": {
+                "description": "How much snow clings to ground steeper than the repose slope. At 0 the cover stops sharply at the repose slope; higher values leave a thinning layer on steeper and steeper faces.",
+                "key": "stickiness",
+                "label": "Stickiness",
+                "type": "Float"
+            },
+            "sun_azimuth": {
+                "description": "Horizontal direction toward the sun.",
+                "key": "sun_azimuth",
+                "label": "Sun Azimuth",
+                "type": "Float"
+            },
+            "sun_strength": {
+                "description": "How much the sun shifts the snowline: sun-facing slopes melt higher up, shaded slopes and hollows keep their snow lower down.",
+                "key": "sun_strength",
+                "label": "Sun Influence",
+                "type": "Float"
+            },
+            "sun_zenith": {
+                "description": "Angle of the sun from the vertical. Large values mean a low sun and long cast shadows.",
+                "key": "sun_zenith",
+                "label": "Sun Zenith",
+                "type": "Float"
+            },
+            "variability": {
+                "description": "Large-scale irregularity of the snowfall and of the snowline, so that the cover does not follow elevation contours exactly.",
+                "key": "variability",
+                "label": "Variability",
+                "type": "Float"
+            },
+            "wind_angle": {
+                "description": "Direction the wind blows toward.",
+                "key": "wind_angle",
+                "label": "Wind Direction",
+                "type": "Float"
+            },
+            "wind_strength": {
+                "description": "Share of the snowfall the wind is able to move. The wind scours windward slopes and crests and loads the sheltered lee side. 0 disables the wind.",
+                "key": "wind_strength",
+                "label": "Wind Strength",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "depth_map": {
+                "caption": "depth_map",
+                "data_type": "VirtualArray",
+                "description": "Optional snowfall multiplier: 1 leaves the snowfall unchanged, 0 removes it.",
+                "type": "input"
+            },
+            "elevation": {
+                "caption": "elevation",
+                "data_type": "VirtualArray",
+                "description": "Terrain elevation with the snow added.",
+                "type": "output"
+            },
+            "elevation_in": {
+                "caption": "elevation_in",
+                "data_type": "VirtualArray",
+                "description": "Terrain elevation the snow falls on.",
+                "type": "input"
+            },
+            "melting_map": {
+                "caption": "melting_map",
+                "data_type": "VirtualArray",
+                "description": "Optional melt factor in [0, 1] replacing the altitude and sun based melt: 0 melts nothing, 1 clears everything. A SnowMeltingMap node can be plugged here.",
+                "type": "input"
+            },
+            "snow_depth": {
+                "caption": "snow_depth",
+                "data_type": "VirtualArray",
+                "description": "Snow depth, in elevation units.",
+                "type": "output"
+            },
+            "snow_mask": {
+                "caption": "snow_mask",
+                "data_type": "VirtualArray",
+                "description": "Snow cover in [0, 1], patchy where the snow is thin. Usable as a mask for texturing.",
+                "type": "output"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
+                "description": "Color view of the snowpack, meant for inspection: shows at a glance where the snow lies and where it does not (see Coloring).",
+                "type": "output"
+            }
+        }
+    },
     "SpectralEqualizer": {
         "category": "Filter",
         "description": "Adjusts the frequency content of the input field by decomposing it into multiple scales and reweighting each frequency band independently. This allows fine control over large structures, medium features, and fine details.",
