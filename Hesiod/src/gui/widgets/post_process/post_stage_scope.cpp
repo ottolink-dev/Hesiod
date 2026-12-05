@@ -10,6 +10,7 @@
 #include "meta_qt/ui/theme.hpp"
 
 #include "hesiod/gui/widgets/post_process/post_dock_metrics.hpp"
+#include "hesiod/gui/widgets/post_process/post_effect_glyph.hpp"
 #include "hesiod/gui/widgets/post_process/post_stage_scope.hpp"
 #include "hesiod/gui/widgets/utils/gui_utils.hpp"
 
@@ -19,8 +20,7 @@ namespace hesiod
 PostStageScope::PostStageScope(PostEffect             effect,
                                const meta::qt::Theme &theme,
                                QWidget               *parent)
-    : QAbstractButton(parent), effect(effect), theme(theme),
-      glyph(canonical_post_glyph(effect))
+    : QAbstractButton(parent), effect(effect), theme(theme)
 {
   const QString name = QString::fromStdString(post_effect_info(effect).name);
 
@@ -33,15 +33,6 @@ PostStageScope::PostStageScope(PostEffect             effect,
 
   // keyboard focus is the application's ring, with the field's corners
   this->setProperty("hsdFocusRadius", post_dock::SCOPE_RADIUS);
-}
-
-void PostStageScope::set_glyph(const PostEffectGlyph &new_glyph)
-{
-  if (new_glyph.a == this->glyph.a && new_glyph.b == this->glyph.b)
-    return;
-
-  this->glyph = new_glyph;
-  this->update();
 }
 
 void PostStageScope::enterEvent(QEnterEvent *event)
@@ -90,14 +81,19 @@ void PostStageScope::paintEvent(QPaintEvent *)
                        : mix_colors(th.field, th.field_hover, th.slider_field_hover * t));
   painter.drawRoundedRect(well, post_dock::SCOPE_RADIUS, post_dock::SCOPE_RADIUS);
 
-  // the trace and the cross trade places rather than swap
+  // the effect's icon, the same one as on its tray toggle, and the cross
+  // trade places rather than swap
   const qreal  inset = post_dock::SCOPE_INSET;
   const QRectF box = QRectF(this->rect()).adjusted(inset, inset, -inset, -inset);
 
   if (t < 1.0)
   {
     painter.setOpacity(1.0 - t);
-    paint_post_glyph(painter, box, this->effect, this->glyph, th.ink_icon);
+    paint_post_glyph(painter,
+                     box,
+                     this->effect,
+                     canonical_post_glyph(this->effect),
+                     th.ink_icon);
   }
 
   if (t > 0.0)

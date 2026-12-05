@@ -27,7 +27,6 @@
 #include "hesiod/gui/motion/motion.hpp"
 #include "hesiod/gui/widgets/post_process/post_dock_metrics.hpp"
 #include "hesiod/gui/widgets/post_process/post_effect_chip.hpp"
-#include "hesiod/gui/widgets/post_process/post_effect_glyph.hpp"
 #include "hesiod/gui/widgets/post_process/post_effect_tray.hpp"
 #include "hesiod/gui/widgets/post_process/post_process_dock.hpp"
 #include "hesiod/gui/widgets/post_process/post_stage_label.hpp"
@@ -181,7 +180,6 @@ struct PostProcessDock::Impl
   void add_range(Stage &stage, meta::AttributeContainer &container, const char *key);
   void set_effect(PostEffect effect, bool active);
   void set_shown(Stage &stage, bool shown, bool animate);
-  void refresh_scope(PostEffect effect);
   void refresh_chain();
 
   void begin_stage_edit(PostEffect effect);
@@ -352,7 +350,6 @@ void PostProcessDock::Impl::add_stage(meta::AttributeContainer &container,
   const bool active = is_post_effect_active(container, effect);
   this->stages.push_back(std::move(stage));
   this->set_shown(this->stages.back(), active, /* animate */ false);
-  this->refresh_scope(effect);
 }
 
 void PostProcessDock::Impl::add_row(Stage                      &stage,
@@ -391,11 +388,7 @@ void PostProcessDock::Impl::add_row(Stage                      &stage,
   QObject::connect(widget,
                    &meta::qt::MetaWidget::value_changed,
                    this->q,
-                   [this, effect]()
-                   {
-                     this->refresh_scope(effect);
-                     Q_EMIT this->q->value_changed();
-                   });
+                   [this]() { Q_EMIT this->q->value_changed(); });
 
   QObject::connect(widget,
                    &meta::qt::MetaWidget::edit_ended,
@@ -461,7 +454,6 @@ void PostProcessDock::Impl::end_stage_edit(PostEffect effect)
       set_post_effect_active(*p_container, effect, true);
 
   this->editing.reset();
-  this->refresh_scope(effect);
   Q_EMIT this->q->edit_ended();
 }
 
@@ -488,7 +480,6 @@ void PostProcessDock::Impl::set_effect(PostEffect effect, bool active)
   for (meta::qt::MetaWidget *widget : p_stage->rows)
     widget->sync_widget_from_model();
 
-  this->refresh_scope(effect);
   this->set_shown(*p_stage, active, /* animate */ true);
   this->refresh_chain();
 
@@ -545,15 +536,6 @@ void PostProcessDock::Impl::set_shown(Stage &stage, bool shown, bool animate)
   stage.reveal->start();
 }
 
-void PostProcessDock::Impl::refresh_scope(PostEffect effect)
-{
-  const meta::AttributeContainer *p_container = this->container();
-  Stage                          *p_stage = this->find(effect);
-
-  if (p_container && p_stage)
-    p_stage->row->scope->set_glyph(model_post_glyph(*p_container, effect));
-}
-
 void PostProcessDock::Impl::refresh_chain()
 {
   Stage *p_first = nullptr;
@@ -604,8 +586,6 @@ void PostProcessDock::Impl::sync()
 
     for (meta::qt::MetaWidget *widget : stage.rows)
       widget->sync_widget_from_model();
-
-    stage.row->scope->set_glyph(model_post_glyph(container, stage.effect));
   }
 
   this->refresh_chain();
