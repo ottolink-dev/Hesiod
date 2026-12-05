@@ -365,6 +365,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"Smoothstep", "Math/Base"},
       {"SnowMeltingMap", "Hydrology"},
       {"SnowSimulation", "WIP"}, // , "Hydrology"},
+      {"Snowpack", "Hydrology"},
       {"SpectralEqualizer", "Filter"},
       {"Stamping", "Primitive/Authoring"},
       {"Step", "Primitive/Function"},
@@ -673,6 +674,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(Smoothstep, smoothstep);
     SETUP_NODE(SnowMeltingMap, snow_melting_map);
     SETUP_NODE(SnowSimulation, snow_simulation);
+    SETUP_NODE(Snowpack, snowpack);
     SETUP_NODE(SpectralEqualizer, spectral_equalizer);
     SETUP_NODE(Stamping, stamping);
     SETUP_NODE(Step, step);
