@@ -43,7 +43,7 @@ void RecentRow::enterEvent(QEnterEvent *event)
 
 void RecentRow::leaveEvent(QEvent *event)
 {
-  this->hover_t.to(0.0, motion::hover_out, motion::change());
+  this->hover_t.to(0.0, motion::hover_out, motion::enter());
   QAbstractButton::leaveEvent(event);
 }
 

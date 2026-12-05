@@ -486,7 +486,7 @@ void HotTrack::set(int index)
 
   for (Entry &entry : this->entries)
     if (entry.index == this->current)
-      entry.anim->to(0.0, motion::hover_out, motion::change());
+      entry.anim->to(0.0, motion::hover_out, motion::enter());
 
   this->current = index;
   if (index < 0)

@@ -821,7 +821,7 @@ void PaletteFlyoutCard::set_active_row(int row)
   if (row < 0 || row >= static_cast<int>(this->rows.size()) ||
       this->rows[size_t(row)].separator)
   {
-    this->highlight_alpha.to(0.0, motion::hover_out, motion::leave());
+    this->highlight_alpha.to(0.0, motion::hover_out, motion::enter());
     this->update();
     return;
   }

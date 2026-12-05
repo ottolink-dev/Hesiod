@@ -45,7 +45,7 @@ struct NodePalettePalette
 
   // --- motion
   bool animations = true;
-  int  animation_ms = 120;
+  int  animation_ms = 80;
 
   /// 0 keeps the category glyph neutral, 1 paints it in the category colour.
   double accent_strength = 1.0;

@@ -79,7 +79,7 @@ void HsdMenu::follow_active()
                      at.isValid() && this->contentsRect().intersects(at);
   if (!takes)
   {
-    this->plate_alpha.to(0.0, motion::hover_out, motion::leave());
+    this->plate_alpha.to(0.0, motion::hover_out, motion::enter());
     return;
   }
 

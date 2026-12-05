@@ -183,7 +183,7 @@ void GraphTabStrip::set_tabs(const QStringList &names, int new_current)
                                is_cur ? motion::enter() : motion::change());
     this->tabs[i].hover->to(i == this->hovered ? 1.0 : 0.0,
                             i == this->hovered ? motion::hover_in : motion::hover_out,
-                            i == this->hovered ? motion::enter() : motion::change());
+                            motion::enter());
   }
 
   this->layout_tabs();
@@ -252,9 +252,9 @@ void GraphTabStrip::retarget_hover(int next)
   this->hovered = next;
 
   if (prev >= 0 && prev < int(this->tabs.size()))
-    this->tabs[prev].hover->to(0.0, motion::hover_out, motion::change());
+    this->tabs[prev].hover->to(0.0, motion::hover_out, motion::enter());
   else if (prev == -2)
-    this->plus_hover.to(0.0, motion::hover_out, motion::change());
+    this->plus_hover.to(0.0, motion::hover_out, motion::enter());
 
   if (next >= 0 && next < int(this->tabs.size()))
     this->tabs[next].hover->to(1.0, motion::hover_in, motion::enter());
@@ -330,7 +330,7 @@ void GraphTabStrip::mousePressEvent(QMouseEvent *event)
 void GraphTabStrip::mouseReleaseEvent(QMouseEvent *event)
 {
   if (event->button() == Qt::LeftButton)
-    this->press_t.to(0.0, motion::press_out, motion::change());
+    this->press_t.to(0.0, motion::press_out, motion::enter());
   QWidget::mouseReleaseEvent(event);
 }
 

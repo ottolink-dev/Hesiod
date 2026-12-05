@@ -67,7 +67,7 @@ ToolRail::ToolRail(RailOwner *owner, SnapGuide *guide, QWidget *parent)
                      // landed: take the docked placement and unfold there
                      this->flying = false;
                      this->land(this->pending);
-                     this->animate_expand(1.0, 220);
+                     this->animate_expand(1.0, motion::rail_unfold);
                      this->owner->notify_layout_changed();
                    });
   this->morph_t.on_tick = [this]() { this->apply_geometry(); };
@@ -320,7 +320,7 @@ void ToolRail::set_hovered(int index)
   if (index < 0 || index >= int(this->items.size()) ||
       !this->uses_hover_pill(this->items[size_t(index)]))
   {
-    this->hover_alpha.to(0.0, motion::hover_out, motion::change());
+    this->hover_alpha.to(0.0, motion::hover_out, motion::enter());
   }
   else
   {
@@ -387,7 +387,7 @@ void ToolRail::mouseReleaseEvent(QMouseEvent *event)
 {
   if (event->button() != Qt::LeftButton)
     return;
-  this->press_t.to(0.0, motion::press_out, motion::change());
+  this->press_t.to(0.0, motion::press_out, motion::enter());
 
   const bool was_pressed = this->pressed;
   this->pressed = false;
@@ -771,7 +771,7 @@ void ToolRail::begin_drag(const QPointF &in_parent)
   this->owner->close_panel(false);
   this->dragging = true;
   this->set_hovered(-1);
-  this->press_t.to(0.0, motion::press_out, motion::change());
+  this->press_t.to(0.0, motion::press_out, motion::enter());
   this->setCursor(Qt::ClosedHandCursor);
 
   // the square starts where the press was, then follows the cursor
@@ -779,7 +779,7 @@ void ToolRail::begin_drag(const QPointF &in_parent)
   this->guide->appear();
   this->update_guide();
   this->raise();
-  this->animate_expand(0.0, 160);
+  this->animate_expand(0.0, motion::rail_lift);
 }
 
 void ToolRail::end_drag()
@@ -798,9 +798,9 @@ void ToolRail::end_drag()
   this->flight->stop();
   this->flight->setStartValue(this->drag_center);
   this->flight->setEndValue(landing);
-  this->flight->setDuration(anim_ms(200));
+  this->flight->setDuration(anim_ms(motion::rail_flight));
   this->flight->start();
-  if (anim_ms(200) == 0)
+  if (anim_ms(motion::rail_flight) == 0)
   {
     this->drag_center = landing;
     this->flight->stop();

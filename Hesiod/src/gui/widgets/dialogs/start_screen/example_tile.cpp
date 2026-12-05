@@ -86,8 +86,8 @@ void ExampleTile::enterEvent(QEnterEvent *event)
 
 void ExampleTile::leaveEvent(QEvent *event)
 {
-  this->zoom_t.to(0.0, motion::start_tile_zoom_out, motion::change());
-  this->hover_t.to(0.0, motion::hover_out, motion::change());
+  this->zoom_t.to(0.0, motion::start_tile_zoom_out, motion::enter());
+  this->hover_t.to(0.0, motion::hover_out, motion::enter());
   QAbstractButton::leaveEvent(event);
 }
 
@@ -100,7 +100,7 @@ void ExampleTile::mousePressEvent(QMouseEvent *event)
 
 void ExampleTile::mouseReleaseEvent(QMouseEvent *event)
 {
-  this->press_t.to(0.0, motion::press_out, motion::change());
+  this->press_t.to(0.0, motion::press_out, motion::enter());
   QAbstractButton::mouseReleaseEvent(event);
 }
 

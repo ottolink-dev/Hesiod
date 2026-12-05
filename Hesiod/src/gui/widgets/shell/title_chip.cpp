@@ -190,7 +190,7 @@ QFont TitleChip::hint_font() const { return meta::qt::ui_font(11); }
 void TitleChip::leaveEvent(QEvent *event)
 {
   this->hovered = false;
-  this->hover_t.to(0.0, motion::hover_out, motion::leave());
+  this->hover_t.to(0.0, motion::hover_out, motion::enter());
   if (!this->pressed)
     this->press_t.to(0.0, motion::press_out, motion::enter());
   QWidget::leaveEvent(event);
@@ -242,7 +242,7 @@ void TitleChip::mousePressEvent(QMouseEvent *event)
   this->animate_open(false);
   this->hovered = this->rect().contains(this->mapFromGlobal(QCursor::pos()));
   if (!this->hovered)
-    this->hover_t.to(0.0, motion::hover_out, motion::leave());
+    this->hover_t.to(0.0, motion::hover_out, motion::enter());
   this->update();
 }
 

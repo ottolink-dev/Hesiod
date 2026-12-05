@@ -221,9 +221,7 @@ void RailScroller::retarget()
     return;
 
   const bool up = target > this->strength.value();
-  this->strength.to(target,
-                    up ? motion::hover_in : motion::hover_out,
-                    up ? motion::enter() : motion::leave());
+  this->strength.to(target, up ? motion::hover_in : motion::hover_out, motion::enter());
 }
 
 void RailScroller::set_colors(const QColor &new_ground, const QColor &new_ink)

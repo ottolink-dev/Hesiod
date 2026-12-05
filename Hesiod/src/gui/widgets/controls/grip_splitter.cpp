@@ -16,7 +16,7 @@ void GripSplitterHandle::sync_motion()
   const bool active = this->hovered || this->pressed;
   this->live.to(active ? 1.0 : 0.0,
                 active ? motion::hover_in : motion::hover_out,
-                active ? motion::enter() : motion::leave());
+                motion::enter());
   this->press_t.to(this->pressed ? 1.0 : 0.0,
                    this->pressed ? motion::press_in : motion::press_out,
                    motion::enter());
