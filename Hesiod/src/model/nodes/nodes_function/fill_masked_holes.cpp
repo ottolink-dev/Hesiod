@@ -112,8 +112,7 @@ void compute_fill_masked_holes_node(BaseNode &node)
           if (pa_mask->vector[k] != 0.f)
             pa_out->vector[k] = 0.f;
 
-        const int   sync_interval    = 1;
-        const float detail_amplitude = 1.f;
+        const int sync_interval = 1;
 
         hmap::gpu::fill_masked_holes(*pa_out,
                                      *pa_mask,
