@@ -14,6 +14,9 @@
 
 #include <QApplication>
 
+#include "gnodegui/fade.hpp"
+#include "meta_qt/ui/glide.hpp"
+
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/gui/motion/motion.hpp"
 #include "hesiod/gui/theme/oklch.hpp"
@@ -80,6 +83,11 @@ void apply_animation_settings(bool enabled)
   // the shared animation clock (motion.hpp): with motion off, everything
   // that is driven by it lands on its end state at once
   motion::set_enabled(enabled);
+
+  // same for the fades in the node graph and the property panel, they
+  // have their own switch
+  gngui::Fade::set_enabled(enabled);
+  meta::qt::Glide::set_enabled(enabled);
 
   // reach the sidebars that already exist: a motion setting that only applies
   // to widgets created later looks like it did nothing
