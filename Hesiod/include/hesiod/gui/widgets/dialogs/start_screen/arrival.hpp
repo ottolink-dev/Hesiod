@@ -11,9 +11,9 @@ namespace hesiod
 {
 
 // Each part of the start screen arrives on its own: it fades in over the last
-// few pixels of a short rise. The parts start a beat apart, which is what makes
-// the screen compose itself instead of appearing. With interface animations
-// off every part is in place at once.
+// few pixels of a short rise. The start screen brings them all in together
+// (no delay); a delay is still possible for a part that should follow. With
+// interface animations off every part is in place at once.
 class Arrival
 {
 public:

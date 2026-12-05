@@ -261,7 +261,7 @@ void CategoryRailButton::retarget_surface()
   const bool entering = heat_goal > 0.5;
   this->heat_t.to(heat_goal,
                   entering ? motion::hover_in : motion::hover_out,
-                  entering ? motion::enter() : motion::leave());
+                  motion::enter());
   this->open_t.to(open_goal,
                   this->open ? motion::popup_in : motion::popup_out,
                   this->open ? motion::enter() : motion::leave());
@@ -287,8 +287,9 @@ void CategoryRailButton::retarget_surface()
     return;
   }
 
+  // decelerating both ways: a slow start on the way out reads as lag
   this->surface_animation.setDuration(this->style.animation_ms);
-  this->surface_animation.setEasingCurve(entering ? motion::enter() : motion::leave());
+  this->surface_animation.setEasingCurve(motion::enter());
   this->surface_animation.setStartValue(this->surface);
   this->surface_animation.setEndValue(target);
   this->surface_animation.start();

@@ -24,6 +24,12 @@ void Arrival::arrive(int delay_ms)
     return;
   }
 
+  if (delay_ms <= 0)
+  {
+    this->amount.to(1.0, motion::start_part_in, motion::enter());
+    return;
+  }
+
   // the timer is tied to the widget, so it does not fire once the widget is gone
   QTimer::singleShot(delay_ms,
                      this->widget,

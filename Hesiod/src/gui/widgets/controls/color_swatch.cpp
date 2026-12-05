@@ -74,7 +74,7 @@ void ColorSwatch::enterEvent(QEnterEvent *event)
 
 void ColorSwatch::leaveEvent(QEvent *event)
 {
-  this->hover_t.to(0.0, motion::hover_out, motion::leave());
+  this->hover_t.to(0.0, motion::hover_out, motion::enter());
   this->press_t.to(0.0, motion::press_out, motion::enter());
   QAbstractButton::leaveEvent(event);
 }

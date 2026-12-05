@@ -131,7 +131,7 @@ void BuildProgress::enterEvent(QEnterEvent *event)
 
 void BuildProgress::leaveEvent(QEvent *event)
 {
-  this->hover_t.to(0.0, motion::hover_out, motion::leave());
+  this->hover_t.to(0.0, motion::hover_out, motion::enter());
   QWidget::leaveEvent(event);
 }
 
@@ -247,7 +247,7 @@ void BuildProgress::refresh()
   this->setAttribute(Qt::WA_TransparentForMouseEvents, !this->held);
   this->setCursor(this->held ? Qt::PointingHandCursor : Qt::ArrowCursor);
   if (!this->held)
-    this->hover_t.to(0.0, motion::hover_out, motion::leave());
+    this->hover_t.to(0.0, motion::hover_out, motion::enter());
   this->setToolTip(this->held ? "The last update was stopped: nodes after the one being "
                                 "computed are not up to date. Click to go on with it, "
                                 "any edit does too."

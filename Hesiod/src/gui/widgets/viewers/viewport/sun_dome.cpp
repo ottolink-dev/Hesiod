@@ -207,7 +207,7 @@ void SunDome::enterEvent(QEnterEvent *event)
 
 void SunDome::leaveEvent(QEvent *event)
 {
-  this->hover_t.to(0.0, motion::hover_out, motion::leave());
+  this->hover_t.to(0.0, motion::hover_out, motion::enter());
   QWidget::leaveEvent(event);
 }
 

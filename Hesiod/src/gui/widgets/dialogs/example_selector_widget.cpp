@@ -457,8 +457,9 @@ void ExampleSelectorDialog::rebuild_recent_projects()
 }
 
 // The entrance. The card itself is brought in by the application's dialog
-// motion; on top of that the parts arrive a beat apart: the name, the two
-// actions, the recent projects, then the pictures, the large one first.
+// motion; on top of that its parts fade up together: the name, the actions,
+// the recent projects and the pictures. Nothing waits for anything else, so
+// the screen can be used the moment it shows.
 void ExampleSelectorDialog::start_reveal()
 {
   if (std::exchange(this->revealed, true))
@@ -467,34 +468,18 @@ void ExampleSelectorDialog::start_reveal()
   if (motion::enabled())
   {
     this->brand_t.set(0.0);
-    QTimer::singleShot(
-        motion::start_lead,
-        this,
-        [this]() { this->brand_t.to(1.0, motion::start_brand_in, motion::enter()); });
+    this->brand_t.to(1.0, motion::start_brand_in, motion::enter());
   }
   else
     this->brand_t.set(1.0);
 
-  int delay = motion::start_lead + motion::start_actions_after;
   for (const auto &arrive : this->action_arrivals)
-  {
-    arrive(delay);
-    delay += motion::start_action_step;
-  }
-  delay += motion::start_recent_after;
+    arrive(0);
   for (const auto &arrive : this->recent_arrivals)
-  {
-    arrive(delay);
-    delay += motion::start_recent_step;
-  }
-
-  int tile_delay = motion::start_lead + motion::start_tiles_after;
+    arrive(0);
   for (ExampleTile *tile : this->tiles)
-  {
     if (tile)
-      tile->arrival.arrive(tile_delay);
-    tile_delay += motion::start_tile_step;
-  }
+      tile->arrival.arrive(0);
 }
 
 void ExampleSelectorDialog::showEvent(QShowEvent *event)

@@ -42,7 +42,7 @@ void FoldButton::enterEvent(QEnterEvent *event)
 
 void FoldButton::leaveEvent(QEvent *event)
 {
-  this->animate(this->hover_t, 0.0, motion::hover_out, motion::leave());
+  this->animate(this->hover_t, 0.0, motion::hover_out, motion::enter());
   this->animate(this->press_t, 0.0, motion::press_out, motion::enter());
   QAbstractButton::leaveEvent(event);
 }
