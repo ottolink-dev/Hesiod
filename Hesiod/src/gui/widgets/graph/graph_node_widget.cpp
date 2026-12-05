@@ -342,6 +342,10 @@ void GraphNodeWidget::automatic_node_layout()
 
   size_t k = 0;
 
+  std::vector<std::string> ids;
+  std::vector<QPointF>     old_pos;
+  std::vector<QPointF>     new_pos;
+
   for (auto &[nid, _] : gno->get_nodes())
   {
     if (k >= points.size())
@@ -358,8 +362,21 @@ void GraphNodeWidget::automatic_node_layout()
 
     gngui::GraphicsNode *p_gfx_node = this->get_graphics_node_by_id(nid);
 
-    if (p_gfx_node)
+    if (p_gfx_node && scene_pos != p_gfx_node->pos())
+    {
+      ids.push_back(nid);
+      old_pos.push_back(p_gfx_node->pos());
+      new_pos.push_back(scene_pos);
       p_gfx_node->setPos(scene_pos);
+    }
+  }
+
+  if (!ids.empty())
+  {
+    if (QUndoStack *stack = UndoManager::instance().get_stack())
+    {
+      stack->push(new MoveNodesCommand(this, ids, old_pos, new_pos));
+    }
   }
 
   QTimer::singleShot(0, this, [this]() { this->zoom_to_content(); });
