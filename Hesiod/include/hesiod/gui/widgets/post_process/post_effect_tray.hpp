@@ -7,12 +7,12 @@
 #include <QString>
 #include <QWidget>
 
+#include "hesiod/gui/motion/motion.hpp"
 #include "hesiod/gui/widgets/post_process/post_dock_metrics.hpp"
 #include "hesiod/model/nodes/post_effects.hpp"
 
 namespace meta::qt
 {
-class Glide;
 struct Theme;
 } // namespace meta::qt
 
@@ -34,6 +34,8 @@ class PostEffectChip;
  */
 class PostEffectTray final : public QWidget
 {
+  Q_OBJECT
+
 public:
   PostEffectTray(const meta::qt::Theme &theme, QWidget *parent);
 
@@ -62,7 +64,8 @@ private:
   int                           origin = post_dock::GUTTER;
   int                           chips_end = post_dock::GUTTER;
   bool                          live = false;
-  meta::qt::Glide              *lit = nullptr; ///< 0 chain empty, 1 something in it
+  Anim                          lit_t{this}; ///< 0 chain empty, 1 something in it
+  HotTrack                      hot{this};   ///< the toggle under the pointer
 };
 
 } // namespace hesiod

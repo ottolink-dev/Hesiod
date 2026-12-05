@@ -9,11 +9,6 @@
 
 class QPainter;
 
-namespace meta
-{
-class AttributeContainer;
-}
-
 namespace hesiod
 {
 
@@ -28,19 +23,19 @@ struct PostEffectGlyph
   float b = 0.f;
 };
 
-/// The shape an effect is recognised by, used on the tray.
+/// The shape an effect is recognised by, on the tray and on its stage alike.
 PostEffectGlyph canonical_post_glyph(PostEffect effect);
 
-/// The same shape, from what the node is actually set to.
-PostEffectGlyph model_post_glyph(const meta::AttributeContainer &container,
-                                 PostEffect                      effect);
+/// The line width of a glyph drawn into @p box: the node icons' stroke, at the
+/// same share of the box, so the two sets read as one.
+double post_glyph_stroke(const QRectF &box);
 
 /** @brief Draw an effect as what it does to the signal.
  *
  * Gamma, gain and saturate are their own transfer curves, input left to right
- * and output bottom to top, so the glyph on a stage bends as its slider moves.
- * Smoothing is its kernel, remap the two levels it stretches between. Invert
- * and mix have no curve worth the name and keep a pictogram.
+ * and output bottom to top. Smoothing is its kernel, remap the two levels it
+ * stretches between. Invert and mix have no curve worth the name and keep a
+ * pictogram.
  */
 void paint_post_glyph(QPainter              &painter,
                       const QRectF          &box,

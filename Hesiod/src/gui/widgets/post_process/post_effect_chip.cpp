@@ -4,10 +4,9 @@
 #include <algorithm>
 
 #include <QEnterEvent>
+#include <QMouseEvent>
 #include <QPainter>
-#include <QSignalBlocker>
 
-#include "meta_qt/ui/glide.hpp"
 #include "meta_qt/ui/theme.hpp"
 
 #include "hesiod/gui/widgets/post_process/post_dock_metrics.hpp"
@@ -33,19 +32,12 @@ PostEffectChip::PostEffectChip(PostEffect             effect,
   this->setAccessibleName(QString::fromStdString(info.name));
   this->setToolTip(QString::fromStdString(info.name + ": " + info.hint));
 
-  this->lit = new meta::qt::Glide(theme.metrics.switch_ms, this);
-  this->hover = new meta::qt::Glide(theme.metrics.switch_ms, this);
-
-  for (meta::qt::Glide *glide : {this->lit, this->hover})
-    QObject::connect(glide, &meta::qt::Glide::tick, this, [this]() { this->update(); });
+  // keyboard focus is the application's ring, with the plate's corners
+  this->setProperty("hsdFocusRadius", post_dock::CHIP_RADIUS);
 }
 
 void PostEffectChip::enterEvent(QEnterEvent *event)
 {
-  // in at once, out over a moment: a pointer crossing the tray lights each
-  // chip as it reaches it and leaves a short trail behind
-  this->hover->jump(1.0);
-
   if (this->on_hover)
     this->on_hover(true);
   QAbstractButton::enterEvent(event);
@@ -53,69 +45,71 @@ void PostEffectChip::enterEvent(QEnterEvent *event)
 
 void PostEffectChip::leaveEvent(QEvent *event)
 {
-  this->hover->to(0.0);
+  this->press_t.to(0.0, motion::press_out, motion::enter());
 
   if (this->on_hover)
     this->on_hover(false);
   QAbstractButton::leaveEvent(event);
 }
 
+void PostEffectChip::mousePressEvent(QMouseEvent *event)
+{
+  if (event->button() == Qt::LeftButton)
+    this->press_t.to(1.0, motion::press_in, motion::enter());
+  QAbstractButton::mousePressEvent(event);
+}
+
+void PostEffectChip::mouseReleaseEvent(QMouseEvent *event)
+{
+  this->press_t.to(0.0, motion::press_out, motion::enter());
+  QAbstractButton::mouseReleaseEvent(event);
+}
+
 void PostEffectChip::paintEvent(QPaintEvent *)
 {
   // Followed from here rather than from toggled(): the dock sets the check
   // state with signals blocked when it syncs from the model, and the chip
-  // has to glide for an undo just as it does for a click. The first paint
+  // has to move for an undo just as it does for a click. The first paint
   // seats the state, there is nothing to animate from yet.
   if (!this->seated)
   {
     this->seated = true;
     this->lit_target = this->isChecked();
-    const QSignalBlocker blocker(this->lit);
-    this->lit->jump(this->lit_target ? 1.0 : 0.0);
+    this->lit_t.set(this->lit_target ? 1.0 : 0.0);
   }
   else if (this->lit_target != this->isChecked())
   {
     this->lit_target = this->isChecked();
-    this->lit->to(this->lit_target ? 1.0 : 0.0);
+    if (this->lit_target)
+      this->lit_t.to(1.0, motion::rail_active_in, motion::enter());
+    else
+      this->lit_t.to(0.0, motion::rail_active_out, motion::enter());
   }
 
   QPainter painter(this);
   painter.setRenderHint(QPainter::Antialiasing, true);
 
-  const qreal  on = this->lit->current();
-  const qreal  over = this->hover->current();
-  const bool   down = this->isDown();
-  const QRectF frame = QRectF(this->rect()).adjusted(0.5, 0.5, -0.5, -0.5);
+  const qreal on = std::clamp(this->lit_t.value(), 0.0, 1.0);
+  const qreal over = this->heat ? std::clamp(this->heat(), 0.0, 1.0) : 0.0;
+  const qreal held = std::clamp(this->press_t.value(), 0.0, 1.0);
 
-  // off: nothing until the pointer arrives
-  if (over > 0.0 || down)
+  // one gray plate: the deeper of hover and in the chain, a little more held
+  const qreal plate = std::max(post_dock::HOVER_PLATE * over,
+                               post_dock::ACTIVE_PLATE * on) +
+                      post_dock::PRESS_PLATE * held;
+  if (plate > 0.002)
   {
     painter.setPen(Qt::NoPen);
-    painter.setBrush(with_alpha(down ? this->theme.section_header_press
-                                     : this->theme.section_header_hover,
-                                (down ? 1.0 : over) * (1.0 - on)));
-    painter.drawRoundedRect(frame, 6, 6);
+    painter.setBrush(with_alpha(this->theme.ink_primary, plate));
+    painter.drawRoundedRect(QRectF(this->rect()),
+                            post_dock::CHIP_RADIUS,
+                            post_dock::CHIP_RADIUS);
   }
 
-  // on: the accent, as a tint and an outline
-  if (on > 0.0)
-  {
-    painter.setPen(QPen(with_alpha(this->theme.accent, on * (0.7 + 0.25 * over)), 1));
-    painter.setBrush(
-        with_alpha(this->theme.accent, on * (down ? 0.38 : 0.22 + 0.08 * over)));
-    painter.drawRoundedRect(frame, 6, 6);
-  }
-
-  if (this->hasFocus())
-  {
-    painter.setPen(QPen(this->theme.accent, 1));
-    painter.setBrush(Qt::NoBrush);
-    painter.drawRoundedRect(frame, 6, 6);
-  }
-
+  const qreal inset = post_dock::GLYPH_INSET;
   paint_post_glyph(
       painter,
-      QRectF(this->rect()).adjusted(5.5, 5.5, -5.5, -5.5),
+      QRectF(this->rect()).adjusted(inset, inset, -inset, -inset),
       this->effect,
       canonical_post_glyph(this->effect),
       mix_colors(this->theme.ink_dim, this->theme.ink_primary, std::max(on, over)));

@@ -4,12 +4,11 @@
 #pragma once
 #include <QAbstractButton>
 
-#include "hesiod/gui/widgets/post_process/post_effect_glyph.hpp"
+#include "hesiod/gui/motion/motion.hpp"
 #include "hesiod/model/nodes/post_effects.hpp"
 
 namespace meta::qt
 {
-class Glide;
 struct Theme;
 } // namespace meta::qt
 
@@ -18,21 +17,21 @@ namespace hesiod
 
 /** @brief The display at the head of a stage.
  *
- * Shows what the stage is currently doing to the signal, and doubles as its
- * remove button: under the pointer the trace gives way to a cross. A separate
- * button for that would cost the slider next to it a fifth of its rail.
+ * Shows the effect's icon, the same one as on its tray toggle, and doubles as
+ * its remove button: under the pointer the icon gives way to a cross. A
+ * separate button for that would cost the slider next to it a fifth of its
+ * rail.
  *
- * Drawn as a value field is, in the same grays: the surface and outline of the
- * number at the other end of the row, with the icon ink for the trace. A dark
- * well with an accent trace made a column of these the heaviest thing in the
- * panel.
+ * Drawn as a slider row's field is, in the same grays: its surface, its quiet
+ * outline and its corners, the icon in the icon ink. A dark well with
+ * an accent trace made a column of these the heaviest thing in the panel.
  */
 class PostStageScope final : public QAbstractButton
 {
+  Q_OBJECT
+
 public:
   PostStageScope(PostEffect effect, const meta::qt::Theme &theme, QWidget *parent);
-
-  void set_glyph(const PostEffectGlyph &new_glyph);
 
 protected:
   void enterEvent(QEnterEvent *event) override;
@@ -48,8 +47,7 @@ protected:
 private:
   const PostEffect       effect;
   const meta::qt::Theme &theme;
-  PostEffectGlyph        glyph;
-  meta::qt::Glide       *armed = nullptr; ///< 0 showing the trace, 1 the cross
+  Anim                   armed_t{this}; ///< 0 showing the icon, 1 the cross
 };
 
 } // namespace hesiod

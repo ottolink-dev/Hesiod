@@ -21,14 +21,20 @@ PostStageLabel::PostStageLabel(const QString         &text,
 
 void PostStageLabel::paintEvent(QPaintEvent *)
 {
+  // in the column a slider row's label starts in, inside its field
+  const QRect text_box = this->rect().adjusted(this->theme.metrics.slider_label_inset,
+                                               0,
+                                               0,
+                                               0);
+
   QPainter painter(this);
   painter.setFont(meta::qt::row_label_font());
   // on at all means off its default, which is what the brighter ink is for
   painter.setPen(this->theme.state_ink(true, false));
   painter.drawText(
-      this->rect(),
+      text_box,
       Qt::AlignLeft | Qt::AlignVCenter,
-      painter.fontMetrics().elidedText(this->text, Qt::ElideRight, this->width()));
+      painter.fontMetrics().elidedText(this->text, Qt::ElideRight, text_box.width()));
 }
 
 } // namespace hesiod

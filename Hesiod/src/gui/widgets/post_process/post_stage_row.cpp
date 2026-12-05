@@ -59,16 +59,21 @@ bool PostStageRow::event(QEvent *event)
 
 void PostStageRow::paintEvent(QPaintEvent *)
 {
-  QPainter painter(this);
-  painter.setPen(QPen(with_alpha(this->theme.ink_dim, 0.45), 1));
+  // A hairline through the middle of the scopes, down to the next stage or to
+  // the terminal on the tray. Filled rather than stroked, so it lands on whole
+  // pixels at any scale.
+  QPainter     painter(this);
+  const QColor wire = with_alpha(this->theme.ink_dim, post_dock::WIRE_ALPHA);
+  const qreal  x = post_dock::SCOPE_SIZE / 2.0 - 0.5;
+  const QRect  head = this->scope->geometry();
+  const int    gap = post_dock::STAGE_PAD + 1;
 
-  const qreal x = post_dock::SCOPE_SIZE / 2 + 0.5;
-  const QRect head = this->scope->geometry();
+  if (!this->first && head.top() - gap > 0)
+    painter.fillRect(QRectF(x, 0.0, 1.0, head.top() - gap), wire);
 
-  // down to the next stage, or to the terminal on the tray
-  if (!this->first)
-    painter.drawLine(QPointF(x, 0), QPointF(x, head.top() - 3));
-  painter.drawLine(QPointF(x, head.bottom() + 4), QPointF(x, this->height()));
+  const int below = head.top() + head.height() + gap;
+  if (below < this->height())
+    painter.fillRect(QRectF(x, below, 1.0, this->height() - below), wire);
 }
 
 void PostStageRow::contextMenuEvent(QContextMenuEvent *event)
@@ -90,13 +95,7 @@ void PostStageRow::place_scope()
 
   if (QLayoutItem *item = this->content->itemAt(0))
     if (QWidget *head = item->widget())
-    {
-      const QVariant declared = head->property(post_dock::HEAD_CENTRE_PROPERTY);
-      centre = declared.isValid()
-                   ? declared.toInt()
-                   : std::min(head->sizeHint().height(), this->theme.metrics.row_height) /
-                         2;
-    }
+      centre = std::min(head->sizeHint().height(), this->theme.metrics.row_height) / 2;
 
   const QPoint spot(0,
                     post_dock::STAGE_PAD +

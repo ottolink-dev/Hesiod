@@ -8,10 +8,7 @@
 #include <QPainter>
 #include <QPainterPath>
 
-#include "meta/core/attribute.hpp"
-#include "meta/core/attribute_container.hpp"
-#include "meta_common.hpp"
-
+#include "hesiod/gui/widgets/node_widgets/node_icons.hpp"
 #include "hesiod/gui/widgets/post_process/post_effect_glyph.hpp"
 #include "hesiod/gui/widgets/utils/gui_utils.hpp"
 
@@ -37,63 +34,9 @@ PostEffectGlyph canonical_post_glyph(PostEffect effect)
   }
 }
 
-PostEffectGlyph model_post_glyph(const meta::AttributeContainer &container,
-                                 PostEffect                      effect)
+double post_glyph_stroke(const QRectF &box)
 {
-  PostEffectGlyph glyph = canonical_post_glyph(effect);
-
-  const auto span = [&container, &glyph](const char *key)
-  {
-    const meta::AbstractAttribute *p_attr = container.find(key);
-    const auto *p_range = p_attr ? p_attr->try_cast<meta::Attribute<glm::vec2>>()
-                                 : nullptr;
-    if (!p_range)
-      return;
-
-    const float lo = meta::common::min<float>(*p_range);
-    const float hi = meta::common::max<float>(*p_range);
-    if (!(hi > lo))
-      return;
-
-    glyph.a = (p_range->value().x - lo) / (hi - lo);
-    glyph.b = (p_range->value().y - lo) / (hi - lo);
-  };
-
-  switch (effect)
-  {
-  case PostEffect::GAMMA:
-    if (const float *p = container.try_value<float>(post_keys::GAMMA))
-      glyph.a = *p;
-    break;
-
-  case PostEffect::GAIN:
-    if (const float *p = container.try_value<float>(post_keys::GAIN))
-      glyph.a = *p;
-    break;
-
-  case PostEffect::SMOOTHING:
-  {
-    const meta::AbstractAttribute *p_attr = container.find(post_keys::SMOOTHING_RADIUS);
-    const auto *p_radius = p_attr ? p_attr->try_cast<meta::Attribute<float>>() : nullptr;
-    if (p_radius)
-    {
-      const float radius_max = meta::common::max(*p_radius);
-      glyph.a = radius_max > 0.f ? p_radius->value() / radius_max : 0.f;
-    }
-    break;
-  }
-
-  case PostEffect::REMAP:
-    span(post_keys::REMAP);
-    break;
-  case PostEffect::SATURATE:
-    span(post_keys::SATURATE);
-    break;
-  default:
-    break;
-  }
-
-  return glyph;
+  return node_icon::stroke * std::min(box.width(), box.height()) / node_icon::grid;
 }
 
 void paint_post_glyph(QPainter              &painter,
@@ -104,7 +47,8 @@ void paint_post_glyph(QPainter              &painter,
 {
   painter.save();
   painter.setRenderHint(QPainter::Antialiasing, true);
-  painter.setPen(QPen(ink, 1.5, Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
+  painter.setPen(
+      QPen(ink, post_glyph_stroke(box), Qt::SolidLine, Qt::RoundCap, Qt::RoundJoin));
   painter.setBrush(Qt::NoBrush);
 
   // the unit square, y up

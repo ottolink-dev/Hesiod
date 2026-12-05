@@ -5,7 +5,6 @@
 #include <string>
 #include <vector>
 
-#include <QLabel>
 #include <QMenu>
 #include <QPainter>
 #include <QScrollArea>
@@ -23,9 +22,9 @@
 #include "meta_qt/ui/design_registry.hpp"
 #include "meta_qt/ui/theme.hpp"
 
+#include "hesiod/gui/motion/motion.hpp"
 #include "hesiod/gui/widgets/post_process/post_dock_metrics.hpp"
 #include "hesiod/gui/widgets/post_process/post_effect_chip.hpp"
-#include "hesiod/gui/widgets/post_process/post_effect_glyph.hpp"
 #include "hesiod/gui/widgets/post_process/post_effect_tray.hpp"
 #include "hesiod/gui/widgets/post_process/post_process_dock.hpp"
 #include "hesiod/gui/widgets/post_process/post_stage_label.hpp"
@@ -90,10 +89,8 @@ struct PostProcessDock::Impl
   void sync();
   void add_stage(meta::AttributeContainer &container, PostEffect effect);
   void add_row(Stage &stage, meta::AttributeContainer &container, const char *key);
-  void add_range(Stage &stage, meta::AttributeContainer &container, const char *key);
   void set_effect(PostEffect effect, bool active);
   void set_shown(Stage &stage, bool shown, bool animate);
-  void refresh_scope(PostEffect effect);
   void refresh_chain();
 
   void begin_stage_edit(PostEffect effect);
@@ -182,11 +179,13 @@ void PostProcessDock::Impl::add_stage(meta::AttributeContainer &container,
     this->add_row(stage, container, post_keys::SMOOTHING_RADIUS);
     break;
 
+  // a range is the row it is anywhere else in the panel, without the On/Off
+  // toggle: being in the chain is that switch
   case PostEffect::REMAP:
-    this->add_range(stage, container, post_keys::REMAP);
+    this->add_row(stage, container, post_keys::REMAP);
     break;
   case PostEffect::SATURATE:
-    this->add_range(stage, container, post_keys::SATURATE);
+    this->add_row(stage, container, post_keys::SATURATE);
     break;
   }
 
@@ -197,8 +196,8 @@ void PostProcessDock::Impl::add_stage(meta::AttributeContainer &container,
   this->stage_layout->addWidget(stage.clip);
 
   stage.reveal = new QVariantAnimation(stage.clip);
-  stage.reveal->setDuration(this->theme->metrics.section_ms);
-  stage.reveal->setEasingCurve(QEasingCurve::OutCubic);
+  stage.reveal->setDuration(motion::section_in);
+  stage.reveal->setEasingCurve(motion::enter());
 
   auto *clip = stage.clip;
   QObject::connect(stage.reveal,
@@ -260,7 +259,6 @@ void PostProcessDock::Impl::add_stage(meta::AttributeContainer &container,
   const bool active = is_post_effect_active(container, effect);
   this->stages.push_back(std::move(stage));
   this->set_shown(this->stages.back(), active, /* animate */ false);
-  this->refresh_scope(effect);
 }
 
 void PostProcessDock::Impl::add_row(Stage                    &stage,
@@ -297,40 +295,12 @@ void PostProcessDock::Impl::add_row(Stage                    &stage,
   QObject::connect(widget,
                    &meta::qt::MetaWidget::value_changed,
                    this->q,
-                   [this, effect]()
-                   {
-                     this->refresh_scope(effect);
-                     Q_EMIT this->q->value_changed();
-                   });
+                   [this]() { Q_EMIT this->q->value_changed(); });
 
   QObject::connect(widget,
                    &meta::qt::MetaWidget::edit_ended,
                    this->q,
                    [this, effect]() { this->end_stage_edit(effect); });
-}
-
-void PostProcessDock::Impl::add_range(Stage                    &stage,
-                                      meta::AttributeContainer &container,
-                                      const char               *key)
-{
-  // The row is the one a range has anywhere else in the panel: its label, the
-  // bar and the presets. The attribute asks for it without the On/Off toggle,
-  // being in the chain is that switch.
-  const size_t before = stage.rows.size();
-  this->add_row(stage, container, key);
-  if (stage.rows.size() == before)
-    return;
-
-  // That row puts its label on a line of its own, above the bar. Say where
-  // that line is, so the scope sits level with the label and not with the
-  // middle of a much taller row.
-  meta::qt::MetaWidget *widget = stage.rows.back();
-  const QLabel         *label = widget->findChild<QLabel *>();
-
-  if (label && widget->layout())
-    widget->setProperty(post_dock::HEAD_CENTRE_PROPERTY,
-                        widget->layout()->contentsMargins().top() +
-                            label->sizeHint().height() / 2);
 }
 
 void PostProcessDock::Impl::begin_stage_edit(PostEffect effect)
@@ -355,7 +325,6 @@ void PostProcessDock::Impl::end_stage_edit(PostEffect effect)
       set_post_effect_active(*p_container, effect, true);
 
   this->editing.reset();
-  this->refresh_scope(effect);
   Q_EMIT this->q->edit_ended();
 }
 
@@ -382,7 +351,6 @@ void PostProcessDock::Impl::set_effect(PostEffect effect, bool active)
   for (meta::qt::MetaWidget *widget : p_stage->rows)
     widget->sync_widget_from_model();
 
-  this->refresh_scope(effect);
   this->set_shown(*p_stage, active, /* animate */ true);
   this->refresh_chain();
 
@@ -400,6 +368,10 @@ void PostProcessDock::Impl::set_shown(Stage &stage, bool shown, bool animate)
   }
 
   stage.reveal->stop();
+
+  // with interface animations off a stage is simply there, or gone
+  if (!motion::enabled())
+    animate = false;
 
   if (!animate)
   {
@@ -425,21 +397,14 @@ void PostProcessDock::Impl::set_shown(Stage &stage, bool shown, bool animate)
   {
     // retargeting can emit a sample at the previous animation time
     const QSignalBlocker blocker(stage.reveal);
+    stage.reveal->setDuration(shown ? motion::section_in : motion::section_out);
+    stage.reveal->setEasingCurve(shown ? motion::enter() : motion::leave());
     stage.reveal->setStartValue(from);
     stage.reveal->setEndValue(to);
     stage.reveal->setCurrentTime(0);
   }
 
   stage.reveal->start();
-}
-
-void PostProcessDock::Impl::refresh_scope(PostEffect effect)
-{
-  const meta::AttributeContainer *p_container = this->container();
-  Stage                          *p_stage = this->find(effect);
-
-  if (p_container && p_stage)
-    p_stage->row->scope->set_glyph(model_post_glyph(*p_container, effect));
 }
 
 void PostProcessDock::Impl::refresh_chain()
@@ -492,8 +457,6 @@ void PostProcessDock::Impl::sync()
 
     for (meta::qt::MetaWidget *widget : stage.rows)
       widget->sync_widget_from_model();
-
-    stage.row->scope->set_glyph(model_post_glyph(container, stage.effect));
   }
 
   this->refresh_chain();
