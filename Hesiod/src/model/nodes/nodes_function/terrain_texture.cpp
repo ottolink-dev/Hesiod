@@ -129,13 +129,13 @@ void compute_terrain_texture_node(BaseNode &node)
   // --- Params
 
   const hmap::TerrainTextureParams p = {
-      .grass         = rgb(node.val<glm::vec4>(A_GRASS)),
+      .base          = rgb(node.val<glm::vec4>(A_GRASS)),
       .dry           = rgb(node.val<glm::vec4>(A_DRY)),
-      .soil          = rgb(node.val<glm::vec4>(A_SOIL)),
+      .subsoil       = rgb(node.val<glm::vec4>(A_SOIL)),
       .sediment      = rgb(node.val<glm::vec4>(A_SEDIMENT)),
-      .rock          = rgb(node.val<glm::vec4>(A_ROCK)),
+      .cliff         = rgb(node.val<glm::vec4>(A_ROCK)),
       .ridge         = rgb(node.val<glm::vec4>(A_RIDGE)),
-      .snow          = rgb(node.val<glm::vec4>(A_SNOW)),
+      .cover         = rgb(node.val<glm::vec4>(A_SNOW)),
       .rock_talus    = node.val_talus(A_ROCK_SLOPE),
       .rock_edge     = node.val<float>(A_ROCK_EDGE),
       .strata        = node.val<float>(A_STRATA),
