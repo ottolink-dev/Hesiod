@@ -186,6 +186,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"ColorAdjust", "Texture"},
       {"ColorizeBivariate", "Texture"},
       {"ColorizeGradient", "Texture"},
+      {"ColorizeLIC", "Texture"},
       {"ColorizeSolid", "Texture"},
       {"CombineMask", "Terrain Features/Mask Operations"},
       {"Compare", "Debug"},
@@ -502,6 +503,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(ColorAdjust, color_adjust)
     SETUP_NODE(ColorizeBivariate, colorize_bivariate);
     SETUP_NODE(ColorizeGradient, colorize_gradient);
+    SETUP_NODE(ColorizeLIC, colorize_lic);
     SETUP_NODE(ColorizeSolid, colorize_solid);
     SETUP_NODE(CombineMask, combine_mask);
     SETUP_NODE(Compare, compare);

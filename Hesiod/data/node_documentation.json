@@ -4229,6 +4229,89 @@
             }
         }
     },
+    "ColorizeLIC": {
+        "category": "Texture",
+        "description": "ColorizeLIC visualizes a 2D vector field (u, v) using Line Integral Convolution (LIC) and maps the vector magnitude to a colormap.",
+        "label": "ColorizeLIC",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "kernel_length",
+                    "step_size",
+                    "contrast",
+                    "seed"
+                ],
+                "name": "LIC"
+            },
+            {
+                "keys": [
+                    "cmap",
+                    "reverse"
+                ],
+                "name": "Colormap"
+            }
+        ],
+        "parameters": {
+            "cmap": {
+                "description": "Colormap applied to the vector magnitude.",
+                "key": "cmap",
+                "label": "Colormap",
+                "type": "Enumeration"
+            },
+            "contrast": {
+                "description": "Strength of LIC streak modulation in [0, 1].",
+                "key": "contrast",
+                "label": "Contrast",
+                "type": "Float"
+            },
+            "kernel_length": {
+                "description": "Half-length of streamline integration in pixels.",
+                "key": "kernel_length",
+                "label": "Kernel Length",
+                "type": "Float"
+            },
+            "reverse": {
+                "description": "Reverse the colormap range.",
+                "key": "reverse",
+                "label": "Reverse Colormap",
+                "type": "Bool"
+            },
+            "seed": {
+                "description": "Random seed number, used for internal white-noise generation.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Seed"
+            },
+            "step_size": {
+                "description": "Integration step size in pixels.",
+                "key": "step_size",
+                "label": "Step Size",
+                "type": "Float"
+            }
+        },
+        "ports": [
+            {
+                "description": "X-component of the 2D vector field.",
+                "label": "u",
+                "type": "input"
+            },
+            {
+                "description": "Y-component of the 2D vector field.",
+                "label": "v",
+                "type": "input"
+            },
+            {
+                "description": "Optional custom input noise array.",
+                "label": "noise",
+                "type": "input"
+            },
+            {
+                "description": "Output RGBA texture.",
+                "label": "texture",
+                "type": "output"
+            }
+        ]
+    },
     "ColorizeSolid": {
         "category": "Texture",
         "description": "ColorizeSolid generates an uniform texture based on an input color.",

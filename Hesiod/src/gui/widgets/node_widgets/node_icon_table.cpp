@@ -374,6 +374,7 @@ const NodeIconDef node_icon_drawings[] = {
     {"ColorAdjust", "M2 4.5 H14 M2 8 H14 M2 11.5 H14 D5 4.5 1.6 D10.5 8 1.6 D7 11.5 1.6"},
     {"ColorizeBivariate", "@axes D6 10 .8 D10.2 10 1.2 D6 6 1.2 D10.6 5.4 1.8"},
     {"ColorizeGradient", "R2 5 12 6 2 % M6 5 H10 V11 H6 Z # M10 5 H12 Q14 5 14 7 V9 Q14 11 12 11 H10 Z"},
+    {"ColorizeLIC", "M2 4.5 C5 2.5 11 6.5 14 4.5 M2 8 C5 6 11 10 14 8 M2 11.5 C5 9.5 11 13.5 14 11.5"},
     {"ColorizeSolid", "# R2.5 2.5 11 11 3"},
     {"MixNormalMap", "M2 13 H14 M6 13 L4.2 5 K4.2 5 -103 2.8 M10 13 L11.8 5 K11.8 5 -77 2.8"},
     {"MixTexture", "R2 2 8 8 1.8 R6 6 8 8 1.8 ~ M10 6 V14 M6 10 H14"},
