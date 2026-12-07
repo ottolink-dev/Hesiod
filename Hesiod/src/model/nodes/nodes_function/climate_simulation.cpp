@@ -24,6 +24,7 @@ constexpr const char *P_PRECIPITATION = "precipitation";
 
 constexpr const char *A_ANGLE        = "angle";
 constexpr const char *A_SPEED        = "speed";
+constexpr const char *A_CHANNELING   = "channeling";
 constexpr const char *A_SAT_SCALE    = "sat_scale";
 constexpr const char *A_EVAP_RATE    = "evap_rate";
 constexpr const char *A_PRECIP_RATE  = "precip_rate";
@@ -54,6 +55,7 @@ void setup_climate_simulation_node(BaseNode &node)
   node.set_current_category("Wind");
   add_angle(node, A_ANGLE, "Wind Angle", 0.f, -180.f, 180.f);
   add_float(node, A_SPEED, "Wind Speed", 1.f, 0.f, 5.f);
+  add_float(node, A_CHANNELING, "Channeling", 0.75f, 0.f, 1.f);
 
   node.set_current_category("Moisture");
   add_float(node, A_SAT_SCALE, "Saturation Scale", 2.f, 0.f, 10.f);
@@ -91,6 +93,7 @@ void compute_climate_simulation_node(BaseNode &node)
 
   const float angle        = node.val<float>(A_ANGLE);
   const float speed        = node.val<float>(A_SPEED);
+  const float channeling   = node.val<float>(A_CHANNELING);
   const float sat_scale    = node.val<float>(A_SAT_SCALE);
   const float evap_rate    = node.val<float>(A_EVAP_RATE);
   const float precip_rate  = node.val<float>(A_PRECIP_RATE);
@@ -126,6 +129,7 @@ void compute_climate_simulation_node(BaseNode &node)
                                         uplift_scale,
                                         pa_precip,
                                         normalize,
+                                        channeling,
                                         region,
                                         comm);
       },

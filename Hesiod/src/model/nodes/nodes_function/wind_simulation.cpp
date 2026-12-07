@@ -28,6 +28,7 @@ constexpr const char *A_SPEED       = "speed";
 constexpr const char *A_LAYER_DEPTH = "layer_depth";
 constexpr const char *A_STABILITY   = "stability";
 constexpr const char *A_BLOCKING    = "blocking";
+constexpr const char *A_CHANNELING  = "channeling";
 constexpr const char *A_NZ          = "nz";
 constexpr const char *A_V_CYCLES    = "v_cycles";
 
@@ -56,11 +57,12 @@ void setup_wind_simulation_node(BaseNode &node)
   add_float(node, A_SPEED, "Wind Speed", 1.f, 0.f, 5.f);
 
   node.set_current_category("Atmosphere");
-  add_float(node, A_LAYER_DEPTH, "Layer Depth", 0.25f, 0.01f, 0.5f);
-  add_float(node, A_STABILITY, "Stability", 0.3f, 0.f, 2.f);
-  add_float(node, A_BLOCKING, "Blocking", 0.5f, 0.f, 1.f);
+  add_float(node, A_STABILITY, "Stability", 0.05f, 0.f, 2.f);
+  add_float(node, A_BLOCKING, "Blocking", 1.f, 0.f, 1.f);
+  add_float(node, A_CHANNELING, "Channeling", 0.75f, 0.f, 1.f);
 
   node.set_current_category("Advanced");
+  add_float(node, A_LAYER_DEPTH, "Layer Depth", 0.25f, 0.01f, 0.5f);
   add_int(node, A_NZ, "Vertical Layers", 6, 2, 16);
   add_int(node, A_V_CYCLES, "Multigrid V-Cycles", 3, 1, 10);
   // clang-format on
@@ -93,6 +95,7 @@ void compute_wind_simulation_node(BaseNode &node)
   const float layer_depth = node.val<float>(A_LAYER_DEPTH);
   const float stability   = node.val<float>(A_STABILITY);
   const float blocking    = node.val<float>(A_BLOCKING);
+  const float channeling  = node.val<float>(A_CHANNELING);
   const int   nz          = node.val<int>(A_NZ);
   const int   v_cycles    = node.val<int>(A_V_CYCLES);
 
@@ -116,6 +119,7 @@ void compute_wind_simulation_node(BaseNode &node)
                                                   layer_depth,
                                                   stability,
                                                   blocking,
+                                                  channeling,
                                                   v_cycles,
                                                   pa_roughness,
                                                   pa_u,
