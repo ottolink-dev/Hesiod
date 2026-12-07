@@ -298,6 +298,7 @@ DECLARE_NODE(wavelet_noise)
 DECLARE_NODE(white)
 DECLARE_NODE(white_density_map)
 DECLARE_NODE(white_sparse)
+DECLARE_NODE(wind_simulation)
 DECLARE_NODE(zoom)
 #endif
 

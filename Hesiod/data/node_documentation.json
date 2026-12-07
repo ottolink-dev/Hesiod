@@ -29388,6 +29388,117 @@
             }
         }
     },
+    "WindSimulation": {
+        "category": "Biomes",
+        "description": "Simulates a fast, few-layer 3D terrain-following wind field on GPU.",
+        "parameter_groups": [
+            {
+                "name": "Wind",
+                "parameters": [
+                    "angle",
+                    "speed"
+                ]
+            },
+            {
+                "name": "Atmosphere",
+                "parameters": [
+                    "layer_depth",
+                    "stability",
+                    "blocking"
+                ]
+            },
+            {
+                "name": "Advanced",
+                "parameters": [
+                    "nz",
+                    "v_cycles"
+                ]
+            }
+        ],
+        "parameters": {
+            "angle": {
+                "default": 0.0,
+                "description": "Prevailing wind direction in degrees.",
+                "max": 180.0,
+                "min": -180.0,
+                "type": "float"
+            },
+            "blocking": {
+                "default": 0.5,
+                "description": "Dividing-streamline peak blocking in [0, 1].",
+                "max": 1.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "layer_depth": {
+                "default": 0.5,
+                "description": "Atmospheric boundary layer depth.",
+                "max": 2.0,
+                "min": 0.01,
+                "type": "float"
+            },
+            "nz": {
+                "default": 6,
+                "description": "Number of vertical layers (clamped to [2, 16]).",
+                "max": 16,
+                "min": 2,
+                "type": "int"
+            },
+            "speed": {
+                "default": 1.0,
+                "description": "Reference ambient wind speed.",
+                "max": 5.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "stability": {
+                "default": 0.3,
+                "description": "Vertical-to-horizontal coupling (low = split around peaks, high = climb ridges).",
+                "max": 2.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "v_cycles": {
+                "default": 3,
+                "description": "Number of Multigrid V-cycles.",
+                "max": 10,
+                "min": 1,
+                "type": "int"
+            }
+        },
+        "ports": {
+            "elevation": {
+                "description": "Input terrain elevation.",
+                "direction": "in",
+                "type": "VirtualArray"
+            },
+            "roughness": {
+                "description": "Optional surface/canopy drag mask in [0, 1].",
+                "direction": "in",
+                "type": "VirtualArray"
+            },
+            "speed": {
+                "description": "Surface wind speed magnitude.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "u": {
+                "description": "Surface wind x-velocity component.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "v": {
+                "description": "Surface wind y-velocity component.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "w": {
+                "description": "Near-surface vertical uplift velocity.",
+                "direction": "out",
+                "type": "VirtualArray"
+            }
+        }
+    },
     "Zoom": {
         "category": "Operator/Transform",
         "description": "Applies a zoom effect to an heightmap with an adjustable center. This function scales the input 2D array by a specified zoom factor, effectively resizing the array's contents. The zoom operation is centered around a specified point within the array, allowing for flexible zooming behavior.",
