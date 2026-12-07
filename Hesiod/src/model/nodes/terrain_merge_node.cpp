@@ -2,6 +2,7 @@
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
 #include "highmap/blending.hpp"
+#include "highmap/morphology.hpp"
 #include "highmap/opencl/gpu_opencl.hpp"
 #include "highmap/synthesis.hpp"
 #include "highmap/transform/terrain_alignment.hpp"
@@ -228,8 +229,16 @@ void compute_terrain_merge_node(BaseNode &node)
           const hmap::Array *pa_mask = p_arrays_in[0];
           hmap::Array       *pa_out = p_arrays_out[0];
 
+          // reduce mask size to reduce discontinuities at the interface
+          const int   ir = 2;
+          hmap::Array eroded_mask = hmap::gpu::morphological_operators(
+              *pa_mask,
+              ir,
+              hmap::MorphologyOperation::MO_DILATION,
+              hmap::MinMaxKernel::DISK);
+
           hmap::gpu::fill_masked_holes(*pa_out,
-                                       *pa_mask,
+                                       eroded_mask,
                                        iterations_max,
                                        1e-5f,
                                        0.f,
