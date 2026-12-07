@@ -215,8 +215,14 @@ void compute_terrain_merge_node(BaseNode &node)
 
     p_out->sync_overlap_buffers();
 
-    const int iterations_max = int(p_out->shape.x);
-    const int patch_size = std::max(4, 2 * node.val_pixel_radius(A_PATCH_RADIUS));
+    const int       iterations_max = int(p_out->shape.x);
+    const int       patch_size = std::max(4, 2 * node.val_pixel_radius(A_PATCH_RADIUS));
+    constexpr int   mask_dilation_radius = 2;
+    constexpr float residual_tol = 1e-5f;
+    constexpr float mask_min = 0.f;
+    constexpr float mask_max = 1.f;
+    constexpr int   downsampling_factor = 0;
+    constexpr int   smoothing_iterations = 1;
 
     hmap::for_each_tile(
         {&mask},
@@ -230,22 +236,21 @@ void compute_terrain_merge_node(BaseNode &node)
           hmap::Array       *pa_out = p_arrays_out[0];
 
           // reduce mask size to reduce discontinuities at the interface
-          const int   ir = 2;
-          hmap::Array eroded_mask = hmap::gpu::morphological_operators(
+          hmap::Array dilated_mask = hmap::gpu::morphological_operators(
               *pa_mask,
-              ir,
+              mask_dilation_radius,
               hmap::MorphologyOperation::MO_DILATION,
               hmap::MinMaxKernel::DISK);
 
           hmap::gpu::fill_masked_holes(*pa_out,
-                                       eroded_mask,
+                                       dilated_mask,
                                        iterations_max,
-                                       1e-5f,
-                                       0.f,
-                                       1.f,
+                                       residual_tol,
+                                       mask_min,
+                                       mask_max,
                                        patch_size,
-                                       0,
-                                       1,
+                                       downsampling_factor,
+                                       smoothing_iterations,
                                        region,
                                        comm);
         },
