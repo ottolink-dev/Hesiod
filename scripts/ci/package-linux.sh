@@ -10,7 +10,7 @@ cd "$tools_dir"
 gh api repos/linuxdeploy/linuxdeploy/releases/assets/313839329 -H 'Accept: application/octet-stream' > linuxdeploy-x86_64.AppImage
 gh api repos/linuxdeploy/linuxdeploy-plugin-qt/releases/assets/228957072 -H 'Accept: application/octet-stream' > linuxdeploy-plugin-qt-x86_64.AppImage
 sha256sum --check <<'CHECKSUMS'
-df908b19f1ed1cdafa79508d415aa12d6c56ce4d56d4149aa8c09286718706e5  linuxdeploy-x86_64.AppImage
+c20cd71e3a4e3b80c3483cef793cda3f4e990aca14014d23c544ca3ce1270b4d  linuxdeploy-x86_64.AppImage
 15106be885c1c48a021198e7e1e9a48ce9d02a86dd0a1848f00bdbf3c1c92724  linuxdeploy-plugin-qt-x86_64.AppImage
 CHECKSUMS
 chmod +x ./*.AppImage
