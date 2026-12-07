@@ -206,13 +206,24 @@ void compute_snowpack_node(BaseNode &node)
   if (p_melting_map)
     melting_map = p_melting_map->to_array(cm);
 
-  hmap::SnowpackLayers layers;
+  // the process view needs the depth moved by each process
+  const bool processes = coloring == hmap::SnowpackColoring::SPC_PROCESSES;
+
+  hmap::Array coverage;
+  hmap::Array wind;
+  hmap::Array avalanche;
+  hmap::Array melt;
+  float       repose_slope = 0.f;
 
   const hmap::Array snow = hmap::snowpack(z,
                                           params,
                                           p_depth_map ? &depth_map : nullptr,
                                           p_melting_map ? &melting_map : nullptr,
-                                          &layers);
+                                          &coverage,
+                                          processes ? &wind : nullptr,
+                                          processes ? &avalanche : nullptr,
+                                          processes ? &melt : nullptr,
+                                          &repose_slope);
 
   if (snow.shape != z.shape)
     return;
@@ -220,16 +231,20 @@ void compute_snowpack_node(BaseNode &node)
   const hmap::Texture tex = hmap::snowpack_colorize(
       z,
       snow,
-      layers,
+      coverage,
       params.snow_depth,
+      repose_slope,
       coloring,
+      processes ? &wind : nullptr,
+      processes ? &avalanche : nullptr,
+      processes ? &melt : nullptr,
       {snow_color.r, snow_color.g, snow_color.b},
       {ground_color.r, ground_color.g, ground_color.b});
 
   // --- Outputs
 
   p_snow->from_array(snow, cm);
-  p_mask->from_array(layers.coverage, cm);
+  p_mask->from_array(coverage, cm);
 
   if (tex.num_channels() == 4)
     p_tex->from_arrays(
