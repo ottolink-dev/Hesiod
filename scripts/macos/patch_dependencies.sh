@@ -32,4 +32,7 @@ for rand_cl in \
     break
   fi
 done
-apply_patch_once Meta "$source_dir/scripts/macos/patches/meta-sstream.patch"
+# Newer Meta revisions already include <sstream>; retain compatibility with older pins.
+if ! grep -Fq '#include <sstream>' "$source_dir/external/Meta/Meta/include/meta/type/attribute_traits_std.inl"; then
+  apply_patch_once Meta "$source_dir/scripts/macos/patches/meta-sstream.patch"
+fi
