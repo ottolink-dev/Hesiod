@@ -63,6 +63,7 @@ const NodeIconDef node_icon_parts[] = {
 const NodeIconDef node_icon_drawings[] = {
     // --- The categories themselves, as the palette's rail draws them. Written
     // with a trailing slash: a category and a node can share a name ("Debug").
+    {"Biomes/", "M8 2 C12.5 2 14 5.5 14 9 C14 12.5 11.5 14 8 14 C4.5 14 2 12.5 2 9 C2 5.5 3.5 2 8 2 Z M4.5 11.5 C6.5 8.5 9.5 7 12.5 5.5"},
     {"Boundaries/", "M2 5.5 V2 H5.5 M10.5 2 H14 V5.5 M14 10.5 V14 H10.5 M5.5 14 H2 V10.5"},
     {"Bridges/", "M1.5 5.5 H14.5 M3 14 C3 7.5 13 7.5 13 14"},
     {"Converter/", "M2 5.5 H14 K14 5.5 0 2.8 M14 10.5 H2 K2 10.5 180 2.8"},
@@ -82,6 +83,10 @@ const NodeIconDef node_icon_drawings[] = {
     {"Terrain Features/", "M1.5 13.5 L6 4.5 L8.4 9.5 L10.8 3 L14.5 13.5"},
     {"Texture/", "R2 2 12 12 1 M8 2 V14 M2 8 H14"},
     {"WIP/", "D3.4 8 1.3 D8 8 1.3 D12.6 8 1.3"},
+
+    // --- Biomes
+    {"ClimateSimulation", "M2 8.5 H14 M4.5 8.5 C4.5 6.2 6.1 4.8 8 4.8 C9.9 4.8 11.5 6.2 11.5 8.5 M8 2.2 V3.6 M3.6 4.1 L4.6 5.1 M12.4 4.1 L11.4 5.1 D5 11.5 0.9 D8 12.8 0.9 D11 11.5 0.9"},
+    {"WindSimulation", "M2 5.5 H10.5 C12 5.5 13 4.5 13 3.5 C13 2.5 12 2 11 2 M2 8.5 H12.5 C13.8 8.5 14.5 9.3 14.5 10.3 C14.5 11.3 13.7 12 12.5 12 M2 11.5 H8.5 C9.7 11.5 10.5 12.2 10.5 13.2 C10.5 14 9.8 14.5 9 14.5"},
 
     // --- Boundaries
     {"Falloff", "D8 8 2 ~ O8 8 4.2 O8 8 6.3"},
