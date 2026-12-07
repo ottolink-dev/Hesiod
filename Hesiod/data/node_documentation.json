@@ -2403,9 +2403,15 @@
                     "sat_scale",
                     "evap_rate",
                     "precip_rate",
+                    "uplift_scale"
+                ]
+            },
+            {
+                "name": "Advanced",
+                "parameters": [
                     "n_iter",
                     "dt",
-                    "uplift_scale"
+                    "normalize"
                 ]
             }
         ],
@@ -2437,6 +2443,11 @@
                 "max": 512,
                 "min": 1,
                 "type": "int"
+            },
+            "normalize": {
+                "default": true,
+                "description": "Normalize moisture and precipitation outputs to [0, 1].",
+                "type": "bool"
             },
             "precip_rate": {
                 "default": 0.5,
@@ -12890,7 +12901,7 @@
     },
     "HydraulicStreamLog": {
         "category": "Erosion/Hydraulic",
-        "description": "HydraulicStreamLog is a multiscale hydraulic erosion operator using a flow-stream formulation and an infinite flow-direction algorithm (D\u221e). Erosion intensity is driven by flow accumulation, terrain gradient, moisture, and optional bedrock limits. Multi-resolution scheduling carves broad macro-valleys with optional domain warping at coarse levels before fine-detail channel incision.",
+        "description": "HydraulicStreamLog is a multiscale hydraulic erosion operator using a flow-stream formulation and an infinite flow-direction algorithm (D∞). Erosion intensity is driven by flow accumulation, terrain gradient, moisture, and optional bedrock limits. Multi-resolution scheduling carves broad macro-valleys with optional domain warping at coarse levels before fine-detail channel incision.",
         "label": "HydraulicStreamLog",
         "parameter_groups": [
             {
@@ -13712,7 +13723,7 @@
             "land_mask": {
                 "caption": "land_mask",
                 "data_type": "VirtualArray",
-                "description": "Binary mask defining the island\u2019s footprint; nonzero pixels are considered land. Consider using the node IslandLandMask to generate this mask.",
+                "description": "Binary mask defining the island’s footprint; nonzero pixels are considered land. Consider using the node IslandLandMask to generate this mask.",
                 "type": "input"
             },
             "output": {
@@ -17057,7 +17068,7 @@
                 "type": "Float"
             },
             "noise_inflate": {
-                "description": "Controls how noise affects the step profile. \u2018Inflate\u2019 pushes elevations outward, while \u2018Deflate\u2019 pulls them inward.",
+                "description": "Controls how noise affects the step profile. ‘Inflate’ pushes elevations outward, while ‘Deflate’ pulls them inward.",
                 "key": "noise_inflate",
                 "label": "",
                 "type": "Bool"
@@ -27550,7 +27561,7 @@
             "output": {
                 "caption": "output",
                 "data_type": "VirtualArray",
-                "description": "Resulting heightmap that combines the target\u2019s base shape with the source\u2019s high-frequency details.",
+                "description": "Resulting heightmap that combines the target’s base shape with the source’s high-frequency details.",
                 "type": "output"
             },
             "source": {

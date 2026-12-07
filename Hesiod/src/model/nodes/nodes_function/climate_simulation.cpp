@@ -30,6 +30,7 @@ constexpr const char *A_PRECIP_RATE  = "precip_rate";
 constexpr const char *A_N_ITER       = "n_iter";
 constexpr const char *A_DT           = "dt";
 constexpr const char *A_UPLIFT_SCALE = "uplift_scale";
+constexpr const char *A_NORMALIZE    = "normalize";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -58,9 +59,12 @@ void setup_climate_simulation_node(BaseNode &node)
   add_float(node, A_SAT_SCALE, "Saturation Scale", 2.f, 0.f, 10.f);
   add_float(node, A_EVAP_RATE, "Evaporation Rate", 0.05f, 0.f, 1.f);
   add_float(node, A_PRECIP_RATE, "Precipitation Rate", 0.2f, 0.f, 1.f);
+  add_float(node, A_UPLIFT_SCALE, "Uplift Scale", 1.f, 0.f, 5.f);
+
+  node.set_current_category("Advanced");
   add_int(node, A_N_ITER, "Iterations", 64, 1, 512);
   add_float(node, A_DT, "Time Step", 1.f, 0.1f, 5.f);
-  add_float(node, A_UPLIFT_SCALE, "Uplift Scale", 1.f, 0.f, 5.f);
+  add_bool(node, A_NORMALIZE, "Normalize", true);
   // clang-format on
 }
 
@@ -93,6 +97,7 @@ void compute_climate_simulation_node(BaseNode &node)
   const int   n_iter       = node.val<int>(A_N_ITER);
   const float dt           = node.val<float>(A_DT);
   const float uplift_scale = node.val<float>(A_UPLIFT_SCALE);
+  const bool  normalize    = node.val<bool>(A_NORMALIZE);
 
   // --- Compute
 
@@ -120,6 +125,7 @@ void compute_climate_simulation_node(BaseNode &node)
                                         pa_water_mask,
                                         uplift_scale,
                                         pa_precip,
+                                        normalize,
                                         region,
                                         comm);
       },
