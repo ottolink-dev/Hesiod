@@ -10,6 +10,39 @@
 namespace hesiod
 {
 
+namespace
+{
+
+constexpr uint32_t FLAG_HAS_TEXTURE = 1u << 0;
+constexpr uint32_t FLAG_HAS_NORMAL_MAP = 1u << 1;
+constexpr uint32_t FLAG_IS_MESH = 1u << 2;
+
+struct PacketHeader
+{
+  uint32_t id;
+  uint32_t width;
+  uint32_t height;
+  uint32_t hm_size;
+  uint32_t flags;
+};
+
+bool compress_buffer(const void *data, size_t raw_size, QByteArray &out)
+{
+  uLongf max_size = compressBound(raw_size);
+  out.resize(max_size);
+
+  if (compress(reinterpret_cast<Bytef *>(out.data()),
+               &max_size,
+               reinterpret_cast<const Bytef *>(data),
+               raw_size) != Z_OK)
+    return false;
+
+  out.resize(max_size);
+  return true;
+}
+
+} // namespace
+
 std::uint16_t BlenderStreamer::get_port() const { return this->current_port; }
 
 void BlenderStreamer::start(std::uint16_t port)
@@ -72,7 +105,8 @@ void BlenderStreamer::send_heightmap_and_texture(const float *h_data,
                                                  const float *rgba_data,
                                                  int          width,
                                                  int          height,
-                                                 int          id)
+                                                 int          id,
+                                                 const float *nmap_data)
 {
   if (!this->started)
     this->start();
@@ -83,75 +117,143 @@ void BlenderStreamer::send_heightmap_and_texture(const float *h_data,
 
   // --- Compress heightmap
 
-  const size_t hm_raw_size = width * height * sizeof(float);
-  uLongf       hm_max = compressBound(hm_raw_size);
-
   QByteArray hm_compressed;
-  hm_compressed.resize(hm_max);
-
-  if (compress(reinterpret_cast<Bytef *>(hm_compressed.data()),
-               &hm_max,
-               reinterpret_cast<const Bytef *>(h_data),
-               hm_raw_size) != Z_OK)
+  if (!compress_buffer(h_data, width * height * sizeof(float), hm_compressed))
     return;
 
-  hm_compressed.resize(hm_max);
+  // --- Compress texture & normal map
 
-  // --- Compress texture
+  const size_t tex_raw_size = width * height * 4 * sizeof(float);
 
   QByteArray rgba_compressed;
-  uint32_t   rgba_size = 0;
+  bool       has_texture = (rgba_data != nullptr);
+  if (has_texture && !compress_buffer(rgba_data, tex_raw_size, rgba_compressed))
+    return;
 
-  bool has_texture = (rgba_data != nullptr);
-
-  if (has_texture)
-  {
-    const size_t rgba_raw_size = width * height * 4 * sizeof(float);
-    uLongf       rgba_max = compressBound(rgba_raw_size);
-
-    rgba_compressed.resize(rgba_max);
-
-    if (compress(reinterpret_cast<Bytef *>(rgba_compressed.data()),
-                 &rgba_max,
-                 reinterpret_cast<const Bytef *>(rgba_data),
-                 rgba_raw_size) != Z_OK)
-      return;
-
-    rgba_compressed.resize(rgba_max);
-    rgba_size = static_cast<uint32_t>(rgba_compressed.size());
-  }
+  QByteArray nmap_compressed;
+  bool       has_nmap = (nmap_data != nullptr);
+  if (has_nmap && !compress_buffer(nmap_data, tex_raw_size, nmap_compressed))
+    return;
 
   // --- Header
 
-  struct Header
-  {
-    uint32_t id;
-    uint32_t width;
-    uint32_t height;
-    uint32_t hm_size;
-    uint32_t has_texture;
-  } header;
-
+  PacketHeader header{};
   header.id = static_cast<uint32_t>(id);
   header.width = static_cast<uint32_t>(width);
   header.height = static_cast<uint32_t>(height);
   header.hm_size = static_cast<uint32_t>(hm_compressed.size());
-  header.has_texture = has_texture ? 1u : 0u;
+  header.flags = (has_texture ? FLAG_HAS_TEXTURE : 0u) |
+                 (has_nmap ? FLAG_HAS_NORMAL_MAP : 0u);
 
   // --- Packet
 
   QByteArray packet;
-
-  packet.append(reinterpret_cast<const char *>(&header), sizeof(Header));
+  packet.append(reinterpret_cast<const char *>(&header), sizeof(PacketHeader));
   packet.append(hm_compressed);
 
   if (has_texture)
   {
+    uint32_t rgba_size = static_cast<uint32_t>(rgba_compressed.size());
     packet.append(reinterpret_cast<const char *>(&rgba_size), sizeof(uint32_t));
     packet.append(rgba_compressed);
   }
 
+  if (has_nmap)
+  {
+    uint32_t nmap_size = static_cast<uint32_t>(nmap_compressed.size());
+    packet.append(reinterpret_cast<const char *>(&nmap_size), sizeof(uint32_t));
+    packet.append(nmap_compressed);
+  }
+
+  this->client_socket->write(packet);
+}
+
+void BlenderStreamer::send_mesh(const float    *vertices,
+                                const float    *uvs,
+                                const uint32_t *indices,
+                                uint32_t        n_vertices,
+                                uint32_t        n_triangles,
+                                const float    *rgba_data,
+                                const float    *nmap_data,
+                                int             tex_width,
+                                int             tex_height,
+                                int             id)
+{
+  if (!this->started)
+    this->start();
+
+  if (!this->client_socket ||
+      this->client_socket->state() != QAbstractSocket::ConnectedState)
+    return;
+
+  // --- Compress mesh buffers
+
+  QByteArray verts_compressed;
+  QByteArray uvs_compressed;
+  QByteArray tris_compressed;
+
+  if (!compress_buffer(vertices, n_vertices * 3 * sizeof(float), verts_compressed))
+    return;
+  if (!compress_buffer(uvs, n_vertices * 2 * sizeof(float), uvs_compressed))
+    return;
+  if (!compress_buffer(indices, n_triangles * 3 * sizeof(uint32_t), tris_compressed))
+    return;
+
+  // --- Compress texture & normal map
+
+  const size_t tex_raw_size = tex_width * tex_height * 4 * sizeof(float);
+
+  QByteArray rgba_compressed;
+  bool       has_texture = (rgba_data != nullptr);
+  if (has_texture && !compress_buffer(rgba_data, tex_raw_size, rgba_compressed))
+    return;
+
+  QByteArray nmap_compressed;
+  bool       has_nmap = (nmap_data != nullptr);
+  if (has_nmap && !compress_buffer(nmap_data, tex_raw_size, nmap_compressed))
+    return;
+
+  // --- Header
+
+  PacketHeader header{};
+  header.id = static_cast<uint32_t>(id);
+  header.width = static_cast<uint32_t>(tex_width);
+  header.height = static_cast<uint32_t>(tex_height);
+  header.hm_size = 0;
+  header.flags = FLAG_IS_MESH | (has_texture ? FLAG_HAS_TEXTURE : 0u) |
+                 (has_nmap ? FLAG_HAS_NORMAL_MAP : 0u);
+
   // --- Packet
+
+  QByteArray packet;
+  packet.append(reinterpret_cast<const char *>(&header), sizeof(PacketHeader));
+
+  uint32_t verts_size = static_cast<uint32_t>(verts_compressed.size());
+  uint32_t uvs_size = static_cast<uint32_t>(uvs_compressed.size());
+  uint32_t tris_size = static_cast<uint32_t>(tris_compressed.size());
+
+  packet.append(reinterpret_cast<const char *>(&n_vertices), sizeof(uint32_t));
+  packet.append(reinterpret_cast<const char *>(&n_triangles), sizeof(uint32_t));
+  packet.append(reinterpret_cast<const char *>(&verts_size), sizeof(uint32_t));
+  packet.append(verts_compressed);
+  packet.append(reinterpret_cast<const char *>(&uvs_size), sizeof(uint32_t));
+  packet.append(uvs_compressed);
+  packet.append(reinterpret_cast<const char *>(&tris_size), sizeof(uint32_t));
+  packet.append(tris_compressed);
+
+  if (has_texture)
+  {
+    uint32_t rgba_size = static_cast<uint32_t>(rgba_compressed.size());
+    packet.append(reinterpret_cast<const char *>(&rgba_size), sizeof(uint32_t));
+    packet.append(rgba_compressed);
+  }
+
+  if (has_nmap)
+  {
+    uint32_t nmap_size = static_cast<uint32_t>(nmap_compressed.size());
+    packet.append(reinterpret_cast<const char *>(&nmap_size), sizeof(uint32_t));
+    packet.append(nmap_compressed);
+  }
 
   this->client_socket->write(packet);
 }
