@@ -107,8 +107,7 @@ class HESIOD_OT_set_scale(bpy.types.Operator):
 
             obj.rotation_euler = Vector((0.0, 0.0, 0.0))
 
-            bbox = [Vector(corner) for corner in obj.bound_box]
-            current_height = max(pt.z for pt in bbox) - min(pt.z for pt in bbox)
+            current_height = obj.dimensions.z
 
             if current_height > 0:
                 factor = target_height / current_height

@@ -40,7 +40,7 @@ def stream_loop(port):
                 break
 
             tid, width, height, hm_size, has_texture = struct.unpack(
-                "IIIII", header)
+                "<5I", header)
 
             print(f"[Hesiod] Received terrain id={tid} ({width}x{height})")
 
@@ -63,7 +63,7 @@ def stream_loop(port):
                 if tex_size_bytes is None:
                     break
 
-                tex_size = struct.unpack("I", tex_size_bytes)[0]
+                tex_size = struct.unpack("<I", tex_size_bytes)[0]
 
                 compressed_rgba = recv_all(sock, tex_size)
                 if compressed_rgba is None:
@@ -92,8 +92,8 @@ def stream_loop(port):
 
 def start_stream(port):
     if state.thread and state.thread.is_alive():
-        print("[Hesiod] Already running")
-        return
+        disconnect_stream()
+        state.thread.join(timeout=1.0)
 
     state.thread = threading.Thread(target=stream_loop, args=(port, ), daemon=True)
     state.thread.start()

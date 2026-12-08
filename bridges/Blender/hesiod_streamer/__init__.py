@@ -9,6 +9,7 @@ bl_info = {
 import bpy
 
 from .mesh import restore_terrain_state
+from .network import disconnect_stream
 from .operators import (
     HESIOD_OT_arrange_selection,
     HESIOD_OT_disconnect_stream,
@@ -80,6 +81,8 @@ def register():
 
 
 def unregister():
+    disconnect_stream()
+
     if bpy.app.timers.is_registered(refresh_ui):
         bpy.app.timers.unregister(refresh_ui)
 

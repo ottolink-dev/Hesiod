@@ -42,7 +42,17 @@ def ensure_material(tid: int, obj, width: int, height: int):
                                   alpha=True)
         img.colorspace_settings.name = 'sRGB'
 
-    mat.node_tree.nodes[tex_node_name(tid)].image = img
+    tex_node = mat.node_tree.nodes.get(tex_node_name(tid))
+    if tex_node is None:
+        tex_node = next(
+            (n for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE'),
+            None,
+        )
+    if tex_node is None:
+        tex_node = mat.node_tree.nodes.new("ShaderNodeTexImage")
+        tex_node.name = tex_node_name(tid)
+
+    tex_node.image = img
 
     return img
 
