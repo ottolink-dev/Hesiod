@@ -42,6 +42,8 @@ def ensure_material(tid: int, obj, width: int, height: int):
                                   alpha=True)
         img.colorspace_settings.name = 'sRGB'
 
+    img.alpha_mode = 'NONE'
+
     tex_node = mat.node_tree.nodes.get(tex_node_name(tid))
     if tex_node is None:
         tex_node = next(
