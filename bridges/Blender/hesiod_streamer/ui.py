@@ -32,15 +32,16 @@ class HESIOD_PT_panel(bpy.types.Panel):
         header, body = layout.panel("hesiod_connection", default_closed=False)
         header.label(text="Connection")
         if body:
-            row = body.row()
+            box = body.box()
+            row = box.row()
             if state.connected:
                 row.label(text="● Connected", icon='CHECKMARK')
             else:
                 row.label(text="○ Disconnected", icon='X')
 
-            body.prop(scene, "hesiod_port")
+            box.prop(scene, "hesiod_port")
 
-            row = body.row(align=True)
+            row = box.row(align=True)
             row.operator("hesiod.start_stream",
                          text="Reconnect" if state.connected else "Connect")
             row.operator("hesiod.disconnect_stream")
@@ -49,20 +50,22 @@ class HESIOD_PT_panel(bpy.types.Panel):
         header, body = layout.panel("hesiod_mesh", default_closed=False)
         header.label(text="Mesh Handling")
         if body:
-            body.prop(scene, "hesiod_normalize_scale")
-            body.prop(scene, "hesiod_accumulate")
+            box = body.box()
+            box.prop(scene, "hesiod_normalize_scale")
+            box.prop(scene, "hesiod_accumulate")
 
         # --- Layout & Transform
         header, body = layout.panel("hesiod_tools", default_closed=True)
         header.label(text="Layout & Transform")
         if body:
-            body.operator("hesiod.reset_transform", icon='LOOP_BACK')
+            box = body.box()
+            box.operator("hesiod.reset_transform", icon='LOOP_BACK')
 
-            body.separator()
-            body.prop(scene, "hesiod_target_height")
-            body.operator("hesiod.set_scale", icon='FULLSCREEN_ENTER')
+            box.separator()
+            box.prop(scene, "hesiod_target_height")
+            box.operator("hesiod.set_scale", icon='FULLSCREEN_ENTER')
 
-            body.separator()
-            body.prop(scene, "hesiod_autoarrange")
-            body.prop(scene, "hesiod_arrange_spacing")
-            body.operator("hesiod.arrange_selection", icon='ALIGN_CENTER')
+            box.separator()
+            box.prop(scene, "hesiod_autoarrange")
+            box.prop(scene, "hesiod_arrange_spacing")
+            box.operator("hesiod.arrange_selection", icon='ALIGN_CENTER')
