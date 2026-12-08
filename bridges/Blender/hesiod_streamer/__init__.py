@@ -13,6 +13,7 @@ from .network import disconnect_stream
 from .operators import (
     HESIOD_OT_arrange_selection,
     HESIOD_OT_disconnect_stream,
+    HESIOD_OT_reset_transform,
     HESIOD_OT_set_scale,
     HESIOD_OT_start_stream,
 )
@@ -26,6 +27,7 @@ classes = (
     HESIOD_OT_disconnect_stream,
     HESIOD_OT_arrange_selection,
     HESIOD_OT_set_scale,
+    HESIOD_OT_reset_transform,
     HESIOD_PT_panel,
 )
 
@@ -36,37 +38,44 @@ def register():
 
     bpy.types.Scene.hesiod_port = bpy.props.IntProperty(
         name="Port",
+        description="TCP port used to connect to Hesiod's BlenderBridge node (must match the port configured in Hesiod)",
         default=9001,
         min=1024,
         max=65535,
     )
     bpy.types.Scene.hesiod_accumulate = bpy.props.BoolProperty(
         name="Accumulate Meshes",
-        description="Keep old generated meshes hidden instead of deleting them when terrain updates",
+        description=(
+            "Keep previous terrain meshes in the scene (hidden, unless Auto-arrange is enabled) "
+            "instead of deleting them when Hesiod sends an update"
+        ),
         default=False,
     )
     bpy.types.Scene.hesiod_normalize_scale = bpy.props.BoolProperty(
         name="Normalize Scale",
-        description="Automatically scale every new tile to 1x1m on X/Y as soon as it's created",
+        description=(
+            "Scale every newly created terrain tile to 1x1 m on X/Y regardless of its aspect ratio "
+            "(disable to preserve the heightmap's original aspect ratio)"
+        ),
         default=True,
     )
     bpy.types.Scene.hesiod_arrange_spacing = bpy.props.FloatProperty(
         name="Arrange Spacing",
-        description="Gap left between tiles when arranging (both between a terrain's history steps and between terrain rows)",
+        description="Gap in meters left between tiles when arranging (both between history steps in a row and between terrain rows)",
         default=0.0,
         min=0.0,
     )
     bpy.types.Scene.hesiod_target_height = bpy.props.FloatProperty(
         name="Target Height",
-        description="Desired Z-axis height used by Set Scale",
+        description="Desired Z-axis height in meters used by Set Scale",
         default=1.0,
         min=0.0,
     )
     bpy.types.Scene.hesiod_autoarrange = bpy.props.BoolProperty(
         name="Auto-arrange",
         description=(
-            "Automatically arrange every newly generated tile. While enabled, "
-            "newly generated meshes are also kept visible instead of being hidden"
+            "Automatically lay out all TerrainTile objects in a grid whenever a new tile is created, "
+            "keeping accumulated tiles visible"
         ),
         default=False,
     )
