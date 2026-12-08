@@ -24,7 +24,18 @@ public:
                                   const float *rgba_data,
                                   int          width,
                                   int          height,
-                                  int          id);
+                                  int          id,
+                                  const float *nmap_data = nullptr);
+  void send_mesh(const float    *vertices,
+                 const float    *uvs,
+                 const uint32_t *indices,
+                 uint32_t        n_vertices,
+                 uint32_t        n_triangles,
+                 const float    *rgba_data,
+                 const float    *nmap_data,
+                 int             tex_width,
+                 int             tex_height,
+                 int             id);
 
 private:
   bool          started = false;

@@ -1,7 +1,11 @@
 /* Copyright (c) 2023 Otto Link. Distributed under the terms of the GNU General
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
+#include <cstdint>
 #include <string>
+
+#include "highmap/export/asset.hpp"
+#include "highmap/gradient.hpp"
 
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/logger.hpp"
@@ -18,7 +22,10 @@ namespace hesiod
 constexpr const char *P_IN  = "elevation";
 constexpr const char *P_TEX = "texture";
 
-constexpr const char *A_PORT = "port";
+constexpr const char *A_PORT                = "port";
+constexpr const char *A_ENABLE_TESSELLATION = "enable_tessellation";
+constexpr const char *A_MAX_ERROR           = "max_error";
+constexpr const char *A_ENABLE_NORMAL_MAP   = "enable_normal_map";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -39,6 +46,13 @@ void setup_blender_bridge_node(BaseNode &node)
 
   node.set_current_category("Main");
   add_int(node, A_PORT, "Communication Port", current_port, 1024, 65535);
+
+  node.set_current_category("Tessellation");
+  add_bool(node, A_ENABLE_TESSELLATION, "Enable Tessellation", false);
+  add_float(node, A_MAX_ERROR, "Max Error", 1e-3f, 1e-5f, 1e-1f, "{:.2e}", true);
+
+  node.set_current_category("Material");
+  add_bool(node, A_ENABLE_NORMAL_MAP, "Enable Normal Map", true);
 
   HSD_APP->get_blender_streamer().start(HSD_APP->get_blender_streamer().get_port());
 }
@@ -61,7 +75,10 @@ void compute_blender_bridge_node(BaseNode &node)
 
   // --- Params
 
-  const auto port = std::uint16_t(node.val<int>(A_PORT));
+  const auto  port                = std::uint16_t(node.val<int>(A_PORT));
+  const bool  enable_tessellation = node.val<bool>(A_ENABLE_TESSELLATION);
+  const float max_error           = node.val<float>(A_MAX_ERROR);
+  const bool  enable_normal_map   = node.val<bool>(A_ENABLE_NORMAL_MAP);
 
   // --- Compute
 
@@ -74,27 +91,74 @@ void compute_blender_bridge_node(BaseNode &node)
   if (p_tex)
     raw_tex = p_tex->to_raw(node.cfg().cm_cpu);
 
-  // the streamer and its socket belong to the GUI thread
-  QMetaObject::invokeMethod(&streamer,
-                            [&streamer,
-                             port,
-                             z       = std::move(z.vector),
-                             raw_tex = std::move(raw_tex),
-                             shape   = node.cfg().shape,
-                             id      = std::stoi(node.get_id())]()
-                            {
-                              // only restart if the port is changed
-                              streamer.start(port);
+  std::vector<float> raw_nmap;
+  if (enable_normal_map)
+    raw_nmap = hmap::normal_map_rgba(z);
 
-                              if (raw_tex.empty())
-                                streamer.send_heightmap(z.data(), shape.x, shape.y, id);
-                              else
-                                streamer.send_heightmap_and_texture(z.data(),
-                                                                    raw_tex.data(),
-                                                                    shape.x,
-                                                                    shape.y,
-                                                                    id);
-                            });
+  if (enable_tessellation)
+  {
+    hmap::HeightmapMesh mesh = hmap::build_mesh(z,
+                                                hmap::MeshType::TRI_OPTIMIZED,
+                                                0.12f,
+                                                max_error,
+                                                true,
+                                                true,
+                                                true);
+
+    const uint32_t n_vertices  = static_cast<uint32_t>(mesh.vertices.size() / 3);
+    const uint32_t n_triangles = static_cast<uint32_t>(mesh.indices.size() / 3);
+
+    QMetaObject::invokeMethod(&streamer,
+                              [&streamer,
+                               port,
+                               vertices = std::move(mesh.vertices),
+                               uvs      = std::move(mesh.uvs),
+                               indices  = std::move(mesh.indices),
+                               n_vertices,
+                               n_triangles,
+                               raw_tex  = std::move(raw_tex),
+                               raw_nmap = std::move(raw_nmap),
+                               shape    = node.cfg().shape,
+                               id       = std::stoi(node.get_id())]()
+                              {
+                                streamer.start(port);
+                                streamer.send_mesh(
+                                    vertices.data(),
+                                    uvs.data(),
+                                    indices.data(),
+                                    n_vertices,
+                                    n_triangles,
+                                    raw_tex.empty() ? nullptr : raw_tex.data(),
+                                    raw_nmap.empty() ? nullptr : raw_nmap.data(),
+                                    shape.x,
+                                    shape.y,
+                                    id);
+                              });
+  }
+  else
+  {
+    // the streamer and its socket belong to the GUI thread
+    QMetaObject::invokeMethod(&streamer,
+                              [&streamer,
+                               port,
+                               z        = std::move(z.vector),
+                               raw_tex  = std::move(raw_tex),
+                               raw_nmap = std::move(raw_nmap),
+                               shape    = node.cfg().shape,
+                               id       = std::stoi(node.get_id())]()
+                              {
+                                // only restart if the port is changed
+                                streamer.start(port);
+
+                                streamer.send_heightmap_and_texture(
+                                    z.data(),
+                                    raw_tex.empty() ? nullptr : raw_tex.data(),
+                                    shape.x,
+                                    shape.y,
+                                    id,
+                                    raw_nmap.empty() ? nullptr : raw_nmap.data());
+                              });
+  }
 }
 
 } // namespace hesiod
