@@ -2386,6 +2386,134 @@
             }
         }
     },
+    "ClimateSimulation": {
+        "category": "Biomes",
+        "description": "Simulates surface temperature and atmospheric moisture/precipitation fields from terrain elevation using 3D wind advection-condensation.",
+        "parameter_groups": [
+            {
+                "name": "Wind",
+                "parameters": [
+                    "angle",
+                    "speed",
+                    "channeling"
+                ]
+            },
+            {
+                "name": "Moisture",
+                "parameters": [
+                    "sat_scale",
+                    "evap_rate",
+                    "precip_rate",
+                    "uplift_scale"
+                ]
+            },
+            {
+                "name": "Advanced",
+                "parameters": [
+                    "n_iter",
+                    "dt",
+                    "normalize"
+                ]
+            }
+        ],
+        "parameters": {
+            "angle": {
+                "default": 0.0,
+                "description": "Prevailing wind direction in degrees.",
+                "max": 180.0,
+                "min": -180.0,
+                "type": "float"
+            },
+            "channeling": {
+                "default": 0.75,
+                "description": "Terrain-following wind deflection strength in [0, 1].",
+                "max": 1.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "dt": {
+                "default": 1.0,
+                "description": "Advection time step in grid cells per unit wind.",
+                "max": 5.0,
+                "min": 0.1,
+                "type": "float"
+            },
+            "evap_rate": {
+                "default": 0.25,
+                "description": "Evaporation rate in [0, 1].",
+                "max": 1.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "n_iter": {
+                "default": 64,
+                "description": "Number of advection-condensation iterations.",
+                "max": 512,
+                "min": 1,
+                "type": "int"
+            },
+            "normalize": {
+                "default": true,
+                "description": "Normalize moisture and precipitation outputs to [0, 1].",
+                "type": "bool"
+            },
+            "precip_rate": {
+                "default": 0.5,
+                "description": "Condensation and precipitation rate in [0, 1].",
+                "max": 1.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "sat_scale": {
+                "default": 2.0,
+                "description": "Exponential saturation capacity parameter with temperature.",
+                "max": 10.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "speed": {
+                "default": 1.0,
+                "description": "Reference ambient wind speed.",
+                "max": 5.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "uplift_scale": {
+                "default": 1.0,
+                "description": "Strength of orographic uplift cooling from wind uplift.",
+                "max": 5.0,
+                "min": 0.0,
+                "type": "float"
+            }
+        },
+        "ports": {
+            "elevation": {
+                "description": "Input terrain elevation.",
+                "direction": "in",
+                "type": "VirtualArray"
+            },
+            "moisture": {
+                "description": "Simulated atmospheric moisture in [0, 1].",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "precipitation": {
+                "description": "Accumulated precipitation.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "temperature": {
+                "description": "Surface temperature in [0, 1] derived from elevation.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "water_mask": {
+                "description": "Optional ocean/water mask acting as a moisture evaporation source.",
+                "direction": "in",
+                "type": "VirtualArray"
+            }
+        }
+    },
     "Cloud": {
         "category": "Geometry/Cloud",
         "description": "Set of points.",
@@ -4228,6 +4356,89 @@
                 "type": "output"
             }
         }
+    },
+    "ColorizeLIC": {
+        "category": "Texture",
+        "description": "ColorizeLIC visualizes a 2D vector field (u, v) using Line Integral Convolution (LIC) and maps the vector magnitude to a colormap.",
+        "label": "ColorizeLIC",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "kernel_length",
+                    "step_size",
+                    "contrast",
+                    "seed"
+                ],
+                "name": "LIC"
+            },
+            {
+                "keys": [
+                    "cmap",
+                    "reverse"
+                ],
+                "name": "Colormap"
+            }
+        ],
+        "parameters": {
+            "cmap": {
+                "description": "Colormap applied to the vector magnitude.",
+                "key": "cmap",
+                "label": "Colormap",
+                "type": "Enumeration"
+            },
+            "contrast": {
+                "description": "Strength of LIC streak modulation in [0, 1].",
+                "key": "contrast",
+                "label": "Contrast",
+                "type": "Float"
+            },
+            "kernel_length": {
+                "description": "Half-length of streamline integration in pixels.",
+                "key": "kernel_length",
+                "label": "Kernel Length",
+                "type": "Float"
+            },
+            "reverse": {
+                "description": "Reverse the colormap range.",
+                "key": "reverse",
+                "label": "Reverse Colormap",
+                "type": "Bool"
+            },
+            "seed": {
+                "description": "Random seed number, used for internal white-noise generation.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Seed"
+            },
+            "step_size": {
+                "description": "Integration step size in pixels.",
+                "key": "step_size",
+                "label": "Step Size",
+                "type": "Float"
+            }
+        },
+        "ports": [
+            {
+                "description": "X-component of the 2D vector field.",
+                "label": "u",
+                "type": "input"
+            },
+            {
+                "description": "Y-component of the 2D vector field.",
+                "label": "v",
+                "type": "input"
+            },
+            {
+                "description": "Optional custom input noise array.",
+                "label": "noise",
+                "type": "input"
+            },
+            {
+                "description": "Output RGBA texture.",
+                "label": "texture",
+                "type": "output"
+            }
+        ]
     },
     "ColorizeSolid": {
         "category": "Texture",
@@ -29422,6 +29633,125 @@
                 "data_type": "VirtualArray",
                 "description": "Generated noise.",
                 "type": "output"
+            }
+        }
+    },
+    "WindSimulation": {
+        "category": "Biomes",
+        "description": "Simulates a fast, few-layer 3D terrain-following wind field on GPU.",
+        "parameter_groups": [
+            {
+                "name": "Wind",
+                "parameters": [
+                    "angle",
+                    "speed"
+                ]
+            },
+            {
+                "name": "Atmosphere",
+                "parameters": [
+                    "layer_depth",
+                    "stability",
+                    "blocking",
+                    "channeling"
+                ]
+            },
+            {
+                "name": "Advanced",
+                "parameters": [
+                    "nz",
+                    "v_cycles"
+                ]
+            }
+        ],
+        "parameters": {
+            "angle": {
+                "default": 0.0,
+                "description": "Prevailing wind direction in degrees.",
+                "max": 180.0,
+                "min": -180.0,
+                "type": "float"
+            },
+            "blocking": {
+                "default": 0.5,
+                "description": "Dividing-streamline peak blocking in [0, 1].",
+                "max": 1.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "channeling": {
+                "default": 0.75,
+                "description": "Terrain-following contour deflection strength in [0, 1].",
+                "max": 1.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "layer_depth": {
+                "default": 0.5,
+                "description": "Atmospheric boundary layer depth.",
+                "max": 2.0,
+                "min": 0.01,
+                "type": "float"
+            },
+            "nz": {
+                "default": 6,
+                "description": "Number of vertical layers (clamped to [2, 16]).",
+                "max": 16,
+                "min": 2,
+                "type": "int"
+            },
+            "speed": {
+                "default": 1.0,
+                "description": "Reference ambient wind speed.",
+                "max": 5.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "stability": {
+                "default": 0.3,
+                "description": "Vertical-to-horizontal coupling (low = split around peaks, high = climb ridges).",
+                "max": 2.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "v_cycles": {
+                "default": 3,
+                "description": "Number of Multigrid V-cycles.",
+                "max": 10,
+                "min": 1,
+                "type": "int"
+            }
+        },
+        "ports": {
+            "elevation": {
+                "description": "Input terrain elevation.",
+                "direction": "in",
+                "type": "VirtualArray"
+            },
+            "roughness": {
+                "description": "Optional surface/canopy drag mask in [0, 1].",
+                "direction": "in",
+                "type": "VirtualArray"
+            },
+            "speed": {
+                "description": "Surface wind speed magnitude.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "u": {
+                "description": "Surface wind x-velocity component.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "v": {
+                "description": "Surface wind y-velocity component.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "w": {
+                "description": "Near-surface vertical uplift velocity.",
+                "direction": "out",
+                "type": "VirtualArray"
             }
         }
     },

@@ -189,6 +189,12 @@ void NodeSettingsWidget::setup_connections()
                 &gngui::GraphViewer::selection_has_changed,
                 this,
                 &NodeSettingsWidget::update_content);
+
+  // refresh when a node is removed (e.g. undo of node creation)
+  this->connect(this->p_graph_node_widget,
+                &gngui::GraphViewer::node_deleted,
+                this,
+                &NodeSettingsWidget::update_content);
 }
 
 void NodeSettingsWidget::setup_layout()
@@ -316,6 +322,7 @@ void NodeSettingsWidget::update_content()
     if (!p_node)
     {
       remove_all_occurrences(this->pinned_node_ids, node_id);
+      remove_all_occurrences(this->last_selected_ids, node_id);
       continue;
     }
 

@@ -21,10 +21,11 @@ namespace hesiod
 // Ports & Attributes
 // -----------------------------------------------------------------------------
 
-constexpr const char *P_INPUT1  = "input1";
-constexpr const char *P_INPUT2  = "input2";
-constexpr const char *P_NOISE   = "noise";
-constexpr const char *P_TEXTURE = "texture";
+constexpr const char *P_INPUT1   = "input1";
+constexpr const char *P_INPUT2   = "input2";
+constexpr const char *P_NOISE    = "noise";
+constexpr const char *P_COLORMAP = "colormap";
+constexpr const char *P_TEXTURE  = "texture";
 
 constexpr const char *A_GRADIENT1         = "gradient1";
 constexpr const char *A_GRADIENT2         = "gradient2";
@@ -48,6 +49,7 @@ void setup_colorize_bivariate_node(BaseNode &node)
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_INPUT1);
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_INPUT2);
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_NOISE);
+  node.add_port<hmap::VirtualTexture>(gnode::PortType::IN, P_COLORMAP);
   node.add_port<hmap::VirtualTexture>(gnode::PortType::OUT, P_TEXTURE, CONFIG_TEX(node));
 
   // --- Attributes
@@ -84,10 +86,11 @@ void compute_colorize_bivariate_node(BaseNode &node)
 
   // --- Inputs / Outputs
 
-  auto *p_in1   = node.get_value_ref<hmap::VirtualArray>(P_INPUT1);
-  auto *p_in2   = node.get_value_ref<hmap::VirtualArray>(P_INPUT2);
-  auto *p_noise = node.get_value_ref<hmap::VirtualArray>(P_NOISE);
-  auto *p_tex   = node.get_value_ref<hmap::VirtualTexture>(P_TEXTURE);
+  auto *p_in1      = node.get_value_ref<hmap::VirtualArray>(P_INPUT1);
+  auto *p_in2      = node.get_value_ref<hmap::VirtualArray>(P_INPUT2);
+  auto *p_noise    = node.get_value_ref<hmap::VirtualArray>(P_NOISE);
+  auto *p_colormap = node.get_value_ref<hmap::VirtualTexture>(P_COLORMAP);
+  auto *p_tex      = node.get_value_ref<hmap::VirtualTexture>(P_TEXTURE);
 
   if (!p_in1 || !p_in2)
     return;
@@ -205,6 +208,10 @@ void compute_colorize_bivariate_node(BaseNode &node)
 
   // --- Compute
 
+  hmap::Texture colormap_tex;
+  if (p_colormap)
+    colormap_tex = p_colormap->to_texture(p_colormap->shape, node.cfg().cm_cpu);
+
   hmap::for_each_tile(
       {p_in1_final, p_in2_final, p_noise_final},
       p_tex->channels_ptr(),
@@ -214,19 +221,34 @@ void compute_colorize_bivariate_node(BaseNode &node)
       {
         auto [pa_in1, pa_in2, pa_noise] = unpack<3>(p_arrays_in);
 
-        hmap::Texture tex = hmap::colorize_bivariate(*pa_in1,
-                                                     *pa_in2,
-                                                     range1_final,
-                                                     range2_final,
-                                                     positions1,
-                                                     positions2,
-                                                     colormap_colors1,
-                                                     colormap_colors2,
-                                                     mix_method,
-                                                     reverse_colormap1,
-                                                     reverse_colormap2,
-                                                     pa_noise,
-                                                     pa_noise);
+        hmap::Texture tex;
+
+        if (p_colormap)
+        {
+          tex = hmap::colorize_bivariate(*pa_in1,
+                                         *pa_in2,
+                                         range1_final,
+                                         range2_final,
+                                         colormap_tex,
+                                         pa_noise,
+                                         pa_noise);
+        }
+        else
+        {
+          tex = hmap::colorize_bivariate(*pa_in1,
+                                         *pa_in2,
+                                         range1_final,
+                                         range2_final,
+                                         positions1,
+                                         positions2,
+                                         colormap_colors1,
+                                         colormap_colors2,
+                                         mix_method,
+                                         reverse_colormap1,
+                                         reverse_colormap2,
+                                         pa_noise,
+                                         pa_noise);
+        }
 
         for (size_t ch = 0; ch < p_arrays_out.size() && ch < tex.channels.size(); ++ch)
           *p_arrays_out[ch] = std::move(tex.channels[ch]);
