@@ -1,3 +1,4 @@
+import math
 import time
 import numpy as np
 import bpy
@@ -141,7 +142,7 @@ def create_grid(tid: int, width: int, height: int):
     print(f"[Hesiod] Created grid for terrain {tid}: "
           f"{width}x{height} ({len(mesh.vertices)} vertices)")
 
-    apply_coord_frame(obj, coord_frame)
+    apply_coord_frame(obj, coord_frame, width, height)
 
     if get_autoarrange():
         schedule_autoarrange()
@@ -149,14 +150,26 @@ def create_grid(tid: int, width: int, height: int):
     return obj
 
 
-def apply_coord_frame(obj, coord_frame):
+def apply_coord_frame(obj, coord_frame, width: int = 0, height: int = 0):
     if coord_frame is None or get_autoarrange():
         return
 
     origin_x, origin_y, size_x, size_y, rotation_angle = coord_frame
-    obj.location = (origin_x, origin_y, 0.0)
-    obj.scale = (size_x, size_y, 1.0)
-    obj.rotation_euler = (0.0, 0.0, rotation_angle)
+    angle_rad = math.radians(rotation_angle)
+    cos_a = math.cos(angle_rad)
+    sin_a = math.sin(angle_rad)
+
+    # CoordFrame origin is the bottom-left corner, while Blender mesh local (0, 0) is the center
+    cx = origin_x + 0.5 * size_x * cos_a - 0.5 * size_y * sin_a
+    cy = origin_y + 0.5 * size_x * sin_a + 0.5 * size_y * cos_a
+
+    grid_scale_x = 1.0
+    if width > 0 and height > 0 and not get_normalize_scale():
+        grid_scale_x = width / height
+
+    obj.location = (cx, cy, 0.0)
+    obj.scale = (size_x / grid_scale_x, size_y, 1.0)
+    obj.rotation_euler = (0.0, 0.0, angle_rad)
 
 
 def update_mesh(tid: int, heightmap, rgba=None, nmap=None, coord_frame=None):
@@ -197,7 +210,7 @@ def update_mesh(tid: int, heightmap, rgba=None, nmap=None, coord_frame=None):
         if n_img is not None:
             update_texture(n_img, nmap)
 
-    apply_coord_frame(obj, coord_frame)
+    apply_coord_frame(obj, coord_frame, width, height)
 
     return None
 
@@ -263,7 +276,7 @@ def update_tessellated_mesh(tid: int,
         if n_img is not None:
             update_texture(n_img, nmap)
 
-    apply_coord_frame(obj, coord_frame)
+    apply_coord_frame(obj, coord_frame, width, height)
 
     if get_autoarrange():
         schedule_autoarrange()
