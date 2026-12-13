@@ -16,6 +16,7 @@ namespace
 constexpr uint32_t FLAG_HAS_TEXTURE = 1u << 0;
 constexpr uint32_t FLAG_HAS_NORMAL_MAP = 1u << 1;
 constexpr uint32_t FLAG_IS_MESH = 1u << 2;
+constexpr uint32_t FLAG_HAS_COORDFRAME = 1u << 3;
 
 struct PacketHeader
 {
@@ -25,6 +26,27 @@ struct PacketHeader
   uint32_t hm_size;
   uint32_t flags;
 };
+
+struct CoordFramePayload
+{
+  float origin_x;
+  float origin_y;
+  float size_x;
+  float size_y;
+  float rotation_angle;
+};
+
+void append_coord_frame(QByteArray &packet, const hmap::CoordFrame &coord_frame)
+{
+  CoordFramePayload payload{};
+  payload.origin_x = coord_frame.get_origin().x;
+  payload.origin_y = coord_frame.get_origin().y;
+  payload.size_x = coord_frame.get_size().x;
+  payload.size_y = coord_frame.get_size().y;
+  payload.rotation_angle = coord_frame.get_rotation_angle();
+
+  packet.append(reinterpret_cast<const char *>(&payload), sizeof(CoordFramePayload));
+}
 
 bool compress_buffer(const void *data, size_t raw_size, QByteArray &out)
 {
@@ -96,17 +118,28 @@ void BlenderStreamer::start(std::uint16_t port)
   this->current_port = port;
 }
 
-void BlenderStreamer::send_heightmap(const float *data, int width, int height, int id)
+void BlenderStreamer::send_heightmap(const float            *data,
+                                     int                     width,
+                                     int                     height,
+                                     int                     id,
+                                     const hmap::CoordFrame &coord_frame)
 {
-  this->send_heightmap_and_texture(data, nullptr, width, height, id);
+  this->send_heightmap_and_texture(data,
+                                   nullptr,
+                                   width,
+                                   height,
+                                   id,
+                                   nullptr,
+                                   coord_frame);
 }
 
-void BlenderStreamer::send_heightmap_and_texture(const float *h_data,
-                                                 const float *rgba_data,
-                                                 int          width,
-                                                 int          height,
-                                                 int          id,
-                                                 const float *nmap_data)
+void BlenderStreamer::send_heightmap_and_texture(const float            *h_data,
+                                                 const float            *rgba_data,
+                                                 int                     width,
+                                                 int                     height,
+                                                 int                     id,
+                                                 const float            *nmap_data,
+                                                 const hmap::CoordFrame &coord_frame)
 {
   if (!this->started)
     this->start();
@@ -143,7 +176,7 @@ void BlenderStreamer::send_heightmap_and_texture(const float *h_data,
   header.height = static_cast<uint32_t>(height);
   header.hm_size = static_cast<uint32_t>(hm_compressed.size());
   header.flags = (has_texture ? FLAG_HAS_TEXTURE : 0u) |
-                 (has_nmap ? FLAG_HAS_NORMAL_MAP : 0u);
+                 (has_nmap ? FLAG_HAS_NORMAL_MAP : 0u) | FLAG_HAS_COORDFRAME;
 
   // --- Packet
 
@@ -165,19 +198,22 @@ void BlenderStreamer::send_heightmap_and_texture(const float *h_data,
     packet.append(nmap_compressed);
   }
 
+  append_coord_frame(packet, coord_frame);
+
   this->client_socket->write(packet);
 }
 
-void BlenderStreamer::send_mesh(const float    *vertices,
-                                const float    *uvs,
-                                const uint32_t *indices,
-                                uint32_t        n_vertices,
-                                uint32_t        n_triangles,
-                                const float    *rgba_data,
-                                const float    *nmap_data,
-                                int             tex_width,
-                                int             tex_height,
-                                int             id)
+void BlenderStreamer::send_mesh(const float            *vertices,
+                                const float            *uvs,
+                                const uint32_t         *indices,
+                                uint32_t                n_vertices,
+                                uint32_t                n_triangles,
+                                const float            *rgba_data,
+                                const float            *nmap_data,
+                                int                     tex_width,
+                                int                     tex_height,
+                                int                     id,
+                                const hmap::CoordFrame &coord_frame)
 {
   if (!this->started)
     this->start();
@@ -221,7 +257,7 @@ void BlenderStreamer::send_mesh(const float    *vertices,
   header.height = static_cast<uint32_t>(tex_height);
   header.hm_size = 0;
   header.flags = FLAG_IS_MESH | (has_texture ? FLAG_HAS_TEXTURE : 0u) |
-                 (has_nmap ? FLAG_HAS_NORMAL_MAP : 0u);
+                 (has_nmap ? FLAG_HAS_NORMAL_MAP : 0u) | FLAG_HAS_COORDFRAME;
 
   // --- Packet
 
@@ -254,6 +290,8 @@ void BlenderStreamer::send_mesh(const float    *vertices,
     packet.append(reinterpret_cast<const char *>(&nmap_size), sizeof(uint32_t));
     packet.append(nmap_compressed);
   }
+
+  append_coord_frame(packet, coord_frame);
 
   this->client_socket->write(packet);
 }

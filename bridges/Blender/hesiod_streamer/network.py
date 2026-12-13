@@ -12,6 +12,7 @@ from . import state
 FLAG_HAS_TEXTURE = 1 << 0
 FLAG_HAS_NORMAL_MAP = 1 << 1
 FLAG_IS_MESH = 1 << 2
+FLAG_HAS_COORDFRAME = 1 << 3
 
 
 # --- Network streaming
@@ -48,6 +49,7 @@ def stream_loop(port):
             has_texture = bool(flags & FLAG_HAS_TEXTURE)
             has_nmap = bool(flags & FLAG_HAS_NORMAL_MAP)
             is_mesh = bool(flags & FLAG_IS_MESH)
+            has_coordframe = bool(flags & FLAG_HAS_COORDFRAME)
 
             if is_mesh:
                 meta_bytes = recv_all(sock, 12)
@@ -128,13 +130,23 @@ def stream_loop(port):
                 nmap = np.frombuffer(raw_nmap, dtype=np.float32).reshape(
                     (height, width, 4))
 
+            # --- CoordFrame
+
+            coord_frame = None
+            if has_coordframe:
+                cf_bytes = recv_all(sock, 20)
+                if cf_bytes is None:
+                    break
+                coord_frame = struct.unpack("<5f", cf_bytes)
+
             if is_mesh:
                 bpy.app.timers.register(
-                    lambda v=vertices, u=uvs, idx=indices, c=rgba, n=nmap, t=tid, w=width, h=height:
-                        update_tessellated_mesh(t, v, u, idx, c, n, w, h))
+                    lambda v=vertices, u=uvs, idx=indices, c=rgba, n=nmap, t=tid, w=width, h=height, cf=coord_frame:
+                        update_tessellated_mesh(t, v, u, idx, c, n, w, h, cf))
             else:
                 bpy.app.timers.register(
-                    lambda hm=heightmap, c=rgba, n=nmap, t=tid: update_mesh(t, hm, c, n))
+                    lambda hm=heightmap, c=rgba, n=nmap, t=tid, cf=coord_frame:
+                        update_mesh(t, hm, c, n, cf))
 
     except Exception as e:
         print("[Hesiod] Socket error:", e)

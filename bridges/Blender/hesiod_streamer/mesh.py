@@ -141,13 +141,25 @@ def create_grid(tid: int, width: int, height: int):
     print(f"[Hesiod] Created grid for terrain {tid}: "
           f"{width}x{height} ({len(mesh.vertices)} vertices)")
 
+    apply_coord_frame(obj, coord_frame)
+
     if get_autoarrange():
         schedule_autoarrange()
 
     return obj
 
 
-def update_mesh(tid: int, heightmap, rgba=None, nmap=None):
+def apply_coord_frame(obj, coord_frame):
+    if coord_frame is None or get_autoarrange():
+        return
+
+    origin_x, origin_y, size_x, size_y, rotation_angle = coord_frame
+    obj.location = (origin_x, origin_y, 0.0)
+    obj.scale = (size_x, size_y, 1.0)
+    obj.rotation_euler = (0.0, 0.0, rotation_angle)
+
+
+def update_mesh(tid: int, heightmap, rgba=None, nmap=None, coord_frame=None):
     height, width = heightmap.shape
 
     st = state.terrain_state.get(tid)
@@ -185,6 +197,8 @@ def update_mesh(tid: int, heightmap, rgba=None, nmap=None):
         if n_img is not None:
             update_texture(n_img, nmap)
 
+    apply_coord_frame(obj, coord_frame)
+
     return None
 
 
@@ -195,7 +209,8 @@ def update_tessellated_mesh(tid: int,
                             rgba=None,
                             nmap=None,
                             tex_width: int = 0,
-                            tex_height: int = 0):
+                            tex_height: int = 0,
+                            coord_frame=None):
     prefix = plane_name(tid)
     accumulate = get_accumulate()
 
@@ -247,6 +262,8 @@ def update_tessellated_mesh(tid: int,
         n_img = ensure_normal_map(tid, obj, tex_width, tex_height)
         if n_img is not None:
             update_texture(n_img, nmap)
+
+    apply_coord_frame(obj, coord_frame)
 
     if get_autoarrange():
         schedule_autoarrange()

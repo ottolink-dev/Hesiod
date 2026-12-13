@@ -4,6 +4,7 @@
 #include <cstdint>
 #include <string>
 
+#include "highmap/coord_frame.hpp"
 #include "highmap/export/asset.hpp"
 #include "highmap/gradient.hpp"
 
@@ -84,6 +85,9 @@ void compute_blender_bridge_node(BaseNode &node)
 
   BlenderStreamer &streamer = HSD_APP->get_blender_streamer();
 
+  const auto *p_frame = dynamic_cast<const hmap::CoordFrame *>(node.get_p_graph());
+  const hmap::CoordFrame coord_frame = p_frame ? *p_frame : hmap::CoordFrame{};
+
   hmap::Array z = p_in->to_array(node.cfg().cm_cpu);
   hmap::remap(z);
 
@@ -119,7 +123,8 @@ void compute_blender_bridge_node(BaseNode &node)
                                raw_tex  = std::move(raw_tex),
                                raw_nmap = std::move(raw_nmap),
                                shape    = node.cfg().shape,
-                               id       = std::stoi(node.get_id())]()
+                               id       = std::stoi(node.get_id()),
+                               coord_frame]()
                               {
                                 streamer.start(port);
                                 streamer.send_mesh(
@@ -132,7 +137,8 @@ void compute_blender_bridge_node(BaseNode &node)
                                     raw_nmap.empty() ? nullptr : raw_nmap.data(),
                                     shape.x,
                                     shape.y,
-                                    id);
+                                    id,
+                                    coord_frame);
                               });
   }
   else
@@ -145,7 +151,8 @@ void compute_blender_bridge_node(BaseNode &node)
                                raw_tex  = std::move(raw_tex),
                                raw_nmap = std::move(raw_nmap),
                                shape    = node.cfg().shape,
-                               id       = std::stoi(node.get_id())]()
+                               id       = std::stoi(node.get_id()),
+                               coord_frame]()
                               {
                                 // only restart if the port is changed
                                 streamer.start(port);
@@ -156,7 +163,8 @@ void compute_blender_bridge_node(BaseNode &node)
                                     shape.x,
                                     shape.y,
                                     id,
-                                    raw_nmap.empty() ? nullptr : raw_nmap.data());
+                                    raw_nmap.empty() ? nullptr : raw_nmap.data(),
+                                    coord_frame);
                               });
   }
 }
