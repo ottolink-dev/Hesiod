@@ -11,6 +11,7 @@ from .utils import get_arrange_spacing, tile_sort_key
 class HESIOD_OT_start_stream(bpy.types.Operator):
     bl_idname = "hesiod.start_stream"
     bl_label = "Start Heightmap Stream"
+    bl_description = "Connect to the Hesiod stream on the configured port (or disconnect and reconnect if already connected)"
 
     def execute(self, context):
         start_stream(context.scene.hesiod_port)
@@ -107,8 +108,7 @@ class HESIOD_OT_set_scale(bpy.types.Operator):
 
             obj.rotation_euler = Vector((0.0, 0.0, 0.0))
 
-            bbox = [Vector(corner) for corner in obj.bound_box]
-            current_height = max(pt.z for pt in bbox) - min(pt.z for pt in bbox)
+            current_height = obj.dimensions.z
 
             if current_height > 0:
                 factor = target_height / current_height
@@ -127,4 +127,32 @@ class HESIOD_OT_set_scale(bpy.types.Operator):
         if skipped:
             msg += f" ({skipped} skipped, zero height)"
         self.report({'INFO'}, msg)
+        return {'FINISHED'}
+
+
+class HESIOD_OT_reset_transform(bpy.types.Operator):
+    bl_idname = "hesiod.reset_transform"
+    bl_label = "Reset Transform"
+    bl_description = "Reset location to (0, 0, 0), rotation to (0, 0, 0), and scale to (1, 1, 1) for all selected mesh objects (asks for confirmation)"
+    bl_options = {'REGISTER', 'UNDO'}
+
+    def invoke(self, context, event):
+        selected = [obj for obj in context.selected_objects if obj.type == 'MESH']
+        if not selected:
+            self.report({'WARNING'}, "No mesh objects selected")
+            return {'CANCELLED'}
+        return context.window_manager.invoke_confirm(self, event)
+
+    def execute(self, context):
+        selected = [obj for obj in context.selected_objects if obj.type == 'MESH']
+        if not selected:
+            self.report({'WARNING'}, "No mesh objects selected")
+            return {'CANCELLED'}
+
+        for obj in selected:
+            obj.location = Vector((0.0, 0.0, 0.0))
+            obj.rotation_euler = Vector((0.0, 0.0, 0.0))
+            obj.scale = Vector((1.0, 1.0, 1.0))
+
+        self.report({'INFO'}, f"Reset transform for {len(selected)} object(s)")
         return {'FINISHED'}
