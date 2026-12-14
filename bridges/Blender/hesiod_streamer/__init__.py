@@ -10,6 +10,7 @@ import bpy
 
 from .mesh import restore_terrain_state
 from .network import disconnect_stream
+from .scatter import update_scatter_modifiers
 from .operators import (
     HESIOD_OT_arrange_selection,
     HESIOD_OT_disconnect_stream,
@@ -78,6 +79,32 @@ def register():
             "keeping accumulated tiles visible"
         ),
         default=False,
+    )
+    bpy.types.Scene.hesiod_forest_collection = bpy.props.PointerProperty(
+        name="Forest Collection",
+        description="Collection of objects (trees, flora) to instance on streamed forest points",
+        type=bpy.types.Collection,
+        update=update_scatter_modifiers,
+    )
+    bpy.types.Scene.hesiod_forest_scale = bpy.props.FloatProperty(
+        name="Forest Scale",
+        description="Global scale multiplier for forest instances",
+        default=1.0,
+        min=0.0,
+        update=update_scatter_modifiers,
+    )
+    bpy.types.Scene.hesiod_rocks_collection = bpy.props.PointerProperty(
+        name="Rocks Collection",
+        description="Collection of objects (rocks, boulders) to instance on streamed rock field points",
+        type=bpy.types.Collection,
+        update=update_scatter_modifiers,
+    )
+    bpy.types.Scene.hesiod_rocks_scale = bpy.props.FloatProperty(
+        name="Rocks Scale",
+        description="Global scale multiplier for rock instances",
+        default=1.0,
+        min=0.0,
+        update=update_scatter_modifiers,
     )
 
     if not bpy.app.timers.is_registered(refresh_ui):

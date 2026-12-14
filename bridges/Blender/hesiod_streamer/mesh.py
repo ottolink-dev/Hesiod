@@ -142,8 +142,6 @@ def create_grid(tid: int, width: int, height: int):
     print(f"[Hesiod] Created grid for terrain {tid}: "
           f"{width}x{height} ({len(mesh.vertices)} vertices)")
 
-    apply_coord_frame(obj, coord_frame, width, height)
-
     if get_autoarrange():
         schedule_autoarrange()
 

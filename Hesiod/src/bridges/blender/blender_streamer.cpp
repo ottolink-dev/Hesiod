@@ -17,6 +17,7 @@ constexpr uint32_t FLAG_HAS_TEXTURE = 1u << 0;
 constexpr uint32_t FLAG_HAS_NORMAL_MAP = 1u << 1;
 constexpr uint32_t FLAG_IS_MESH = 1u << 2;
 constexpr uint32_t FLAG_HAS_COORDFRAME = 1u << 3;
+constexpr uint32_t FLAG_IS_CLOUD = 1u << 4;
 
 struct PacketHeader
 {
@@ -290,6 +291,54 @@ void BlenderStreamer::send_mesh(const float            *vertices,
     packet.append(reinterpret_cast<const char *>(&nmap_size), sizeof(uint32_t));
     packet.append(nmap_compressed);
   }
+
+  append_coord_frame(packet, coord_frame);
+
+  this->client_socket->write(packet);
+}
+
+void BlenderStreamer::send_cloud(const float            *positions,
+                                 const float            *values,
+                                 uint32_t                n_points,
+                                 int                     id,
+                                 const hmap::CoordFrame &coord_frame)
+{
+  if (!this->client_socket ||
+      this->client_socket->state() != QAbstractSocket::ConnectedState)
+    return;
+
+  if (!positions || !values || n_points == 0)
+    return;
+
+  QByteArray pos_compressed;
+  QByteArray val_compressed;
+
+  if (!compress_buffer(positions, size_t(n_points) * 3 * sizeof(float), pos_compressed))
+  {
+    Logger::log()->error("send_cloud: zlib compression failed (positions)");
+    return;
+  }
+
+  if (!compress_buffer(values, size_t(n_points) * sizeof(float), val_compressed))
+  {
+    Logger::log()->error("send_cloud: zlib compression failed (values)");
+    return;
+  }
+
+  PacketHeader header{};
+  header.id = static_cast<uint32_t>(id);
+  header.width = n_points;
+  header.height = 0;
+  header.hm_size = static_cast<uint32_t>(pos_compressed.size());
+  header.flags = FLAG_IS_CLOUD | FLAG_HAS_COORDFRAME;
+
+  QByteArray packet;
+  packet.append(reinterpret_cast<const char *>(&header), sizeof(PacketHeader));
+
+  uint32_t val_size = static_cast<uint32_t>(val_compressed.size());
+  packet.append(pos_compressed);
+  packet.append(reinterpret_cast<const char *>(&val_size), sizeof(uint32_t));
+  packet.append(val_compressed);
 
   append_coord_frame(packet, coord_frame);
 

@@ -7,6 +7,8 @@
 #include "highmap/coord_frame.hpp"
 #include "highmap/export/asset.hpp"
 #include "highmap/gradient.hpp"
+#include "highmap/world/flora/forest.hpp"
+#include "highmap/world/rocks/rock_field.hpp"
 
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/logger.hpp"
@@ -20,8 +22,10 @@ namespace hesiod
 // Ports & Attributes
 // -----------------------------------------------------------------------------
 
-constexpr const char *P_IN  = "elevation";
-constexpr const char *P_TEX = "texture";
+constexpr const char *P_IN         = "elevation";
+constexpr const char *P_TEX        = "texture";
+constexpr const char *P_FOREST     = "forest";
+constexpr const char *P_ROCK_FIELD = "rock_field";
 
 constexpr const char *A_PORT                = "port";
 constexpr const char *A_ENABLE_TESSELLATION = "enable_tessellation";
@@ -40,6 +44,8 @@ void setup_blender_bridge_node(BaseNode &node)
 
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_IN);
   node.add_port<hmap::VirtualTexture>(gnode::PortType::IN, P_TEX);
+  node.add_port<hmap::Forest>(gnode::PortType::IN, P_FOREST);
+  node.add_port<hmap::RockField>(gnode::PortType::IN, P_ROCK_FIELD);
 
   // --- Attributes
 
@@ -68,8 +74,10 @@ void compute_blender_bridge_node(BaseNode &node)
 
   // --- Inputs / Outputs
 
-  auto *p_in  = node.get_value_ref<hmap::VirtualArray>(P_IN);
-  auto *p_tex = node.get_value_ref<hmap::VirtualTexture>(P_TEX);
+  auto *p_in         = node.get_value_ref<hmap::VirtualArray>(P_IN);
+  auto *p_tex        = node.get_value_ref<hmap::VirtualTexture>(P_TEX);
+  auto *p_forest     = node.get_value_ref<hmap::Forest>(P_FOREST);
+  auto *p_rock_field = node.get_value_ref<hmap::RockField>(P_ROCK_FIELD);
 
   if (!p_in)
     return;
@@ -98,6 +106,53 @@ void compute_blender_bridge_node(BaseNode &node)
   std::vector<float> raw_nmap;
   if (enable_normal_map)
     raw_nmap = hmap::normal_map_rgba(z);
+
+  auto send_scatter_field = [&](const hmap::ScatterField &field, int stream_id)
+  {
+    if (field.size() == 0)
+      return;
+
+    const uint32_t     n_points = static_cast<uint32_t>(field.size());
+    std::vector<float> positions;
+    std::vector<float> radii;
+    positions.reserve(size_t(n_points) * 3);
+    radii.reserve(n_points);
+
+    for (uint32_t i = 0; i < n_points; ++i)
+    {
+      const auto &item = field[i];
+      int ix = std::clamp(int(item.position.x * float(z.shape.x - 1)), 0, z.shape.x - 1);
+      int iy = std::clamp(int(item.position.y * float(z.shape.y - 1)), 0, z.shape.y - 1);
+
+      positions.push_back(item.position.x);
+      positions.push_back(item.position.y);
+      positions.push_back(z(ix, iy));
+      radii.push_back(item.radius);
+    }
+
+    QMetaObject::invokeMethod(&streamer,
+                              [&streamer,
+                               port,
+                               positions = std::move(positions),
+                               radii     = std::move(radii),
+                               n_points,
+                               stream_id,
+                               coord_frame]()
+                              {
+                                streamer.start(port);
+                                streamer.send_cloud(positions.data(),
+                                                    radii.data(),
+                                                    n_points,
+                                                    stream_id,
+                                                    coord_frame);
+                              });
+  };
+
+  if (p_forest)
+    send_scatter_field(*p_forest, std::stoi(node.get_id()));
+
+  if (p_rock_field)
+    send_scatter_field(*p_rock_field, std::stoi(node.get_id()) + 100000);
 
   if (enable_tessellation)
   {

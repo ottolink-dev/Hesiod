@@ -69,3 +69,14 @@ class HESIOD_PT_panel(bpy.types.Panel):
             box.prop(scene, "hesiod_autoarrange")
             box.prop(scene, "hesiod_arrange_spacing")
             box.operator("hesiod.arrange_selection", icon='ALIGN_CENTER')
+
+        # --- Scatter
+        header, body = layout.panel("hesiod_scatter", default_closed=False)
+        header.label(text="Scatter")
+        if body:
+            box = body.box()
+            box.prop(scene, "hesiod_forest_collection")
+            box.prop(scene, "hesiod_forest_scale")
+            box.separator()
+            box.prop(scene, "hesiod_rocks_collection")
+            box.prop(scene, "hesiod_rocks_scale")

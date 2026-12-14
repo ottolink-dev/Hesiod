@@ -45,6 +45,11 @@ public:
                  int                     tex_height,
                  int                     id,
                  const hmap::CoordFrame &coord_frame = hmap::CoordFrame{});
+  void send_cloud(const float            *positions,
+                  const float            *values,
+                  uint32_t                n_points,
+                  int                     id,
+                  const hmap::CoordFrame &coord_frame = hmap::CoordFrame{});
 
 private:
   bool          started = false;
