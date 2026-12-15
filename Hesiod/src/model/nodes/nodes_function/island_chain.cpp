@@ -108,6 +108,15 @@ void compute_island_chain_node(BaseNode &node)
 
   // --- Compute
 
+  // the islands lie along the path, in a few tiles: computed side by side,
+  // the other tiles were done at once and their threads idle (IslandChain at
+  // 4096 x 4096: 3.5 s of work in the tiles, 513 ms). The tiles are computed
+  // one after the other instead, the rows of each island on every thread.
+  hmap::ComputeMode cm = node.cfg().cm_cpu;
+
+  if (cm.mode == hmap::ForEachMode::VA_DISTRIBUTED)
+    cm.mode = hmap::ForEachMode::VA_SEQUENTIAL;
+
   hmap::for_each_tile(
       {},
       {p_out},
@@ -134,7 +143,7 @@ void compute_island_chain_node(BaseNode &node)
                                                lacunarity,
                                                region.uv_rect);
       },
-      node.cfg().cm_cpu);
+      cm);
 
   // --- Post-process
 
