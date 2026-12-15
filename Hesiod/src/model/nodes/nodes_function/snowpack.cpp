@@ -5,6 +5,7 @@
 #include <cstdint>
 #include <map>
 #include <string>
+#include <vector>
 
 #include "highmap/hydrology/hydrology.hpp"
 #include "highmap/virtual_array/virtual_texture.hpp"
@@ -58,6 +59,7 @@ constexpr const char *A_SUN_ZENITH     = "sun_zenith";
 
 // Solver
 constexpr const char *A_ITERATIONS         = "iterations";
+constexpr const char *A_CUTOFF_RESOLUTION  = "cutoff_resolution";
 constexpr const char *A_OUTFLOW_BOUNDARIES = "outflow_boundaries";
 
 // Color view
@@ -125,6 +127,7 @@ void setup_snowpack_node(BaseNode &node)
 
   node.set_current_category("Solver");
   add_int(node, A_ITERATIONS, "Iterations", 24, 4, 128);
+  add_int(node, A_CUTOFF_RESOLUTION, "Cut-off Resolution", 4096, 256, 4096);
   add_bool(node, A_OUTFLOW_BOUNDARIES, "Outflow Boundaries", true);
 
   node.set_current_category("Color View");
@@ -192,67 +195,70 @@ void compute_snowpack_node(BaseNode &node)
 
   // --- Compute
 
-  // the snowpack is solved over the whole domain at once: snow travels from
-  // the summits to the valley floors, which no tile can do on its own
   const hmap::ComputeMode &cm = node.cfg().cm_cpu;
-
-  hmap::Array z = p_z->to_array(cm);
-  hmap::Array depth_map;
-  hmap::Array melting_map;
-
-  if (p_depth_map)
-    depth_map = p_depth_map->to_array(cm);
-
-  if (p_melting_map)
-    melting_map = p_melting_map->to_array(cm);
 
   // the process view needs the depth moved by each process
   const bool processes = coloring == hmap::SnowpackColoring::SPC_PROCESSES;
 
-  hmap::Array coverage;
-  hmap::Array wind;
-  hmap::Array avalanche;
-  hmap::Array melt;
-  float       repose_slope = 0.f;
+  hmap::VirtualArray wind;
+  hmap::VirtualArray avalanche;
+  hmap::VirtualArray melt;
+  float              repose_slope = 0.f;
 
-  const hmap::Array snow = hmap::snowpack(z,
-                                          params,
-                                          p_depth_map ? &depth_map : nullptr,
-                                          p_melting_map ? &melting_map : nullptr,
-                                          &coverage,
-                                          processes ? &wind : nullptr,
-                                          processes ? &avalanche : nullptr,
-                                          processes ? &melt : nullptr,
-                                          &repose_slope);
+  *p_snow = hmap::va::snowpack(cm,
+                               *p_z,
+                               node.val<int>(A_CUTOFF_RESOLUTION),
+                               params,
+                               p_depth_map,
+                               p_melting_map,
+                               p_mask,
+                               processes ? &wind : nullptr,
+                               processes ? &avalanche : nullptr,
+                               processes ? &melt : nullptr,
+                               &repose_slope);
 
-  if (snow.shape != z.shape)
-    return;
+  // --- Elevation and color view
 
-  const hmap::Texture tex = hmap::snowpack_colorize(
-      z,
-      snow,
-      coverage,
-      params.snow_depth,
-      repose_slope,
-      coloring,
-      processes ? &wind : nullptr,
-      processes ? &avalanche : nullptr,
-      processes ? &melt : nullptr,
-      {snow_color.r, snow_color.g, snow_color.b},
-      {ground_color.r, ground_color.g, ground_color.b});
+  std::vector<hmap::VirtualArray *> outputs = p_tex->channels_ptr();
+  outputs.insert(outputs.begin(), p_z_out);
 
-  // --- Outputs
+  hmap::for_each_tile(
+      {p_z,
+       p_snow,
+       p_mask,
+       processes ? &wind : nullptr,
+       processes ? &avalanche : nullptr,
+       processes ? &melt : nullptr},
+      outputs,
+      [&](std::vector<const hmap::Array *> p_arrays_in,
+          std::vector<hmap::Array *>       p_arrays_out,
+          const hmap::UvTile              &region)
+      {
+        auto [pa_z, pa_snow, pa_mask, pa_wind, pa_avalanche, pa_melt] = unpack<6>(
+            p_arrays_in);
 
-  p_snow->from_array(snow, cm);
-  p_mask->from_array(coverage, cm);
+        *p_arrays_out[0] = *pa_z + *pa_snow;
 
-  if (tex.num_channels() == 4)
-    p_tex->from_arrays(
-        {&tex.channels[0], &tex.channels[1], &tex.channels[2], &tex.channels[3]},
-        cm);
+        hmap::Texture tex = hmap::snowpack_colorize(
+            *pa_z,
+            *pa_snow,
+            *pa_mask,
+            params.snow_depth,
+            repose_slope,
+            coloring,
+            pa_wind,
+            pa_avalanche,
+            pa_melt,
+            {snow_color.r, snow_color.g, snow_color.b},
+            {ground_color.r, ground_color.g, ground_color.b},
+            region);
 
-  z += snow;
-  p_z_out->from_array(z, cm);
+        for (size_t ch = 1; ch < p_arrays_out.size(); ++ch)
+          *p_arrays_out[ch] = std::move(tex.channels[ch - 1]);
+      },
+      cm);
+
+  p_tex->sync_overlap_buffers();
 }
 
 } // namespace hesiod

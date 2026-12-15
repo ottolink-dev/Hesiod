@@ -24725,6 +24725,7 @@
                     "sun_azimuth",
                     "sun_zenith",
                     "iterations",
+                    "cutoff_resolution",
                     "outflow_boundaries",
                     "coloring",
                     "snow_color",
@@ -24752,6 +24753,12 @@
                 "key": "coverage_depth",
                 "label": "Full Cover Depth",
                 "type": "Float"
+            },
+            "cutoff_resolution": {
+                "description": "Largest resolution solved over the whole terrain at once. Above it, the snow is solved at this resolution first and then refined tile by tile, which takes less memory. Lower values need less memory but take a bit longer and are slightly less exact.",
+                "key": "cutoff_resolution",
+                "label": "Cut-off Resolution",
+                "type": "Integer"
             },
             "density": {
                 "description": "Kind of snow. Low values are light powder: it sits deep, drifts with the wind and slides off easily. High values are dense wet snow: it packs thinner, clings to steeper ground and stays where it fell. 0.5 is neutral.",
