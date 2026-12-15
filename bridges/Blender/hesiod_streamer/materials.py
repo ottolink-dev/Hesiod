@@ -42,8 +42,66 @@ def ensure_material(tid: int, obj, width: int, height: int):
                                   alpha=True)
         img.colorspace_settings.name = 'sRGB'
 
-    mat.node_tree.nodes[tex_node_name(tid)].image = img
+    img.alpha_mode = 'NONE'
 
+    tex_node = mat.node_tree.nodes.get(tex_node_name(tid))
+    if tex_node is None:
+        tex_node = next(
+            (n for n in mat.node_tree.nodes if n.type == 'TEX_IMAGE'),
+            None,
+        )
+    if tex_node is None:
+        tex_node = mat.node_tree.nodes.new("ShaderNodeTexImage")
+        tex_node.name = tex_node_name(tid)
+
+    tex_node.image = img
+
+    return img
+
+
+def ensure_normal_map(tid: int, obj, width: int, height: int):
+    mat_name = material_name(tid)
+    mat = bpy.data.materials.get(mat_name)
+    if mat is None:
+        ensure_material(tid, obj, width, height)
+        mat = bpy.data.materials.get(mat_name)
+
+    nodes = mat.node_tree.nodes
+    links = mat.node_tree.links
+
+    bsdf = next((n for n in nodes if n.type == 'BSDF_PRINCIPLED'), None)
+    if bsdf is None:
+        return None
+
+    nmap_tex_name = f"HesiodNormalTexNode_{tid}"
+    nmap_node_name = f"HesiodNormalMap_{tid}"
+
+    tex_node = nodes.get(nmap_tex_name)
+    if tex_node is None:
+        tex_node = nodes.new("ShaderNodeTexImage")
+        tex_node.name = nmap_tex_name
+
+    nmap_node = nodes.get(nmap_node_name)
+    if nmap_node is None:
+        nmap_node = nodes.new("ShaderNodeNormalMap")
+        nmap_node.name = nmap_node_name
+
+    links.new(tex_node.outputs["Color"], nmap_node.inputs["Color"])
+    links.new(nmap_node.outputs["Normal"], bsdf.inputs["Normal"])
+
+    img_name = f"HesiodNormal_{tid}"
+    img = bpy.data.images.get(img_name)
+    if img is None or img.size[0] != width or img.size[1] != height:
+        if img is not None:
+            bpy.data.images.remove(img)
+        img = bpy.data.images.new(img_name,
+                                  width=width,
+                                  height=height,
+                                  alpha=True)
+        img.colorspace_settings.name = 'Non-Color'
+
+    img.alpha_mode = 'NONE'
+    tex_node.image = img
     return img
 
 

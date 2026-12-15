@@ -200,7 +200,6 @@ void compute_select_soil_node(BaseNode &node)
           *pa_out = hmap::gpu::select_soil_flow(*pa_in,
                                                 ir,
                                                 node.val<float>(A_GRADIENT_WEIGHT),
-                                                (float)nx,
                                                 node.val<float>(A_FLOW_WEIGHT),
                                                 talus,
                                                 node.val<float>(A_CLIPPING_RATIO),

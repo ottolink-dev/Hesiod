@@ -76,7 +76,24 @@ void compute_mix_texture_node(BaseNode &node)
             std::vector<hmap::Array *>       p_arrays_out,
             const hmap::UvTile &)
         {
-          const size_t                       n_ch = p_arrays_out.size();
+          const size_t n_ch = p_arrays_out.size();
+
+          // RGBA textures: their channels mixed where they are (see
+          // hmap::mix), the textures were copied first
+          if (n_ch == 4)
+          {
+            std::vector<std::array<const hmap::Array *, 4>> channels(n_tex);
+            for (size_t t = 0; t < n_tex; ++t)
+              for (size_t ch = 0; ch < 4; ++ch)
+                channels[t][ch] = p_arrays_in[t * 4 + ch];
+
+            hmap::Texture tex_out = hmap::mix(channels, mix_method);
+
+            for (size_t ch = 0; ch < 4 && ch < tex_out.channels.size(); ++ch)
+              *p_arrays_out[ch] = std::move(tex_out.channels[ch]);
+            return;
+          }
+
           std::vector<hmap::Texture>         textures(n_tex);
           std::vector<const hmap::Texture *> tex_ptrs;
           tex_ptrs.reserve(n_tex);

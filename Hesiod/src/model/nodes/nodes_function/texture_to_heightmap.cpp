@@ -61,6 +61,10 @@ void compute_texture_to_heightmap_node(BaseNode &node)
           for (const auto *pa_ch : p_arrays_in)
             tex.channels.push_back(*pa_ch);
 
+          // without its shape the texture is taken for an empty one
+          if (!tex.channels.empty())
+            tex.shape = tex.channels.front().shape;
+
           *pa_out = hmap::luminance(tex);
         },
         node.cfg().cm_cpu);
