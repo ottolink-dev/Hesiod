@@ -141,6 +141,16 @@ void compute_crater_field_node(BaseNode &node)
 
   // --- Compute
 
+  // the craters are scattered unevenly: computed side by side, some tiles had
+  // much more work than others and the threads of the others idled
+  // (CraterField at 4096 x 4096: 3 s of work in the tiles, 393 ms). The
+  // tiles are computed one after the other instead, the rows of each on every
+  // thread.
+  hmap::ComputeMode cm = node.cfg().cm_cpu;
+
+  if (cm.mode == hmap::ForEachMode::VA_DISTRIBUTED)
+    cm.mode = hmap::ForEachMode::VA_SEQUENTIAL;
+
   hmap::for_each_tile(
       {p_noise, p_envelope},
       {p_out, p_crater_mask},
@@ -181,7 +191,7 @@ void compute_crater_field_node(BaseNode &node)
         if (elevation_offset)
           *pa_out += elevation_offset;
       },
-      node.cfg().cm_cpu);
+      cm);
 
   // --- Post-process
 

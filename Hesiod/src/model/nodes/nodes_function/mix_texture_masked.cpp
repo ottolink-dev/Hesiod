@@ -1,6 +1,9 @@
 /* Copyright (c) 2023 Otto Link. Distributed under the terms of the GNU General
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
+#include <array>
+#include <vector>
+
 #include "highmap/blending.hpp"
 #include "highmap/colorize.hpp"
 #include "highmap/kernels.hpp"
@@ -113,22 +116,29 @@ void compute_mix_texture_masked_node(BaseNode &node)
       // Out: 0..3
       const hmap::Array *pa_mask = p_arrays_in[8];
 
-      hmap::Texture t1(*p_arrays_in[0],
-                       *p_arrays_in[1],
-                       *p_arrays_in[2],
-                       *p_arrays_in[3]);
-      hmap::Texture t2(*p_arrays_in[4],
-                       *p_arrays_in[5],
-                       *p_arrays_in[6],
-                       *p_arrays_in[7]);
+      // the channels of the tiles mixed in place, without copying the two
+      // textures (see the overloads of hmap::mix taking arrays)
+      const std::array<const hmap::Array *, 4> t1 = {p_arrays_in[0],
+                                                     p_arrays_in[1],
+                                                     p_arrays_in[2],
+                                                     p_arrays_in[3]};
+      const std::array<const hmap::Array *, 4> t2 = {p_arrays_in[4],
+                                                     p_arrays_in[5],
+                                                     p_arrays_in[6],
+                                                     p_arrays_in[7]};
 
-      hmap::Texture blended = pa_mask ? hmap::mix(t1, t2, *pa_mask, mix_method, gain)
-                                      : hmap::mix(t1, t2, mix_method);
+      hmap::Texture blended = pa_mask
+                                  ? hmap::mix(t1, t2, *pa_mask, mix_method, gain)
+                                  : hmap::mix(
+                                        std::vector<std::array<const hmap::Array *, 4>>{
+                                            t1,
+                                            t2},
+                                        mix_method);
 
       for (int c = 0; c < 4; ++c)
       {
         if (c < blended.num_channels())
-          *p_arrays_out[c] = blended[c];
+          *p_arrays_out[c] = std::move(blended[c]);
       }
     };
 

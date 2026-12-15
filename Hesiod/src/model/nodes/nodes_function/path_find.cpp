@@ -87,42 +87,59 @@ void compute_path_find_node(BaseNode &node)
   const size_t n_waypoints         = p_waypoints->size();
   const size_t n_segments = p_waypoints->is_closed() ? n_waypoints : n_waypoints - 1;
 
+  // --- Segment paths, all computed in a single pass over the tiles (each
+  // --- segment has its own mesh, built from its own seed)
+
+  std::vector<glm::vec2>     starts, ends;
+  std::vector<std::uint32_t> segment_seeds;
+
+  starts.reserve(n_segments);
+  ends.reserve(n_segments);
+  segment_seeds.reserve(n_segments);
+
+  for (size_t i = 0; i < n_segments; ++i)
+  {
+    size_t next_i = (i + 1) % n_waypoints;
+
+    starts.emplace_back((*p_waypoints)[i].x, (*p_waypoints)[i].y);
+    ends.emplace_back((*p_waypoints)[next_i].x, (*p_waypoints)[next_i].y);
+    segment_seeds.push_back(seed + static_cast<std::uint32_t>(i));
+  }
+
+  std::vector<hmap::Path> segment_paths;
+
+  hmap::for_each_tile(
+      {p_hmap},
+      {},
+      [&](std::vector<const hmap::Array *> p_arrays_in,
+          std::vector<hmap::Array *>,
+          const hmap::UvTile  &region,
+          hmap::ICommunicator &comm)
+      {
+        auto [pa_hmap] = hmap::unpack<1>(p_arrays_in);
+
+        std::vector<hmap::Path> tile_paths = hmap::find_paths_dijkstra(
+            *pa_hmap,
+            starts,
+            ends,
+            segment_seeds,
+            control_points_count,
+            favor_domain_center,
+            region,
+            comm);
+
+        if (comm.rank() == 0)
+          segment_paths = std::move(tile_paths);
+      },
+      node.cfg().cm_cpu);
+
   std::vector<hmap::Point> accumulated_points;
 
   for (size_t i = 0; i < n_segments; ++i)
   {
     size_t next_i = (i + 1) % n_waypoints;
 
-    glm::vec2 start = {(*p_waypoints)[i].x, (*p_waypoints)[i].y};
-    glm::vec2 end   = {(*p_waypoints)[next_i].x, (*p_waypoints)[next_i].y};
-
-    std::uint32_t segment_seed = seed + static_cast<std::uint32_t>(i);
-
-    hmap::Path segment_path;
-
-    hmap::for_each_tile(
-        {p_hmap},
-        {},
-        [&](std::vector<const hmap::Array *> p_arrays_in,
-            std::vector<hmap::Array *>,
-            const hmap::UvTile  &region,
-            hmap::ICommunicator &comm)
-        {
-          auto [pa_hmap] = hmap::unpack<1>(p_arrays_in);
-
-          hmap::Path tile_path = hmap::find_path_dijkstra(*pa_hmap,
-                                                          start,
-                                                          end,
-                                                          segment_seed,
-                                                          control_points_count,
-                                                          favor_domain_center,
-                                                          region,
-                                                          comm);
-
-          if (comm.rank() == 0)
-            segment_path = std::move(tile_path);
-        },
-        node.cfg().cm_cpu);
+    const hmap::Path &segment_path = segment_paths[i];
 
     if (segment_path.empty())
     {
