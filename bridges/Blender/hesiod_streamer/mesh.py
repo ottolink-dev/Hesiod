@@ -274,7 +274,7 @@ def update_tessellated_mesh(tid: int,
         if n_img is not None:
             update_texture(n_img, nmap)
 
-    apply_coord_frame(obj, coord_frame, width, height)
+    apply_coord_frame(obj, coord_frame)
 
     if get_autoarrange():
         schedule_autoarrange()
