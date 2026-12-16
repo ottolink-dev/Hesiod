@@ -107,6 +107,11 @@ HesiodApplication::HesiodApplication(int &argc, char **argv, StartupMode mode)
 
   // force icons visibility in the menu bar
   this->setAttribute(Qt::AA_DontShowIconsInMenus, false);
+#ifdef Q_OS_MACOS
+  // the stylesheets are written against Fusion/Windows: the native mac style
+  // hides spin box text, opens native combo popups and leaves focus/hover seams
+  QApplication::setStyle("Fusion");
+#endif
   QStyle *style = QApplication::style();
   style->setProperty("iconInMenu", true);
   QApplication::setStyle(style);
