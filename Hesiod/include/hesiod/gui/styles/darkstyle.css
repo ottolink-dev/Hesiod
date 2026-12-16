@@ -280,6 +280,7 @@ QComboBox {
     color: COLOR_TEXT_PRIMARY;
     background-color: COLOR_BG_SECONDARY;
     selection-background-color: COLOR_MUTED_ACCENT;
+    combobox-popup: 0; /* drop-down list, not a menu over the field (macOS, Fusion) */
 }
 
 QComboBox:hover {
