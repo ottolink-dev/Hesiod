@@ -1,0 +1,882 @@
+[
+  {
+    "terrain": "hill",
+    "size": 512,
+    "repeat": 1,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 512,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 512
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        9,
+        103,
+        102,
+        0
+      ],
+      "different_channels": 214,
+      "different_pixels": 214,
+      "height": 512,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 214,
+      "width": 512
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/hill-512-existing-1/exports",
+    "stream_directory": "/tmp/599-memory-primary/hill-512-stream-1/exports"
+  },
+  {
+    "terrain": "hill",
+    "size": 512,
+    "repeat": 2,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 512,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 512
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        9,
+        103,
+        102,
+        0
+      ],
+      "different_channels": 214,
+      "different_pixels": 214,
+      "height": 512,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 214,
+      "width": 512
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/hill-512-existing-2/exports",
+    "stream_directory": "/tmp/599-memory-primary/hill-512-stream-2/exports"
+  },
+  {
+    "terrain": "hill",
+    "size": 512,
+    "repeat": 3,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 512,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 512
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        9,
+        103,
+        102,
+        0
+      ],
+      "different_channels": 214,
+      "different_pixels": 214,
+      "height": 512,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 214,
+      "width": 512
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/hill-512-existing-3/exports",
+    "stream_directory": "/tmp/599-memory-primary/hill-512-stream-3/exports"
+  },
+  {
+    "terrain": "hill",
+    "size": 1024,
+    "repeat": 1,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 1024,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 1024
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        70,
+        384,
+        382,
+        0
+      ],
+      "different_channels": 836,
+      "different_pixels": 836,
+      "height": 1024,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 836,
+      "width": 1024
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/hill-1024-existing-1/exports",
+    "stream_directory": "/tmp/599-memory-primary/hill-1024-stream-1/exports"
+  },
+  {
+    "terrain": "hill",
+    "size": 1024,
+    "repeat": 2,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 1024,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 1024
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        70,
+        384,
+        382,
+        0
+      ],
+      "different_channels": 836,
+      "different_pixels": 836,
+      "height": 1024,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 836,
+      "width": 1024
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/hill-1024-existing-2/exports",
+    "stream_directory": "/tmp/599-memory-primary/hill-1024-stream-2/exports"
+  },
+  {
+    "terrain": "hill",
+    "size": 1024,
+    "repeat": 3,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 1024,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 1024
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        70,
+        384,
+        382,
+        0
+      ],
+      "different_channels": 836,
+      "different_pixels": 836,
+      "height": 1024,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 836,
+      "width": 1024
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/hill-1024-existing-3/exports",
+    "stream_directory": "/tmp/599-memory-primary/hill-1024-stream-3/exports"
+  },
+  {
+    "terrain": "hill",
+    "size": 2048,
+    "repeat": 1,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 2048,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 2048
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        301,
+        1669,
+        1599,
+        0
+      ],
+      "different_channels": 3569,
+      "different_pixels": 3569,
+      "height": 2048,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 3569,
+      "width": 2048
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/hill-2048-existing-1/exports",
+    "stream_directory": "/tmp/599-memory-primary/hill-2048-stream-1/exports"
+  },
+  {
+    "terrain": "hill",
+    "size": 2048,
+    "repeat": 2,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 2048,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 2048
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        301,
+        1669,
+        1599,
+        0
+      ],
+      "different_channels": 3569,
+      "different_pixels": 3569,
+      "height": 2048,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 3569,
+      "width": 2048
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/hill-2048-existing-2/exports",
+    "stream_directory": "/tmp/599-memory-primary/hill-2048-stream-2/exports"
+  },
+  {
+    "terrain": "hill",
+    "size": 2048,
+    "repeat": 3,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 2048,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 2048
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        301,
+        1669,
+        1599,
+        0
+      ],
+      "different_channels": 3569,
+      "different_pixels": 3569,
+      "height": 2048,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 3569,
+      "width": 2048
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/hill-2048-existing-3/exports",
+    "stream_directory": "/tmp/599-memory-primary/hill-2048-stream-3/exports"
+  },
+  {
+    "terrain": "noise",
+    "size": 512,
+    "repeat": 1,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 512,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 512
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        0,
+        161,
+        185,
+        0
+      ],
+      "different_channels": 346,
+      "different_pixels": 346,
+      "height": 512,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 346,
+      "width": 512
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/noise-512-existing-1/exports",
+    "stream_directory": "/tmp/599-memory-primary/noise-512-stream-1/exports"
+  },
+  {
+    "terrain": "noise",
+    "size": 512,
+    "repeat": 2,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 512,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 512
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        0,
+        161,
+        185,
+        0
+      ],
+      "different_channels": 346,
+      "different_pixels": 346,
+      "height": 512,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 346,
+      "width": 512
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/noise-512-existing-2/exports",
+    "stream_directory": "/tmp/599-memory-primary/noise-512-stream-2/exports"
+  },
+  {
+    "terrain": "noise",
+    "size": 512,
+    "repeat": 3,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 512,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 512
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 1048576,
+      "different_by_decoded_bgra_channel": [
+        0,
+        161,
+        185,
+        0
+      ],
+      "different_channels": 346,
+      "different_pixels": 346,
+      "height": 512,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 346,
+      "width": 512
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/noise-512-existing-3/exports",
+    "stream_directory": "/tmp/599-memory-primary/noise-512-stream-3/exports"
+  },
+  {
+    "terrain": "noise",
+    "size": 1024,
+    "repeat": 1,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 1024,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 1024
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        0,
+        652,
+        631,
+        0
+      ],
+      "different_channels": 1283,
+      "different_pixels": 1279,
+      "height": 1024,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 1283,
+      "width": 1024
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/noise-1024-existing-1/exports",
+    "stream_directory": "/tmp/599-memory-primary/noise-1024-stream-1/exports"
+  },
+  {
+    "terrain": "noise",
+    "size": 1024,
+    "repeat": 2,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 1024,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 1024
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        0,
+        652,
+        631,
+        0
+      ],
+      "different_channels": 1283,
+      "different_pixels": 1279,
+      "height": 1024,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 1283,
+      "width": 1024
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/noise-1024-existing-2/exports",
+    "stream_directory": "/tmp/599-memory-primary/noise-1024-stream-2/exports"
+  },
+  {
+    "terrain": "noise",
+    "size": 1024,
+    "repeat": 3,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 1024,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 1024
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 4194304,
+      "different_by_decoded_bgra_channel": [
+        0,
+        652,
+        631,
+        0
+      ],
+      "different_channels": 1283,
+      "different_pixels": 1279,
+      "height": 1024,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 1283,
+      "width": 1024
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/noise-1024-existing-3/exports",
+    "stream_directory": "/tmp/599-memory-primary/noise-1024-stream-3/exports"
+  },
+  {
+    "terrain": "noise",
+    "size": 2048,
+    "repeat": 1,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 2048,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 2048
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        0,
+        2430,
+        2461,
+        0
+      ],
+      "different_channels": 4891,
+      "different_pixels": 4891,
+      "height": 2048,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 4891,
+      "width": 2048
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/noise-2048-existing-1/exports",
+    "stream_directory": "/tmp/599-memory-primary/noise-2048-stream-1/exports"
+  },
+  {
+    "terrain": "noise",
+    "size": 2048,
+    "repeat": 2,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 2048,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 2048
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        0,
+        2430,
+        2461,
+        0
+      ],
+      "different_channels": 4891,
+      "different_pixels": 4891,
+      "height": 2048,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 4891,
+      "width": 2048
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/noise-2048-existing-2/exports",
+    "stream_directory": "/tmp/599-memory-primary/noise-2048-stream-2/exports"
+  },
+  {
+    "terrain": "noise",
+    "size": 2048,
+    "repeat": 3,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 2048,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 2048
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 16777216,
+      "different_by_decoded_bgra_channel": [
+        0,
+        2430,
+        2461,
+        0
+      ],
+      "different_channels": 4891,
+      "different_pixels": 4891,
+      "height": 2048,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 4891,
+      "width": 2048
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-primary/noise-2048-existing-3/exports",
+    "stream_directory": "/tmp/599-memory-primary/noise-2048-stream-3/exports"
+  },
+  {
+    "terrain": "hill",
+    "size": 4096,
+    "repeat": 1,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 67108864,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 4096,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 4096
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 67108864,
+      "different_by_decoded_bgra_channel": [
+        1101,
+        6579,
+        6200,
+        0
+      ],
+      "different_channels": 13880,
+      "different_pixels": 13870,
+      "height": 4096,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 13880,
+      "width": 4096
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-4096/hill-4096-existing-1/exports",
+    "stream_directory": "/tmp/599-memory-4096/hill-4096-stream-1/exports"
+  },
+  {
+    "terrain": "noise",
+    "size": 4096,
+    "repeat": 1,
+    "color": {
+      "allowed_channel_error": 0,
+      "channels": 67108864,
+      "different_by_decoded_bgra_channel": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "different_channels": 0,
+      "different_pixels": 0,
+      "height": 4096,
+      "max_channel_error": 0,
+      "passed": true,
+      "pixel_exact": true,
+      "sum_absolute_channel_error": 0,
+      "width": 4096
+    },
+    "normal": {
+      "allowed_channel_error": 1,
+      "channels": 67108864,
+      "different_by_decoded_bgra_channel": [
+        0,
+        9854,
+        10530,
+        0
+      ],
+      "different_channels": 20384,
+      "different_pixels": 20384,
+      "height": 4096,
+      "max_channel_error": 1,
+      "passed": true,
+      "pixel_exact": false,
+      "sum_absolute_channel_error": 20384,
+      "width": 4096
+    },
+    "passed": true,
+    "reference_directory": "/tmp/599-memory-4096/noise-4096-existing-1/exports",
+    "stream_directory": "/tmp/599-memory-4096/noise-4096-stream-1/exports"
+  }
+]
