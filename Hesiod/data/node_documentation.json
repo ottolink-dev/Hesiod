@@ -24567,12 +24567,26 @@
                     "thermal_talus_ratio",
                     "post_filter",
                     "clamp_min_ratio",
-                    "shift_to_zero"
+                    "shift_to_zero",
+                    "melt_range",
+                    "elevation_exp",
+                    "elevation_strength",
+                    "sun_azimuth",
+                    "sun_zenith",
+                    "aspect_strength",
+                    "slope_exp",
+                    "slope_strength"
                 ],
                 "name": "main"
             }
         ],
         "parameters": {
+            "aspect_strength": {
+                "description": "Weighting factor scaling snow melt rates based on solar aspect orientation.",
+                "key": "aspect_strength",
+                "label": "Aspect Strength",
+                "type": "Float"
+            },
             "clamp_min_ratio": {
                 "description": "Lower relative threshold ratio clipping insignificant snow depths.",
                 "key": "clamp_min_ratio",
@@ -24589,6 +24603,18 @@
                 "description": "Total simulated time. Higher values allow snow to settle, creep, and stabilize more.",
                 "key": "duration",
                 "label": "Simulation Duration",
+                "type": "Float"
+            },
+            "elevation_exp": {
+                "description": "Exponent modulating temperature lapse rate falloff with altitude.",
+                "key": "elevation_exp",
+                "label": "Elevation Exponent",
+                "type": "Float"
+            },
+            "elevation_strength": {
+                "description": "Weighting factor of elevation-based thermal snow melt cooling.",
+                "key": "elevation_strength",
+                "label": "Elevation Strength",
                 "type": "Float"
             },
             "k_creep": {
@@ -24627,6 +24653,12 @@
                 "label": "Viscosity Strength",
                 "type": "Float"
             },
+            "melt_range": {
+                "description": "Elevation interval over which active snow melting occurs.",
+                "key": "melt_range",
+                "label": "Melt Elevation Range",
+                "type": "Value range"
+            },
             "outflow_boundaries": {
                 "description": "Allows water or snow to freely drain across external domain boundaries.",
                 "key": "outflow_boundaries",
@@ -24644,6 +24676,30 @@
                 "key": "shift_to_zero",
                 "label": "Rebase Snow to Zero",
                 "type": "Bool"
+            },
+            "slope_exp": {
+                "description": "Exponent controlling how snow melt acceleration responds to terrain slope.",
+                "key": "slope_exp",
+                "label": "Slope Exponent",
+                "type": "Float"
+            },
+            "slope_strength": {
+                "description": "Influence of slope steepness on gravitational snow shedding and melt.",
+                "key": "slope_strength",
+                "label": "Slope Strength",
+                "type": "Float"
+            },
+            "sun_azimuth": {
+                "description": "Sun horizontal azimuth angle in degrees measuring solar illumination direction.",
+                "key": "sun_azimuth",
+                "label": "Sun Azimuth",
+                "type": "Float"
+            },
+            "sun_zenith": {
+                "description": "Sun zenith angle in degrees measuring solar altitude above the horizon.",
+                "key": "sun_zenith",
+                "label": "Sun Zenith",
+                "type": "Float"
             },
             "snow_depth": {
                 "description": "Total amount of snow deposited during the simulation. Controls overall snow coverage and thickness.",
