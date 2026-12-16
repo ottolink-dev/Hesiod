@@ -9652,13 +9652,46 @@
                 "keys": [
                     "scale_radius",
                     "prune_collisions",
+                    "reinforce_class_clusters"
+                ],
+                "name": "Transform & Clustering"
+            },
+            {
+                "keys": [
                     "prune_density",
+                    "enable_elevation_slope_pruning",
+                    "elevation_range",
+                    "slope_cutoff"
+                ],
+                "name": "Density Pruning"
+            },
+            {
+                "keys": [
+                    "compute_density",
                     "seed"
                 ],
-                "name": "main"
+                "name": "Output & Seed"
             }
         ],
         "parameters": {
+            "compute_density": {
+                "description": "When enabled, computes an output density map from the processed instances.",
+                "key": "compute_density",
+                "label": "Compute Density",
+                "type": "Bool"
+            },
+            "elevation_range": {
+                "description": "Valid elevation range for retaining instances when an elevation input is connected.",
+                "key": "elevation_range",
+                "label": "Elevation Range",
+                "type": "Value range"
+            },
+            "enable_density_pruning": {
+                "description": "Enables or disables density-based pruning and elevation/slope rejection filters.",
+                "key": "enable_density_pruning",
+                "label": "Enable Density Pruning",
+                "type": "Bool"
+            },
             "prune_collisions": {
                 "description": "When enabled, eliminates overlapping trees by discarding smaller colliding trees.",
                 "key": "prune_collisions",
@@ -9671,6 +9704,12 @@
                 "label": "Prune Density",
                 "type": "Float"
             },
+            "reinforce_class_clusters": {
+                "description": "Number of iterations to reinforce spatial clustering of same-class instances.",
+                "key": "reinforce_class_clusters",
+                "label": "Reinforce Class Clusters",
+                "type": "Integer"
+            },
             "scale_radius": {
                 "description": "Scaling factor applied to tree radii.",
                 "key": "scale_radius",
@@ -9682,6 +9721,18 @@
                 "key": "seed",
                 "label": "Seed",
                 "type": "Random seed number"
+            },
+            "slope_cutoff": {
+                "description": "Maximum normalized slope threshold above which instances are rejected when an elevation input is connected.",
+                "key": "slope_cutoff",
+                "label": "Slope Cut-off",
+                "type": "Float"
+            },
+            "slope_width": {
+                "description": "Transition width around the slope cut-off threshold for smooth rejection.",
+                "key": "slope_width",
+                "label": "Slope Width",
+                "type": "Float"
             }
         },
         "ports": {
@@ -21718,13 +21769,46 @@
                 "keys": [
                     "scale_radius",
                     "prune_collisions",
+                    "reinforce_class_clusters"
+                ],
+                "name": "Transform & Clustering"
+            },
+            {
+                "keys": [
                     "prune_density",
+                    "enable_elevation_slope_pruning",
+                    "elevation_range",
+                    "slope_cutoff"
+                ],
+                "name": "Density Pruning"
+            },
+            {
+                "keys": [
+                    "compute_density",
                     "seed"
                 ],
-                "name": "main"
+                "name": "Output & Seed"
             }
         ],
         "parameters": {
+            "compute_density": {
+                "description": "When enabled, computes an output density map from the processed instances.",
+                "key": "compute_density",
+                "label": "Compute Density",
+                "type": "Bool"
+            },
+            "elevation_range": {
+                "description": "Valid elevation range for retaining instances when an elevation input is connected.",
+                "key": "elevation_range",
+                "label": "Elevation Range",
+                "type": "Value range"
+            },
+            "enable_density_pruning": {
+                "description": "Enables or disables density-based pruning and elevation/slope rejection filters.",
+                "key": "enable_density_pruning",
+                "label": "Enable Density Pruning",
+                "type": "Bool"
+            },
             "prune_collisions": {
                 "description": "When enabled, eliminates overlapping rocks by discarding smaller colliding rocks.",
                 "key": "prune_collisions",
@@ -21737,6 +21821,12 @@
                 "label": "Prune Density",
                 "type": "Float"
             },
+            "reinforce_class_clusters": {
+                "description": "Number of iterations to reinforce spatial clustering of same-class instances.",
+                "key": "reinforce_class_clusters",
+                "label": "Reinforce Class Clusters",
+                "type": "Integer"
+            },
             "scale_radius": {
                 "description": "Scaling factor applied to rock radii.",
                 "key": "scale_radius",
@@ -21748,6 +21838,18 @@
                 "key": "seed",
                 "label": "Seed",
                 "type": "Random seed number"
+            },
+            "slope_cutoff": {
+                "description": "Maximum normalized slope threshold above which instances are rejected when an elevation input is connected.",
+                "key": "slope_cutoff",
+                "label": "Slope Cut-off",
+                "type": "Float"
+            },
+            "slope_width": {
+                "description": "Transition width around the slope cut-off threshold for smooth rejection.",
+                "key": "slope_width",
+                "label": "Slope Width",
+                "type": "Float"
             }
         },
         "ports": {
