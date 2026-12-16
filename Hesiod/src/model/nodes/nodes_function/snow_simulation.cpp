@@ -38,6 +38,14 @@ constexpr const char *A_K_DEPTH_RATIO       = "k_depth_ratio";
 constexpr const char *A_K_DEPTH_SLOPE_RATIO = "k_depth_slope_ratio";
 constexpr const char *A_CLAMP_MIN_RATIO     = "clamp_min_ratio";
 constexpr const char *A_SHIFT_TO_ZERO       = "shift_to_zero";
+constexpr const char *A_MELT_RANGE          = "melt_range";
+constexpr const char *A_ELEVATION_EXP       = "elevation_exp";
+constexpr const char *A_ELEVATION_STRENGTH  = "elevation_strength";
+constexpr const char *A_SUN_AZIMUTH         = "sun_azimuth";
+constexpr const char *A_SUN_ZENITH          = "sun_zenith";
+constexpr const char *A_ASPECT_STRENGTH     = "aspect_strength";
+constexpr const char *A_SLOPE_EXP           = "slope_exp";
+constexpr const char *A_SLOPE_STRENGTH      = "slope_strength";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -70,10 +78,20 @@ void setup_snow_simulation_node(BaseNode &node)
   add_float(node, A_K_SNOW, "Avalanche Strength", 0.5f, 0.f, 1.f);
   add_float(node, A_K_VISC, "Viscosity Strength", 0.2f, 0.f, 0.5f);
   add_float(node, A_K_CREEP, "Creep Strength", 0.1f, 0.f, 0.5f);
-  add_float(node, A_K_MELT_FACTOR, "Melting Strength", 0.8f, 0.f, 1.f);
   add_float(node, A_K_DEPTH_RATIO, "Depth Stiffening", 0.8f, 0.f, 1.5f);
   add_float(node, A_K_DEPTH_SLOPE_RATIO, "Depth Repose Boost", 1.5f, 0.f, 4.f);
   add_float(node, A_THERMAL_TALUS_RATIO, "Thermal Repose Ratio", 0.8f, 0.01f, 1.f);
+
+  node.set_current_category("Melting");
+  add_float(node, A_K_MELT_FACTOR, "Melting Strength", 0.8f, 0.f, 1.f);
+  add_range(node, A_MELT_RANGE, "Melt Elevation Range", glm::vec2(0.f, 0.3f), -1.f, 2.f);
+  add_float(node, A_ELEVATION_EXP, "Elevation Exponent", 1.f, 0.01f, 4.f);
+  add_float(node, A_ELEVATION_STRENGTH, "Elevation Strength", 1.f, 0.f, 1.f);
+  add_float(node, A_SUN_AZIMUTH, "Sun Azimuth", 0.f, -180.f, 180.f, "{:.0f}°");
+  add_float(node, A_SUN_ZENITH, "Sun Zenith", 60.f, 0.f, 90.f, "{:.0f}°");
+  add_float(node, A_ASPECT_STRENGTH, "Aspect Strength", 0.f, 0.f, 1.f);
+  add_float(node, A_SLOPE_EXP, "Slope Exponent", 1.f, 0.01f, 4.f);
+  add_float(node, A_SLOPE_STRENGTH, "Slope Strength", 0.f, 0.f, 1.f);
 
   node.set_current_category("Post-Filter");
   add_bool(node, A_POST_FILTER, "Enable Thermal Relaxation", false);
@@ -117,6 +135,14 @@ void compute_snow_simulation_node(BaseNode &node)
   const auto k_depth_slope_ratio= node.val<float>(A_K_DEPTH_SLOPE_RATIO);
   const auto clamp_min_ratio    = node.val<float>(A_CLAMP_MIN_RATIO);
   const auto shift_to_zero      = node.val<bool>(A_SHIFT_TO_ZERO);
+  const auto melt_range         = node.val<glm::vec2>(A_MELT_RANGE);
+  const auto elevation_exp      = node.val<float>(A_ELEVATION_EXP);
+  const auto elevation_strength = node.val<float>(A_ELEVATION_STRENGTH);
+  const auto sun_azimuth        = node.val<float>(A_SUN_AZIMUTH);
+  const auto sun_zenith         = node.val<float>(A_SUN_ZENITH);
+  const auto aspect_strength    = node.val<float>(A_ASPECT_STRENGTH);
+  const auto slope_exp          = node.val<float>(A_SLOPE_EXP);
+  const auto slope_strength     = node.val<float>(A_SLOPE_STRENGTH);
   // clang-format on
 
   // --- Compute mode
@@ -140,7 +166,29 @@ void compute_snow_simulation_node(BaseNode &node)
   if (!p_melting_map)
   {
     p_melting_map = &melting_map;
-    melting_map.fill(0.f, node.cfg().cm_cpu);
+
+    hmap::for_each_tile(
+        {p_z},
+        {p_melting_map},
+        [&](std::vector<const hmap::Array *> p_arrays_in,
+            std::vector<hmap::Array *>       p_arrays_out,
+            const hmap::UvTile &)
+        {
+          const auto [pa_z]     = unpack<1>(p_arrays_in);
+          auto [pa_melting_map] = unpack<1>(p_arrays_out);
+
+          *pa_melting_map = hmap::snow_melting_map(*pa_z,
+                                                   melt_range.x,
+                                                   melt_range.y,
+                                                   elevation_exp,
+                                                   elevation_strength,
+                                                   sun_azimuth,
+                                                   sun_zenith,
+                                                   aspect_strength,
+                                                   slope_exp,
+                                                   slope_strength);
+        },
+        node.cfg().cm_cpu);
   }
 
   // --- Resolve depth map source
