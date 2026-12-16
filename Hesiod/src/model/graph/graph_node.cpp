@@ -1,6 +1,10 @@
 /* Copyright (c) 2023 Otto Link. Distributed under the terms of the GNU General
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
+#ifdef __APPLE__
+#include <sys/sysctl.h>
+#endif
+#include <algorithm>
 #include <unordered_set>
 #include <utility>
 
@@ -916,6 +920,24 @@ void GraphNode::stop_update()
 
   if (this->p_worker)
     this->p_worker->stop();
+}
+
+void GraphNode::execute_parallel(const std::vector<std::string> &dirty_node_ids,
+                                 size_t                          num_threads)
+{
+#ifdef __APPLE__
+  // Each node already uses every core (OpenMP, OpenCL): more nodes at once mostly
+  // adds memory in flight. Measured at 2K, 4 nodes were faster than 10 and 2 used
+  // 30% less memory, which keeps an 8 GB Mac out of swap. One per 4 GB, 2 to 4.
+  if (num_threads == 0)
+  {
+    uint64_t ram = 0;
+    size_t   len = sizeof(ram);
+    if (sysctlbyname("hw.memsize", &ram, &len, nullptr, 0) == 0)
+      num_threads = std::clamp<size_t>(ram >> 32, 2, 4);
+  }
+#endif
+  gnode::Graph::execute_parallel(dirty_node_ids, num_threads);
 }
 
 void GraphNode::update()
