@@ -6902,6 +6902,12 @@
             }
         ],
         "parameters": {
+            "stream_export": {
+                "description": "Streams optimized GLB2 geometry and PNG images through temporary files. Requires no mask and finite elevation in [-1,1]. Detail normals must match the elevation resolution. Extra working memory is bounded by tile and image-strip size; source residency follows the graph storage policy. Off by default.",
+                "key": "stream_export",
+                "label": "Stream Optimized GLB (No Mask)",
+                "type": "Bool"
+            },
             "auto_export": {
                 "description": "Controls whether the output file is automatically written when the node is updated. Default is false. When set to true, the file is saved automatically on updates. If false, use the 'Force Reload' button on the node to manually trigger the export.",
                 "key": "auto_export",

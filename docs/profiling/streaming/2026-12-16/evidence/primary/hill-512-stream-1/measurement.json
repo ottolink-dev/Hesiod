@@ -1,0 +1,9 @@
+{
+  "app_exit": 0,
+  "failure_kind": null,
+  "supervisor_rss_before_spawn_kib": 14692,
+  "process_peak_rss_kib": 349844,
+  "process_user_seconds": 0.23552399999999998,
+  "process_system_seconds": 0.243828,
+  "wall_seconds": 0.5192295699998795
+}
