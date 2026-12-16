@@ -188,15 +188,15 @@ void GraphTabsWidget::on_new_node_created(const std::string &graph_id,
     return;
 
   // check if it's a Receive node to update its tag list
-  auto it_graph = gm->get_graph_nodes().find(graph_id);
-  if (it_graph == gm->get_graph_nodes().end())
+  GraphNode *p_graph = gm->get_graph_ref_by_id(graph_id);
+  if (!p_graph)
   {
     Logger::log()->critical("GraphTabsWidget::on_new_node_created: graph {} not found",
                             graph_id);
     return;
   }
 
-  BaseNode *p_node = it_graph->second->get_node_ref_by_id<BaseNode>(id);
+  BaseNode *p_node = p_graph->get_node_ref_by_id<BaseNode>(id);
   if (p_node)
   {
     Q_EMIT this->new_node_created(graph_id, id);
