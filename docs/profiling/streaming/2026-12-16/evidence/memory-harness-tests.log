@@ -1,0 +1,12 @@
+.Abs-full-ram-sequential-64-t1-o0-r1: ok 13.1 MiB 
+Abs-full-inputs-ram-sequential-64-t1-o0-r1: ok 13.0 MiB 
+Abs-full-ram-sequential-128-t1-o0-r1: ok 13.1 MiB 
+Abs-full-inputs-ram-sequential-128-t1-o0-r1: ok 13.1 MiB 
+{"state": "finished", "complete": true, "memory_scaling_check": "pass"}
+.............
+----------------------------------------------------------------------
+Ran 14 tests in 3.748s
+
+OK
+{"complete": true, "memory_scaling_check": "pass"}
+{"complete": false, "memory_scaling_check": "incomplete"}

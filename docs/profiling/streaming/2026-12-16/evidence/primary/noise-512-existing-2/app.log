@@ -1,0 +1,333 @@
+[hesiod] [12:59:44] [---I---] Welcome to Hesiod v0.6.0!
+[hesiod] [12:59:44] [---I---] Release mode: Release
+[hesiod] [12:59:44] [---T---] AppSettings::Icons::Icons
+[hesiod] [12:59:44] [---T---] HesiodApplication::HesiodApplication
+[hesiod] [12:59:44] [---T---] AppContext::initialize
+[hesiod] [12:59:44] [---T---] AppContext::load_settings
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from /tmp/599-memory-primary/noise-512-existing-2/config/hesiod/hesiod.json
+[hesiod] [12:59:44] [---T---] AppContext::settings_json_from
+[hesiod] [12:59:44] [---T---] AppSettings::json_from
+[hesiod] [12:59:44] [---E---] Required json key "global.icon_path" not found.
+[hesiod] [12:59:44] [---E---] Required json key "global.default_startup_project_file" not found.
+[hesiod] [12:59:44] [---E---] Required json key "global.save_backup_file" not found.
+[hesiod] [12:59:44] [---E---] Required json key "global.enable_autosave" not found.
+[hesiod] [12:59:44] [---E---] Required json key "global.autosave_interval_s" not found.
+[hesiod] [12:59:44] [---E---] Required json key "global.recent_files" not found.
+[hesiod] [12:59:44] [---E---] Required json key "global.max_recent_files" not found.
+[hesiod] [12:59:44] [---E---] Required json key "interface.enable_data_preview_in_node_body" not found.
+[hesiod] [12:59:44] [---E---] Required json key "interface.enable_texture_downloader" not found.
+[hesiod] [12:59:44] [---E---] Required json key "interface.enable_heightmapper_widget" not found.
+[hesiod] [12:59:44] [---E---] Required json key "interface.enable_tool_tips" not found.
+[hesiod] [12:59:44] [---E---] Required json key "interface.enable_example_selector_at_startup" not found.
+[hesiod] [12:59:44] [---E---] Required json key "interface.theme_name" not found.
+[hesiod] [12:59:44] [---E---] Required json key "interface.properties_panel_design" not found.
+[hesiod] [12:59:44] [---E---] Required json key "interface.properties_panel_theme" not found.
+[hesiod] [12:59:44] [---E---] Required json key "interface.enable_node_palette_sidebar" not found.
+[hesiod] [12:59:44] [---E---] Required json key "interface.enable_ui_animations" not found.
+[hesiod] [12:59:44] [---E---] Required json key "interface.recent_colors" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.gpu_device_name" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.default_resolution" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.brush_storage_resolution" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.open_projects_at_1k" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.default_tiling" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.default_overlap" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.preview_w" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.preview_h" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.doc_path" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.position_delta_when_duplicating_node" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.auto_layout_dx" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.auto_layout_dy" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.show_node_library_pan" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.show_node_settings_pan" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.node_library_compact" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.node_settings_panel_width" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.node_settings_pan_width" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.show_node_toolbar_in_settings_pan" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.show_viewer" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.disable_during_update" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.enable_node_groups" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.live_update" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.merge_node_attribute_undo" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.async_update" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.show_compute_time" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.show_build_border" not found.
+[hesiod] [12:59:44] [---E---] Required json key "node_editor.port_radius" not found.
+[hesiod] [12:59:44] [---E---] Required json key "viewer.width" not found.
+[hesiod] [12:59:44] [---E---] Required json key "viewer.height" not found.
+[hesiod] [12:59:44] [---E---] Required json key "viewer.add_heighmap_skirt" not found.
+[hesiod] [12:59:44] [---E---] Required json key "viewer.mesh_resolution" not found.
+[hesiod] [12:59:44] [---E---] Required json key "viewer.toolbar_scale" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_main.x" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_main.y" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_main.w" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_main.h" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.progress_bar_width" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_graph_manager.x" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_graph_manager.y" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_graph_manager.w" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_graph_manager.h" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_heightmapper.x" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_heightmapper.y" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_heightmapper.w" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_heightmapper.h" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_node_inspector.x" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_node_inspector.y" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_node_inspector.w" not found.
+[hesiod] [12:59:44] [---E---] Required json key "window.geom_node_inspector.h" not found.
+[hesiod] [12:59:44] [---T---] NodeGraphColorPalette::json_from
+[hesiod] [12:59:44] [---T---] AppContext::load_node_documentation
+[hesiod] [12:59:44] [---T---] JSON successfully loaded from data/node_documentation.json
+[clwrap] [12:59:44] [---T---] DeviceManager::DeviceManager
+[clwrap] [12:59:44] [---T---] initializing OpenCL devices...
+[clwrap] [12:59:44] [---T---] checking device performances...
+[clwrap] [12:59:44] [---T---] checking platform: NVIDIA Corporation - NVIDIA CUDA
+[clwrap] [12:59:44] [---T---] rating - device: NVIDIA GeForce RTX 5060 Laptop GPU, score: 1000052.6581451418
+[clwrap] [12:59:44] [---I---] Selected OpenCL device: NVIDIA GeForce RTX 5060 Laptop GPU
+[clwrap] [12:59:44] [---I---] - device Name: NVIDIA GeForce RTX 5060 Laptop GPU
+[clwrap] [12:59:44] [---I---]  - device Vendor: NVIDIA Corporation
+[clwrap] [12:59:44] [---I---]  - device Version: OpenCL 3.0 CUDA
+[clwrap] [12:59:44] [---I---]  - device Type: GPU
+[clwrap] [12:59:44] [---T---] loading kernel sources
+[clwrap] [12:59:44] [---T---] program building skipped, kernel sources are empty
+[clwrap] [12:59:44] [---T---] loading kernel sources
+[clwrap] [12:59:44] [---T---] building OpenCL kernels
+[clwrap] [12:59:44] [---T---] build options: -cl-fast-relaxed-math -cl-mad-enable -cl-no-signed-zeros -cl-denorms-are-zero -cl-finite-math-only 
+[clwrap] [12:59:44] [---T---] available kernels: noise;noise_fbm;noise_slope;gabor_wave;gabor_wave_fbm;gavoronoise;gavoronoise_with_base;hemisphere_field;hemisphere_field_fbm;laplacian_fract;mountain_range_radial;phase_averaging;phase_field;polygon_field;polygon_field_fbm;wavelet_noise;vorolines;voronoi_edge_distance;voronoi;voronoi_fbm;voronoise;voronoise_fbm;vororand;aeolian_shadow_map;aeolian_transport;aeolian_stabilize_sediment;mcdonald_solve;mcdonald_filter;mcdonald_debris;hydraulic_musgrave;hydraulic_particle;hydraulic_schott;hydraulic_schott_erosion;hydraulic_vpipes_flow_pass;hydraulic_vpipes_water_pass;hydraulic_vpipes_erosion_pass;hydraulic_vpipes_sediment_transport_pass;hydraulic_vpipes_rain_pass;rifts;strata;strata_cells;strata_terrace;thermal;thermal_with_bedrock;thermal_auto_bedrock;thermal_conserve;thermal_flatten;thermal_inflate;thermal_olsen;thermal_rib;thermal_ridge;thermal_schott;thermal_scree;bilateral_filter;directional_blur;distance_shaper_rt;expand;laplace;mean_shift;median_3x3;normal_displacement;plateau_post;poisson_var_zero;poisson_var_red_black;poisson_var_residual;poisson_var_restrict;poisson_var_prolongate_add;smooth_cpulse;sparse_max_convolution;sparse_max_convolution_with_size;water_depth_filter;wind_3d_zero;wind_3d_prepare;wind_3d_compute_rhs;wind_3d_rb_line;wind_3d_residual;wind_3d_restrict_xy;wind_3d_prolongate_add_xy;wind_3d_project;coastal_fetch;coastal_fetch_directional;flow_accum_stochastic_solve;flow_accum_stochastic_normalize;flow_direction_d8;generate_riverbed;shallow_viscous_flow;snow_simulation;curvature_quadric;local_max;local_max_octagon;local_max_square;local_mean;local_min;local_min_octagon;local_min_square;local_relief;local_skewness;local_variance;local_z_score;ridge_accentuate;ruggedness;rugosity_post;topographic_position_index;advection_particle;poisson_compute_laplacian;blend_poisson_red_black;eulerian_transport;harmonic_interpolation_red_black;harmonic_interpolation_red_black_diff;harmonic_interpolation_red_black_diff_rhs;harmonic_interpolation_red_black_diff_aniso;biharmonic_interpolation_step;interpolate_array_bicubic;interpolate_array_bilinear;interpolate_array_nearest;interpolate_array_lagrange;jagged;jump_flooding;project_talus_along_direction;rotate_hmap;sdf_2d_polyline;sdf_2d_polyline_bezier;thinning;relative_distance_from_skeleton;voronoi_shrink;voronoi_shrink_points;warp_xy;warp_x;warp_y;terrain_fallline_walk;terrain_shade;rock_simulate_physics;scatter_to_heightmap
+hmap [info ] [openmp.cpp              :33] OpenMP enabled
+hmap [info ] [openmp.cpp              :36] Version: 202111
+hmap [info ] [openmp.cpp              :39] Num processors: 24
+hmap [info ] [openmp.cpp              :42] Max threads: 1
+hmap [info ] [openmp.cpp              :45] Dynamic threads: OFF
+hmap [info ] [openmp.cpp              :48] Nested parallelism: OFF
+hmap [info ] [openmp.cpp              :55] Actual threads in parallel region: 1
+[hesiod] [12:59:44] [---T---] HesiodApplication::HesiodApplication: OpenCV build information dumped in: opencv_build_information.log
+[hesiod] [12:59:44] [---I---] ColorGradientManager::ColorGradientManager: initializing...
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/bc6950.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/bc6950.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/c386e3.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/c386e3.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/f57b18.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/f57b18.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/c8001c.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/c8001c.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/f0afea.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/f0afea.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/b071dc.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/b071dc.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/84a5d1.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/84a5d1.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/94b013.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/94b013.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/428333.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/428333.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/8ef2a2.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/8ef2a2.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/376b60.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/376b60.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/cf1702.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/cf1702.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/468801.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/468801.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/7f27bd.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/7f27bd.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/154abe.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/154abe.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/6588a0.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/6588a0.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/b8e244.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/b8e244.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/48a9c3.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/48a9c3.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/b49b6c.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/b49b6c.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/19354f.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/19354f.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/051c4a.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/051c4a.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/fe1bcc.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/fe1bcc.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/771b3c.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/771b3c.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/5995c7.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/5995c7.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/e0b6b6.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/e0b6b6.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/780427.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/780427.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/736888.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/736888.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/17e67d.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/17e67d.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/4ff108.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/4ff108.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/06d0d3.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/06d0d3.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/bf4b51.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/bf4b51.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/e34d7a.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/e34d7a.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/200b67.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/200b67.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/459ca6.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/459ca6.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/9aa90a.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/9aa90a.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/277d46.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/277d46.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/ceb39f.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/ceb39f.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/54cd78.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/54cd78.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/4e2050.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/4e2050.json
+[hesiod] [12:59:44] [---T---] ColorGradientManager::update_data: parsing data/color_gradients/4153cd.json
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from data/color_gradients/4153cd.json
+[hesiod] [12:59:44] [---T---] BlenderStreamer::start: port 9001
+[hesiod] [12:59:44] [---I---] executing Hesiod in batch mode
+[hesiod] [12:59:44] [---T---] file: /tmp/599-memory-primary/noise-512-existing-2/fixture.hsd
+[hesiod] [12:59:44] [---T---] cli shape: {512, 512}
+[hesiod] [12:59:44] [---T---] cli tiling: {2, 2}
+[hesiod] [12:59:44] [---T---] cli overlap: 0
+[hesiod] [12:59:44] [---T---] cli force_distributed: false
+[hesiod] [12:59:44] [---T---] cli force_sequential: false
+[hesiod] [12:59:44] [---T---] cli min_memory: true
+[hesiod] [12:59:44] [---T---] cli ipc: false
+[hesiod] [12:59:44] [---T---] GraphConfig::GraphConfig
+[hesiod] [12:59:44] [---D---] 
+GraphConfig
+  Shape          : 1024 x 1024
+  Aspect ratio   : 1
+  Tiling         : 4 x 4
+  Overlap        : 0.5
+  Tile shape     : 256 x 256
+  Halo           : 128
+
+  Storage mode   : VA_DISK_LRU_FULL
+
+  Compute modes
+    CPU           : VA_DISTRIBUTED (trim=0)
+    GPU           : VA_SINGLE_ARRAY (trim=0)
+    Single array  : VA_SINGLE_ARRAY (trim=0)
+
+[hesiod] [12:59:44] [---I---] minimal memory mode enabled (storage mode: VA_DISK_LRU_STREAM, compute mode: VA_SEQUENTIAL)
+[hesiod] [12:59:44] [---D---] 
+GraphConfig
+  Shape          : 512 x 512
+  Aspect ratio   : 1
+  Tiling         : 4 x 4
+  Overlap        : 0.5
+  Tile shape     : 128 x 128
+  Halo           : 64
+
+  Storage mode   : VA_DISK_LRU_STREAM
+
+  Compute modes
+    CPU           : VA_SEQUENTIAL (trim=0)
+    GPU           : VA_SEQUENTIAL (trim=0)
+    Single array  : VA_SINGLE_ARRAY (trim=0)
+
+[hesiod] [12:59:44] [---D---] 
+GraphConfig
+  Shape          : 512 x 512
+  Aspect ratio   : 1
+  Tiling         : 2 x 2
+  Overlap        : 0.5
+  Tile shape     : 256 x 256
+  Halo           : 128
+
+  Storage mode   : VA_DISK_LRU_STREAM
+
+  Compute modes
+    CPU           : VA_SEQUENTIAL (trim=0)
+    GPU           : VA_SEQUENTIAL (trim=0)
+    Single array  : VA_SINGLE_ARRAY (trim=0)
+
+[hesiod] [12:59:44] [---D---] 
+GraphConfig
+  Shape          : 512 x 512
+  Aspect ratio   : 1
+  Tiling         : 2 x 2
+  Overlap        : 0
+  Tile shape     : 256 x 256
+  Halo           : 0
+
+  Storage mode   : VA_DISK_LRU_STREAM
+
+  Compute modes
+    CPU           : VA_SEQUENTIAL (trim=0)
+    GPU           : VA_SEQUENTIAL (trim=0)
+    Single array  : VA_SINGLE_ARRAY (trim=0)
+
+[hesiod] [12:59:44] [---I---] graph configurations will be overriden:
+[hesiod] [12:59:44] [---I---] compute shape: {512, 512}
+[hesiod] [12:59:44] [---I---] compute tiling: {2, 2}
+[hesiod] [12:59:44] [---I---] compute overlap: 0
+[hesiod] [12:59:44] [---T---] GraphManager::GraphManager: id: 
+[hesiod] [12:59:44] [---T---] json_from_file: JSON successfully loaded from /tmp/599-memory-primary/noise-512-existing-2/fixture.hsd
+[hesiod] [12:59:44] [---T---] GraphManager::json_from
+[hesiod] [12:59:44] [---T---] GraphManager::clear
+[gnode-] [12:59:44] [---T---] GraphWorker::cancel: graph all
+[hesiod] [12:59:44] [---T---] GraphConfig::GraphConfig
+[hesiod] [12:59:44] [---D---] 
+GraphConfig
+  Shape          : 1024 x 1024
+  Aspect ratio   : 1
+  Tiling         : 4 x 4
+  Overlap        : 0.5
+  Tile shape     : 256 x 256
+  Halo           : 128
+
+  Storage mode   : VA_DISK_LRU_FULL
+
+  Compute modes
+    CPU           : VA_DISTRIBUTED (trim=0)
+    GPU           : VA_SINGLE_ARRAY (trim=0)
+    Single array  : VA_SINGLE_ARRAY (trim=0)
+
+[hesiod] [12:59:44] [---T---] GraphNode::GraphNode: graph
+[hesiod] [12:59:44] [---T---] GraphManager::add_graph_node: graph
+[hesiod] [12:59:44] [---T---] GraphNode::json_from, graph graph
+[hesiod] [12:59:44] [---T---] GraphNode::json_from: GraphConfig override
+[hesiod] [12:59:44] [---T---] BaseNode::BaseNode, label: White
+[hesiod] [12:59:44] [---T---] setup node White
+[hesiod] [12:59:44] [---T---] setup_post_process_heightmap_attributes: [White]/[]
+[hesiod] [12:59:44] [---T---] BaseNode::update_attributes_tool_tip
+[hesiod] [12:59:44] [---T---] GraphNode::add_node: id = 1
+[hesiod] [12:59:44] [---T---] GraphNode::stop_update
+[hesiod] [12:59:44] [---T---] BaseNode::BaseNode, label: ColorizeGradient
+[hesiod] [12:59:44] [---T---] setup node ColorizeGradient
+[hesiod] [12:59:44] [---T---] BaseNode::update_attributes_tool_tip
+[hesiod] [12:59:44] [---T---] GraphNode::add_node: id = 2
+[hesiod] [12:59:44] [---T---] GraphNode::stop_update
+[hesiod] [12:59:44] [---T---] BaseNode::BaseNode, label: ExportAsset
+[hesiod] [12:59:44] [---T---] setup node ExportAsset
+[hesiod] [12:59:44] [---T---] BaseNode::update_attributes_tool_tip
+[hesiod] [12:59:44] [---T---] GraphNode::add_node: id = 3
+[hesiod] [12:59:44] [---T---] GraphNode::stop_update
+[hesiod] [12:59:44] [---T---] GraphNode::auto_bind_ports: graph (nodes=3)
+[hesiod] [12:59:44] [---T---] GraphManager::update()
+[hesiod] [12:59:44] [---T---] GraphNode::pull_inputs_from_parent: graph (0 inputs)
+[hesiod] [12:59:44] [---T---] GraphNode::update
+[gnode-] [12:59:44] [---T---] GraphWorker::request: graph 'graph' (all=true, 0 nodes)
+[gnode-] [12:59:44] [---T---] GraphWorker::finish: flushing 1 queued jobs
+hmap [info ] [openmp.cpp              :33] OpenMP enabled
+hmap [info ] [openmp.cpp              :36] Version: 202111
+hmap [info ] [openmp.cpp              :39] Num processors: 24
+hmap [info ] [openmp.cpp              :42] Max threads: 1
+hmap [info ] [openmp.cpp              :45] Dynamic threads: OFF
+hmap [info ] [openmp.cpp              :48] Nested parallelism: OFF
+hmap [info ] [openmp.cpp              :55] Actual threads in parallel region: 1
+[gnode-] [12:59:44] [---T---] Graph::update_parallel: updating node: White(1)
+[hesiod] [12:59:44] [---T---] computing node [White]/[1]
+[hesiod] [12:59:44] [---T---] post_apply_enveloppe: [White]/[1]
+[hesiod] [12:59:44] [---T---] post_process_heightmap: [White]/[1]
+[gnode-] [12:59:44] [---T---] Graph::update_parallel: updating node: ColorizeGradient(2)
+[hesiod] [12:59:44] [---T---] computing node [ColorizeGradient]/[2]
+[gnode-] [12:59:44] [---T---] Graph::update_parallel: updating node: ExportAsset(3)
+[hesiod] [12:59:44] [---T---] computing node [ExportAsset]/[3]
+[hesiod] [12:59:44] [---T---] compute_export_asset_node: [ExportAsset]/[3]: export path = exports/result.
+hmap [trace] [export_asset.cpp        :343] exporting asset, format [GL Transmission Format v. 2 (binary) - *.glb] aka [glb2]
+hmap [trace] [export_asset.cpp        :276] remeshing (Delaunay)
+[hesiod] [12:59:45] [---T---] GraphNode::handle_inner_update_finished: id = graph
+[hesiod] [12:59:45] [---T---] GraphNode::push_outputs_to_parent: graph (0 outputs)

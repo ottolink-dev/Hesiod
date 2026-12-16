@@ -3,10 +3,12 @@
  * this software. */
 #include "highmap/colorize.hpp"
 #include "highmap/export.hpp"
+#include "highmap/export/stream_asset.hpp"
 #include "highmap/gradient.hpp"
 #include "highmap/texture.hpp"
 #include "highmap/transform.hpp"
 #include "highmap/virtual_array/virtual_texture.hpp"
+#include <stdexcept>
 
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/model/nodes/attributes.hpp"
@@ -35,6 +37,7 @@ constexpr const char *A_PATTERN           = "pattern";
 constexpr const char *A_AUTO_EXPORT       = "auto_export";
 constexpr const char *A_EXPORT_FORMAT     = "export_format";
 constexpr const char *A_MESH_TYPE         = "mesh_type";
+constexpr const char *A_STREAM_EXPORT     = "stream_export";
 constexpr const char *A_MAX_ERROR         = "max_error";
 constexpr const char *A_ELEVATION_SCALING = "elevation_scaling";
 constexpr const char *A_DETAIL_SCALING    = "detail_scaling";
@@ -77,6 +80,7 @@ void setup_export_asset_node(BaseNode &node)
   node.set_current_category("Mesh Parameters");
   add_enum(node, A_EXPORT_FORMAT, "Export Format:", export_format_map, "GL Transmission Format v. 2 (binary) - *.glb");
   add_enum(node, A_MESH_TYPE, "Mesh Type:", mesh_type_map, "triangles");
+  add_bool(node, A_STREAM_EXPORT, "Stream Optimized GLB (No Mask)", false);
   add_float(node, A_MAX_ERROR, "Max Error", 5e-4f, 0.f, 0.01f);
   add_float(node, A_ELEVATION_SCALING, "Elevation Scale", 0.2f, 0.f, 1.f);
   add_bool(node, A_FIT_BOUNDARIES, "Fit Boundaries", false);
@@ -148,6 +152,35 @@ void compute_export_asset_node(BaseNode &node)
                        export_path.string());
 
   const std::string fname = export_path.string();
+
+  if (node.val<bool>(A_STREAM_EXPORT))
+  {
+    if (export_format != hmap::GLB2 || mesh_type != hmap::TRI_OPTIMIZED || p_mask)
+      throw std::invalid_argument(
+          "Streaming export requires optimized triangles, GLB2 format and no mask");
+
+    HSD_PROFILE_ZONE("ExportAsset::streamed_export");
+    hmap::StreamAssetOptions options;
+    options.epsilon         = max_error;
+    options.elevation_scale = elev_scale;
+    options.fit_boundaries  = fit_boundaries;
+    options.flip_x          = flip_x;
+    options.flip_y          = flip_y;
+    const auto stats        = hmap::export_asset_streamed_bundle(*p_elev,
+                                                          fname + ".glb",
+                                                          p_color,
+                                                          p_nmap,
+                                                          options,
+                                                          detail_scale,
+                                                          blending_method);
+    Logger::log()->debug("ExportAsset streamed: vertices={}, triangles={}, "
+                         "sample_checks={}, max_height_error={}",
+                         stats.vertices,
+                         stats.triangles,
+                         stats.samples_checked,
+                         stats.max_surface_error);
+    return;
+  }
 
   // --- Convert elevation
 

@@ -45,7 +45,7 @@ jobs:
           persist-credentials: false
       - name: Install native dependencies
         run: >-
-          brew install cmake ninja qt spdlog nlohmann-json glm assimp opencv
+          brew install cmake ninja qt spdlog nlohmann-json glm assimp opencv libpng
           fftw gsl libomp openexr libtiff zstd glfw opencl-headers
           opencl-clhpp-headers
       - name: Build ARM64 application
