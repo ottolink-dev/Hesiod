@@ -25,6 +25,7 @@
 #include "hesiod/gui/undo/change_node_attribute_command.hpp"
 #include "hesiod/gui/undo/undo_manager.hpp"
 #include "hesiod/gui/widgets/dialogs/documentation_popup.hpp"
+#include "hesiod/gui/widgets/node_widgets/export_actions_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_attributes_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/properties_panel_design.hpp"
 #include "hesiod/gui/widgets/node_widgets/properties_panel_header.hpp"
@@ -443,6 +444,13 @@ void NodeAttributesWidget::setup_layout()
 
     main_layout->addWidget(preset_combo);
   }
+
+  // --- export nodes: the export itself, where it goes and its resolution
+  if (p_node->get_node_type().starts_with("Export"))
+    main_layout->addWidget(new ExportActionsWidget(this->p_graph_node,
+                                                   this->node_id,
+                                                   this->p_graph_node_widget,
+                                                   this));
 
   // --- position pickers (XY canvases) take the shape of the domain: a 2:1
   // graph gets a 2:1 plane, so a point sits where it will in the terrain

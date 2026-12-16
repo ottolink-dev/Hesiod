@@ -75,6 +75,11 @@ std::filesystem::path insert_before_basename(const std::filesystem::path &origin
 std::filesystem::path insert_before_extension(const std::filesystem::path &original_path,
                                               const std::string           &insert_str);
 
+// a relative export folder is taken from the project's folder (Documents/Hesiod
+// exports while unsaved), never the working directory: the macOS bundle runs in
+// a hidden runtime folder and an installed Windows app may not be writable
+std::filesystem::path resolve_export_directory(const std::filesystem::path &dir);
+
 std::filesystem::path make_unique_filename(
     const std::filesystem::path                        &output_directory,
     std::string                                         filename,

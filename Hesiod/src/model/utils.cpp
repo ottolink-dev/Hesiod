@@ -8,8 +8,11 @@
 #include <sstream>
 #include <unordered_map>
 
+#include <QStandardPaths>
+
 #include "nlohmann/json.hpp"
 
+#include "hesiod/app/bundle_runtime.hpp"
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
@@ -232,11 +235,34 @@ bool json_to_file(const nlohmann::json &json,
   return true;
 }
 
+fs::path resolve_export_directory(const fs::path &dir)
+{
+  if (dir.is_absolute())
+    return dir;
+
+  if (HSD_CTX.project_model && !HSD_CTX.project_model->get_path().empty())
+    return HSD_CTX.project_model->get_path().parent_path() / dir;
+
+  // command line (no project UI): where the command was run from
+  auto *app = static_cast<HesiodApplication *>(QCoreApplication::instance());
+  if (!app->get_project_ui_ref())
+    return fs::path(resolve_launch_path(dir.string()));
+
+  const QString docs = QStandardPaths::writableLocation(
+      QStandardPaths::DocumentsLocation);
+  return fs::path(docs.toStdWString()) / "Hesiod exports" / dir;
+}
+
 fs::path make_unique_filename(
-    const fs::path                                     &output_directory,
+    const fs::path                                     &output_directory_in,
     std::string                                         filename,
     const std::unordered_map<std::string, std::string> &replacements)
 {
+  // an export to a folder that does not exist yet would fail without a word
+  const fs::path  output_directory = resolve_export_directory(output_directory_in);
+  std::error_code ec;
+  fs::create_directories(output_directory, ec);
+
   // Apply user-defined replacements.
   for (const auto &[placeholder, value] : replacements)
   {

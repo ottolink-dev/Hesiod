@@ -4,8 +4,10 @@
 #include <QLabel>
 #include <QPushButton>
 
+#include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/gui/widgets/graph/data_preview.hpp"
 #include "hesiod/gui/widgets/graph/graph_node_widget.hpp"
+#include "hesiod/gui/widgets/node_widgets/export_actions_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_widget.hpp"
 #include "hesiod/gui/widgets/utils/gui_utils.hpp"
 #include "hesiod/logger.hpp"
@@ -22,22 +24,14 @@ ExportNodeWidget::ExportNodeWidget(std::weak_ptr<BaseNode>   model,
   Logger::log()->trace("ExportNodeWidget::ExportNodeWidget");
 
   // add export button
-  QPushButton *button = new QPushButton("Export!", this);
+  QPushButton *button = new QPushButton(HSD_ICON("export"), "Export", this);
+  button->setToolTip("Write the file now. Where it goes and the resolution are in the "
+                     "node's settings.");
   this->layout->addWidget(button);
 
   this->connect(button,
-                &QPushButton::pressed,
-                [this]()
-                {
-                  if (auto m = this->model.lock())
-                  {
-                    // bypass 'auto_export' attribute
-                    bool auto_export = m->val<bool>("auto_export");
-                    m->set_value<bool>("auto_export", true);
-                    m->compute();
-                    m->set_value<bool>("auto_export", auto_export);
-                  }
-                });
+                &QPushButton::clicked,
+                [this]() { export_node_now(this->model); });
 }
 
 } // namespace hesiod
