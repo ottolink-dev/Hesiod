@@ -98,18 +98,18 @@ void compute_jagged_node(BaseNode &node)
 
   // --- Parameters
 
-  const auto     kw            = node.val_wavenumber(A_KW);
-  const auto     amp           = node.val<float>(A_AMP);
-  const uint32_t seed          = static_cast<uint32_t>(node.val<int>(A_SEED));
-  const auto     jitter        = glm::vec2(node.val<float>(A_JITTER_X), node.val<float>(A_JITTER_Y));
-  const auto     gamma         = node.val<float>(A_GAMMA);
-  const auto     angle         = node.val<float>(A_ANGLE);
-  const auto     stretch       = node.val<float>(A_STRETCH);
-  const auto     octaves       = node.val<int>(A_OCTAVES);
-  const auto     persistence   = node.val<float>(A_PERSISTENCE);
-  const auto     lacunarity    = node.val<float>(A_LACUNARITY);
-  const auto     stretch_decay = node.val<float>(A_STRETCH_DECAY);
-  const auto     switch_kx_ky  = node.val<bool>(A_SWITCH_KX_KY);
+  const auto     kw   = node.val_wavenumber(A_KW);
+  const auto     amp  = node.val<float>(A_AMP);
+  const uint32_t seed = static_cast<uint32_t>(node.val<int>(A_SEED));
+  const auto jitter = glm::vec2(node.val<float>(A_JITTER_X), node.val<float>(A_JITTER_Y));
+  const auto gamma  = node.val<float>(A_GAMMA);
+  const auto angle  = node.val<float>(A_ANGLE);
+  const auto stretch       = node.val<float>(A_STRETCH);
+  const auto octaves       = node.val<int>(A_OCTAVES);
+  const auto persistence   = node.val<float>(A_PERSISTENCE);
+  const auto lacunarity    = node.val<float>(A_LACUNARITY);
+  const auto stretch_decay = node.val<float>(A_STRETCH_DECAY);
+  const auto switch_kx_ky  = node.val<bool>(A_SWITCH_KX_KY);
 
   // --- Prepare mask
 
