@@ -239,7 +239,7 @@ void compute_snowpack_node(BaseNode &node)
 
         *p_arrays_out[0] = *pa_z + *pa_snow;
 
-        hmap::Texture tex = hmap::snowpack_colorize(
+        hmap::Texture tex = hmap::snow_colorize(
             *pa_z,
             *pa_snow,
             *pa_mask,

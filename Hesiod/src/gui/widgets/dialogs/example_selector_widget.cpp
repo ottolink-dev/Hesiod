@@ -98,8 +98,7 @@ ExampleSelectorDialog::ExampleSelectorDialog(const QString &examples_path,
   Logger::log()->trace("ExampleSelectorDialog::ExampleSelectorDialog");
 
   this->setWindowTitle("Hesiod");
-  this->setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint |
-                       Qt::NoDropShadowWindowHint);
+  this->setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint);
   this->setModal(true);
   this->setAttribute(Qt::WA_TranslucentBackground);
   this->setFont(meta::qt::ui_font(13));

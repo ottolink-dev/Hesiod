@@ -168,8 +168,7 @@ MessageDialog::MessageDialog(QWidget       *parent,
 
   this->setObjectName("hsdMessage");
   this->setWindowTitle(title);
-  this->setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint |
-                       Qt::NoDropShadowWindowHint);
+  this->setWindowFlags(Qt::Dialog | Qt::FramelessWindowHint | Qt::NoDropShadowWindowHint);
   this->setAttribute(Qt::WA_TranslucentBackground);
   this->setModal(true);
 
