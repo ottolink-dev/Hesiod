@@ -1,0 +1,44 @@
+Running main() from /home/barrulus/dev/Hesiod-783/output/validation/googletest/googletest/src/gtest_main.cc
+[==========] Running 14 tests from 1 test suite.
+[----------] Global test environment set-up.
+[----------] 14 tests from Quilting
+[ RUN      ] Quilting.InvalidParametersReturnEmptyArray
+hmap [warn ] [quilting.cpp            :183] Invalid array shape (0, 16): dimensions must be positive
+hmap [warn ] [quilting.cpp            :184] Invalid array shape (0, 2): dimensions must be positive
+hmap [warn ] [quilting.cpp            :188] Array is empty or uninitialized (shape: 0x0, buffer size: 0)
+hmap [warn ] [quilting.cpp            :382] Array is empty or uninitialized (shape: 0x0, buffer size: 0)
+hmap [warn ] [quilting.cpp            :486] Array is empty or uninitialized (shape: 0x0, buffer size: 0)
+[       OK ] Quilting.InvalidParametersReturnEmptyArray (1 ms)
+[ RUN      ] Quilting.BasicQuiltingAndShape
+[       OK ] Quilting.BasicQuiltingAndShape (19 ms)
+[ RUN      ] Quilting.SecondaryArrays
+[       OK ] Quilting.SecondaryArrays (5 ms)
+[ RUN      ] Quilting.QuiltingBlend
+[       OK ] Quilting.QuiltingBlend (22 ms)
+[ RUN      ] Quilting.QuiltingExpand
+[       OK ] Quilting.QuiltingExpand (50 ms)
+[ RUN      ] Quilting.QuiltingShuffle
+[       OK ] Quilting.QuiltingShuffle (3 ms)
+[ RUN      ] Quilting.FindVerticalCutPathOptimality
+[       OK ] Quilting.FindVerticalCutPathOptimality (0 ms)
+[ RUN      ] Quilting.ZeroOverlapQuilting
+[       OK ] Quilting.ZeroOverlapQuilting (1 ms)
+[ RUN      ] Quilting.SecondaryChannelsShareGuideSeamsAndTransforms
+[       OK ] Quilting.SecondaryChannelsShareGuideSeamsAndTransforms (295 ms)
+[ RUN      ] Quilting.SecondaryAliasesAreNotOverwrittenUntilAllSourcesAreConsumed
+[       OK ] Quilting.SecondaryAliasesAreNotOverwrittenUntilAllSourcesAreConsumed (19 ms)
+[ RUN      ] Quilting.ExpandAndShufflePreserveSecondaryChannelAlignment
+[       OK ] Quilting.ExpandAndShufflePreserveSecondaryChannelAlignment (17 ms)
+[ RUN      ] Quilting.MismatchedSecondaryShapesReturnEmptyWithoutMutation
+hmap [warn ] [quilting.cpp            :197] Array shape mismatch: lhs is (48, 32) [size: 1536], rhs is (32, 32) [size: 1024]
+hmap [warn ] [quilting.cpp            :197] Array shape mismatch: lhs is (32, 32) [size: 1024], rhs is (48, 32) [size: 1536]
+[       OK ] Quilting.MismatchedSecondaryShapesReturnEmptyWithoutMutation (1 ms)
+[ RUN      ] Quilting.RandomPatchSecondaryOwnershipPreservesSources
+[       OK ] Quilting.RandomPatchSecondaryOwnershipPreservesSources (13 ms)
+[ RUN      ] Quilting.SubpixelSmoothingRadiusProducesFiniteSeams
+[       OK ] Quilting.SubpixelSmoothingRadiusProducesFiniteSeams (1 ms)
+[----------] 14 tests from Quilting (453 ms total)
+
+[----------] Global test environment tear-down
+[==========] 14 tests from 1 test suite ran. (453 ms total)
+[  PASSED  ] 14 tests.

@@ -1,0 +1,154 @@
+{
+  "tests": 12,
+  "failures": 0,
+  "disabled": 0,
+  "errors": 0,
+  "timestamp": "2026-12-18T19:04:00Z",
+  "time": "0.043s",
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "RectangularAndSquare\/ExportAssetGeometry",
+      "tests": 12,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-12-18T19:04:00Z",
+      "time": "0.043s",
+      "testsuite": [
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/0",
+          "value_param": "(0, false, false)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0.001s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        },
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/1",
+          "value_param": "(0, false, true)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0.006s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        },
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/2",
+          "value_param": "(0, true, false)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0.001s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        },
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/3",
+          "value_param": "(0, true, true)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0.006s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        },
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/4",
+          "value_param": "(1, false, false)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0.001s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        },
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/5",
+          "value_param": "(1, false, true)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0.006s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        },
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/6",
+          "value_param": "(1, true, false)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0.001s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        },
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/7",
+          "value_param": "(1, true, true)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0.006s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        },
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/8",
+          "value_param": "(2, false, false)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        },
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/9",
+          "value_param": "(2, false, true)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0.005s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        },
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/10",
+          "value_param": "(2, true, false)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        },
+        {
+          "name": "PreservesHeightsOrientationAndUVs\/11",
+          "value_param": "(2, true, true)",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset_geometry.cpp",
+          "line": 187,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:04:00Z",
+          "time": "0.004s",
+          "classname": "RectangularAndSquare\/ExportAssetGeometry"
+        }
+      ]
+    }
+  ]
+}

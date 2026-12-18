@@ -1,0 +1,82 @@
+{
+  "tests": 6,
+  "failures": 0,
+  "disabled": 0,
+  "errors": 0,
+  "timestamp": "2026-12-18T19:03:53Z",
+  "time": "0.008s",
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "ExportAsset",
+      "tests": 6,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-12-18T19:03:53Z",
+      "time": "0.008s",
+      "testsuite": [
+        {
+          "name": "TriOptimizedExportsWithoutCrash",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset.cpp",
+          "line": 15,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:03:53Z",
+          "time": "0.001s",
+          "classname": "ExportAsset"
+        },
+        {
+          "name": "TriExportsWithoutCrash",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset.cpp",
+          "line": 41,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:03:53Z",
+          "time": "0s",
+          "classname": "ExportAsset"
+        },
+        {
+          "name": "TriFitBoundariesCoordinates",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset.cpp",
+          "line": 67,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:03:53Z",
+          "time": "0.001s",
+          "classname": "ExportAsset"
+        },
+        {
+          "name": "TriOptimizedFitBoundariesCoordinates",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset.cpp",
+          "line": 139,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:03:53Z",
+          "time": "0s",
+          "classname": "ExportAsset"
+        },
+        {
+          "name": "MaskedFitBoundariesCoordinates",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset.cpp",
+          "line": 212,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:03:53Z",
+          "time": "0.003s",
+          "classname": "ExportAsset"
+        },
+        {
+          "name": "MasksWithoutTrianglesAreRejectedBeforeCreatingAnyOutput",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_export_asset.cpp",
+          "line": 283,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-18T19:03:53Z",
+          "time": "0s",
+          "classname": "ExportAsset"
+        }
+      ]
+    }
+  ]
+}

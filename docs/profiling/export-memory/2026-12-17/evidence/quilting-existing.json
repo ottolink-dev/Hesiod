@@ -1,0 +1,162 @@
+{
+  "tests": 14,
+  "failures": 0,
+  "disabled": 0,
+  "errors": 0,
+  "timestamp": "2026-12-17T00:01:17Z",
+  "time": "0.453s",
+  "name": "AllTests",
+  "testsuites": [
+    {
+      "name": "Quilting",
+      "tests": 14,
+      "failures": 0,
+      "disabled": 0,
+      "errors": 0,
+      "timestamp": "2026-12-17T00:01:17Z",
+      "time": "0.453s",
+      "testsuite": [
+        {
+          "name": "InvalidParametersReturnEmptyArray",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 27,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.001s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "BasicQuiltingAndShape",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 48,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.019s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "SecondaryArrays",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 73,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.005s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "QuiltingBlend",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 95,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.022s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "QuiltingExpand",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 109,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.05s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "QuiltingShuffle",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 122,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.003s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "FindVerticalCutPathOptimality",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 135,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "ZeroOverlapQuilting",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 160,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.001s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "SecondaryChannelsShareGuideSeamsAndTransforms",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 172,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.295s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "SecondaryAliasesAreNotOverwrittenUntilAllSourcesAreConsumed",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 220,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.019s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "ExpandAndShufflePreserveSecondaryChannelAlignment",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 257,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.017s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "MismatchedSecondaryShapesReturnEmptyWithoutMutation",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 301,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.001s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "RandomPatchSecondaryOwnershipPreservesSources",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 330,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.013s",
+          "classname": "Quilting"
+        },
+        {
+          "name": "SubpixelSmoothingRadiusProducesFiniteSeams",
+          "file": "\/tmp\/hesiod-599-streaming\/external\/HighMap\/tests\/src\/test_quilting.cpp",
+          "line": 366,
+          "status": "RUN",
+          "result": "COMPLETED",
+          "timestamp": "2026-12-17T00:01:17Z",
+          "time": "0.001s",
+          "classname": "Quilting"
+        }
+      ]
+    }
+  ]
+}
