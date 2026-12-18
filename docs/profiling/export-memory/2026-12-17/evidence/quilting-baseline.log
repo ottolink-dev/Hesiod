@@ -1,0 +1,2123 @@
+Running main() from /home/barrulus/dev/Hesiod-783/output/validation/googletest/googletest/src/gtest_main.cc
+[==========] Running 42 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from QuiltingCoverageCompatibility
+[ RUN      ] QuiltingCoverageCompatibility.RetainsAlreadyCoveringLegacyTileCounts
+[       OK ] QuiltingCoverageCompatibility.RetainsAlreadyCoveringLegacyTileCounts (54 ms)
+[----------] 1 test from QuiltingCoverageCompatibility (54 ms total)
+
+[----------] 1 test from QuiltingCoverage
+[ RUN      ] QuiltingCoverage.BlendUsesOverlapClampedToSmallestSource
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (37, 25)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+[  FAILED  ] QuiltingCoverage.BlendUsesOverlapClampedToSmallestSource (0 ms)
+[----------] 1 test from QuiltingCoverage (0 ms total)
+
+[----------] 40 tests from Rectangular/QuiltingCoverage
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/0
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (48, 40)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (48, 40)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (72, 56)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (72, 56)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/0, where GetParam() = (0, 0, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/1
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (48, 40)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (48, 40)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (72, 56)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (72, 56)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/1, where GetParam() = (0, 0, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/2
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (48, 40)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (48, 40)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (72, 56)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (72, 56)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/2, where GetParam() = (0, 0.01, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/3
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (36, 24)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (48, 40)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (48, 40)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (72, 56)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (72, 56)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/3, where GetParam() = (0, 0.01, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/4
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (50, 41)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (50, 41)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (74, 57)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (74, 57)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/4, where GetParam() = (0, 0.2, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/5
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (38, 25)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (50, 41)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (50, 41)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (74, 57)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 74, 0, 58] for array shape (74, 57)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <4A-00 00-00 3A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/5, where GetParam() = (0, 0.2, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/6
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (54, 44)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (54, 44)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/6, where GetParam() = (0, 0.5, false) (7 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/7
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 37, 0, 29] for array shape (42, 28)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <25-00 00-00 1D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (54, 44)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 55, 0, 43] for array shape (54, 44)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <37-00 00-00 2B-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/7, where GetParam() = (0, 0.5, true) (7 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/8
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/8 (11 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/9
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/9 (10 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/10
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (40, 48)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (40, 48)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (56, 72)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (56, 72)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/10, where GetParam() = (1, 0, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/11
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (40, 48)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (40, 48)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (56, 72)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (56, 72)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/11, where GetParam() = (1, 0, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/12
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (40, 48)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (40, 48)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (56, 72)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (56, 72)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/12, where GetParam() = (1, 0.01, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/13
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (24, 36)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (40, 48)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (40, 48)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (56, 72)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (56, 72)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/13, where GetParam() = (1, 0.01, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/14
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (41, 50)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (41, 50)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (57, 74)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (57, 74)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/14, where GetParam() = (1, 0.2, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/15
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (25, 38)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (41, 50)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (41, 50)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (57, 74)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 58, 0, 74] for array shape (57, 74)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <3A-00 00-00 4A-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/15, where GetParam() = (1, 0.2, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/16
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (44, 54)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (44, 54)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/16, where GetParam() = (1, 0.5, false) (91 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/17
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 29, 0, 37] for array shape (28, 42)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1D-00 00-00 25-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (44, 54)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 43, 0, 55] for array shape (44, 54)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <2B-00 00-00 37-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/17, where GetParam() = (1, 0.5, true) (6 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/18
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/18 (13 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/19
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/19 (13 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/20
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (48, 32)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (48, 32)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/20, where GetParam() = (2, 0, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/21
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (48, 32)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (48, 32)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/21, where GetParam() = (2, 0, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/22
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (48, 32)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (48, 32)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/22, where GetParam() = (2, 0.01, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/23
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (48, 32)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (48, 32)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/23, where GetParam() = (2, 0.01, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/24
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (50, 33)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (50, 33)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/24, where GetParam() = (2, 0.2, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/25
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (50, 33)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 54, 0, 36] for array shape (50, 33)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <36-00 00-00 24-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/25, where GetParam() = (2, 0.2, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/26
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/26 (6 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/27
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/27 (5 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/28
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/28 (7 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/29
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/29 (7 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/30
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (24, 16)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (24, 16)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/30, where GetParam() = (3, 0, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/31
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (24, 16)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (24, 16)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/31, where GetParam() = (3, 0, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/32
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (24, 16)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (24, 16)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/32, where GetParam() = (3, 0.01, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/33
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 13, 0, 9] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <0D-00 00-00 09-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (12, 8)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (12, 8)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (24, 16)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (24, 16)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/33, where GetParam() = (3, 0.01, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/34
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/34, where GetParam() = (3, 0.2, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/35
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/35, where GetParam() = (3, 0.2, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/36
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/36, where GetParam() = (3, 0.5, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/37
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/37, where GetParam() = (3, 0.5, true) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/38
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/38, where GetParam() = (3, 2, false) (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/39
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 19, 0, 13] for array shape (13, 9)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <13-00 00-00 0D-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=1.5 keep=false
+
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+hmap [warn ] [methods.cpp             :124] Invalid slice [0, 26, 0, 18] for array shape (25, 17)
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:21: Failure
+Expected equality of these values:
+  array.shape
+    Which is: 8-byte object <00-00 00-00 00-00 00-00>
+  shape
+    Which is: 8-byte object <1A-00 00-00 12-00 00-00>
+Google Test trace:
+/tmp/hesiod-599-streaming/external/HighMap/tests/src/test_quilting_coverage.cpp:57: ratio=2 keep=false
+
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/39, where GetParam() = (3, 2, true) (0 ms)
+[----------] 40 tests from Rectangular/QuiltingCoverage (193 ms total)
+
+[----------] Global test environment tear-down
+[==========] 42 tests from 3 test suites ran. (248 ms total)
+[  PASSED  ] 9 tests.
+[  FAILED  ] 33 tests, listed below:
+[  FAILED  ] QuiltingCoverage.BlendUsesOverlapClampedToSmallestSource
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/0, where GetParam() = (0, 0, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/1, where GetParam() = (0, 0, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/2, where GetParam() = (0, 0.01, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/3, where GetParam() = (0, 0.01, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/4, where GetParam() = (0, 0.2, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/5, where GetParam() = (0, 0.2, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/6, where GetParam() = (0, 0.5, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/7, where GetParam() = (0, 0.5, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/10, where GetParam() = (1, 0, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/11, where GetParam() = (1, 0, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/12, where GetParam() = (1, 0.01, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/13, where GetParam() = (1, 0.01, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/14, where GetParam() = (1, 0.2, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/15, where GetParam() = (1, 0.2, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/16, where GetParam() = (1, 0.5, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/17, where GetParam() = (1, 0.5, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/20, where GetParam() = (2, 0, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/21, where GetParam() = (2, 0, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/22, where GetParam() = (2, 0.01, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/23, where GetParam() = (2, 0.01, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/24, where GetParam() = (2, 0.2, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/25, where GetParam() = (2, 0.2, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/30, where GetParam() = (3, 0, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/31, where GetParam() = (3, 0, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/32, where GetParam() = (3, 0.01, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/33, where GetParam() = (3, 0.01, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/34, where GetParam() = (3, 0.2, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/35, where GetParam() = (3, 0.2, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/36, where GetParam() = (3, 0.5, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/37, where GetParam() = (3, 0.5, true)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/38, where GetParam() = (3, 2, false)
+[  FAILED  ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/39, where GetParam() = (3, 2, true)
+
+33 FAILED TESTS

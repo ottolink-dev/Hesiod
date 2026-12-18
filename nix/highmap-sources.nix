@@ -1,6 +1,13 @@
 # Sources used by HighMap FetchContent. Keep revisions aligned with its
 # external/*.cmake files; branch-based dependencies are pinned here as well.
 { fetchFromGitHub }: {
+  highmap_assimp = fetchFromGitHub {
+    owner = "assimp";
+    repo = "assimp";
+    rev = "392a658f9c271be965271f45e7521a1b80ea4392";
+    hash = "sha256-QWBi1pl5C76UtPhB6SmFipm9oEdnfhELMT3MqfV6oxg=";
+  };
+
   dkm = fetchFromGitHub {
     owner = "genbattle";
     repo = "dkm";

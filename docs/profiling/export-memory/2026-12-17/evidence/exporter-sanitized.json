@@ -1,0 +1,2130 @@
+[
+  {
+    "case": "0-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "0-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "0-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "0-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "0-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "0-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "0-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "0-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "0-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "0-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "0-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "0-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "0-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "0-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "1-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "1-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "1-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "1-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "1-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "1-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "1-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "1-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "1-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "1-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "1-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "1-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "1-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "1-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "2-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "2-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "2-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "2-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "2-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "2-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "2-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "2-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "2-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "2-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "2-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "2-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "2-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "2-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "3-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "3-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "3-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "3-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "3-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "3-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "3-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "3-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "3-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "3-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "3-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "3-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "3-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "3-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "4-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "4-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "4-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "4-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "4-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "4-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "4-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "4-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "4-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "4-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "4-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "4-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "4-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "4-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "5-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "5-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "5-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "5-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "5-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "5-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "5-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "5-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "5-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "5-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "5-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "5-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "5-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "5-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "6-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "6-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "6-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "6-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "6-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "6-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "6-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "6-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "6-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "6-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "6-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "6-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "6-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "6-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "7-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "7-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "7-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "7-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "7-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "7-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "7-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "7-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "7-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "7-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "7-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "7-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "7-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "7-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "8-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "8-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "8-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "8-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "8-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "8-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "8-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "8-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "8-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "8-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "8-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "8-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "8-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "8-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "9-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "9-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "9-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "9-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "9-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "9-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "9-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "9-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "9-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "9-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "9-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "9-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "9-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "9-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "10-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "10-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "10-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "10-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "10-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "10-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "10-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "10-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "10-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "10-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "10-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "10-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "10-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "10-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "11-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "11-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "11-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "11-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "11-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "11-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "11-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "11-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "11-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "11-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "11-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "11-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "11-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "11-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "12-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "12-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "12-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "12-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "12-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "12-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "12-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "12-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "12-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "12-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "12-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "12-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "12-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "12-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "13-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "13-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "13-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "13-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "13-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "13-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "13-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "13-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "13-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "13-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "13-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "13-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "13-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "13-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "14-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "14-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "14-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "14-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "14-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "14-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "14-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "14-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "14-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "14-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "14-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "14-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "14-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "14-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "15-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "15-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "15-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "15-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "15-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "15-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "15-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "15-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "15-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "15-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "15-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "15-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "15-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "15-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "16-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "16-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "16-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "16-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "16-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "16-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "16-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "16-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "16-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "16-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "16-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "16-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "16-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "16-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "17-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "17-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "17-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "17-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "17-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "17-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "17-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "17-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "17-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "17-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "17-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "17-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "17-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "17-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "18-unmasked-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "18-unmasked-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "18-optimized-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "18-optimized-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "18-empty-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "18-empty-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "18-isolated-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "18-isolated-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": false
+    },
+    "passed": true
+  },
+  {
+    "case": "18-sparse-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "18-sparse-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "18-holes-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "18-holes-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "18-dense-0",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  },
+  {
+    "case": "18-dense-1",
+    "exit": 0,
+    "snapshot": {
+      "exported": true
+    },
+    "passed": true
+  }
+]

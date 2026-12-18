@@ -1,0 +1,99 @@
+Running main() from /home/barrulus/dev/Hesiod-783/output/validation/googletest/googletest/src/gtest_main.cc
+[==========] Running 42 tests from 3 test suites.
+[----------] Global test environment set-up.
+[----------] 1 test from QuiltingCoverageCompatibility
+[ RUN      ] QuiltingCoverageCompatibility.RetainsAlreadyCoveringLegacyTileCounts
+[       OK ] QuiltingCoverageCompatibility.RetainsAlreadyCoveringLegacyTileCounts (40 ms)
+[----------] 1 test from QuiltingCoverageCompatibility (40 ms total)
+
+[----------] 1 test from QuiltingCoverage
+[ RUN      ] QuiltingCoverage.BlendUsesOverlapClampedToSmallestSource
+[       OK ] QuiltingCoverage.BlendUsesOverlapClampedToSmallestSource (0 ms)
+[----------] 1 test from QuiltingCoverage (0 ms total)
+
+[----------] 40 tests from Rectangular/QuiltingCoverage
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/0
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/0 (2 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/1
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/1 (2 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/2
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/2 (2 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/3
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/3 (2 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/4
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/4 (2 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/5
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/5 (2 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/6
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/6 (67 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/7
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/7 (11 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/8
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/8 (56 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/9
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/9 (18 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/10
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/10 (2 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/11
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/11 (2 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/12
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/12 (1 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/13
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/13 (1 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/14
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/14 (2 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/15
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/15 (2 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/16
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/16 (27 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/17
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/17 (10 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/18
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/18 (17 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/19
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/19 (16 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/20
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/20 (1 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/21
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/21 (1 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/22
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/22 (1 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/23
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/23 (1 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/24
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/24 (1 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/25
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/25 (2 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/26
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/26 (22 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/27
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/27 (7 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/28
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/28 (13 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/29
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/29 (13 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/30
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/30 (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/31
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/31 (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/32
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/32 (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/33
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/33 (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/34
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/34 (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/35
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/35 (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/36
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/36 (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/37
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/37 (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/38
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/38 (0 ms)
+[ RUN      ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/39
+[       OK ] Rectangular/QuiltingCoverage.WrappersCoverRequestedCropAndSecondaryChannels/39 (0 ms)
+[----------] 40 tests from Rectangular/QuiltingCoverage (326 ms total)
+
+[----------] Global test environment tear-down
+[==========] 42 tests from 3 test suites ran. (367 ms total)
+[  PASSED  ] 42 tests.
