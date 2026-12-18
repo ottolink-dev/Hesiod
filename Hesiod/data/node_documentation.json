@@ -173,6 +173,15 @@
                     "post_saturate"
                 ],
                 "name": "Abrasion & Repose"
+            },
+            {
+                "keys": [
+                    "coloring",
+                    "sand_color",
+                    "ground_color",
+                    "coverage_depth"
+                ],
+                "name": "Color View"
             }
         ],
         "parameters": {
@@ -187,6 +196,24 @@
                 "key": "coarse_fraction",
                 "label": "Coarse Fraction",
                 "type": "Float"
+            },
+            "coloring": {
+                "description": "Color view mode for the output texture: Sand Cover, Sand Depth, or Processes.",
+                "key": "coloring",
+                "label": "Coloring",
+                "type": "Enumeration"
+            },
+            "coverage_depth": {
+                "description": "Sand thickness at which the sand cover mask reaches full opacity.",
+                "key": "coverage_depth",
+                "label": "Full Cover Depth",
+                "type": "Float"
+            },
+            "ground_color": {
+                "description": "Color used for bare bedrock in the color view texture.",
+                "key": "ground_color",
+                "label": "Ground Color",
+                "type": "Color"
             },
             "levels": {
                 "description": "Number of resolution levels (1 = single-scale). Each level halves the resolution.",
@@ -266,6 +293,12 @@
                 "label": "Sand Height",
                 "type": "Float"
             },
+            "sand_color": {
+                "description": "Color used for sand in the color view texture.",
+                "key": "sand_color",
+                "label": "Sand Color",
+                "type": "Color"
+            },
             "sand_repose_angle": {
                 "description": "Angle of repose for loose sediment (in degrees, typically ~33 deg).",
                 "key": "sand_repose_angle",
@@ -344,6 +377,12 @@
                 "caption": "sediment",
                 "data_type": "VirtualArray",
                 "description": "Output final sand thickness map.",
+                "type": "output"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
+                "description": "Color view RGBA texture of the aeolian simulation generated using sand_colorize.",
                 "type": "output"
             },
             "vegetation": {
