@@ -4417,28 +4417,32 @@
                 "type": "Float"
             }
         },
-        "ports": [
-            {
+        "ports": {
+            "u": {
+                "caption": "u",
+                "data_type": "VirtualArray",
                 "description": "X-component of the 2D vector field.",
-                "label": "u",
                 "type": "input"
             },
-            {
+            "v": {
+                "caption": "v",
+                "data_type": "VirtualArray",
                 "description": "Y-component of the 2D vector field.",
-                "label": "v",
                 "type": "input"
             },
-            {
+            "noise": {
+                "caption": "noise",
+                "data_type": "VirtualArray",
                 "description": "Optional custom input noise array.",
-                "label": "noise",
                 "type": "input"
             },
-            {
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
                 "description": "Output RGBA texture.",
-                "label": "texture",
                 "type": "output"
             }
-        ]
+        }
     },
     "ColorizeSolid": {
         "category": "Texture",
