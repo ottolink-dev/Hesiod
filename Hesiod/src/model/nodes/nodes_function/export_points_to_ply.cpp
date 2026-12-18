@@ -74,7 +74,7 @@ void compute_export_points_to_ply_node(BaseNode &node)
   if (!p_x || !p_y || !p_z)
     return;
 
-  const bool auto_export = node.val<bool>(A_AUTO_EXPORT);
+  const bool auto_export = node.is_export_forced() || node.val<bool>(A_AUTO_EXPORT);
   if (!auto_export)
   {
     Logger::log()->trace(
@@ -100,6 +100,8 @@ void compute_export_points_to_ply_node(BaseNode &node)
                        node.get_node_type(),
                        node.get_id(),
                        export_path.string());
+
+  node.add_exported_file(export_path);
 
   // --- create custom fields
 

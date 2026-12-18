@@ -62,7 +62,7 @@ void compute_export_as_cubemap_node(BaseNode &node)
   if (!p_in)
     return;
 
-  const bool auto_export = node.val<bool>(A_AUTO_EXPORT);
+  const bool auto_export = node.is_export_forced() || node.val<bool>(A_AUTO_EXPORT);
   if (!auto_export)
   {
     Logger::log()->trace(
@@ -99,13 +99,23 @@ void compute_export_as_cubemap_node(BaseNode &node)
                        node.get_id(),
                        export_path.string());
 
+  const bool splitted = node.val<bool>(A_SPLITTED);
+
+  // one file per face, named as export_as_cubemap() does
+  if (splitted)
+    for (const char *face :
+         {"_00_right", "_01_left", "_02_top", "_03_bottom", "_04_front", "_05_back"})
+      node.add_exported_file(insert_before_extension(export_path, face));
+  else
+    node.add_exported_file(export_path);
+
   hmap::export_as_cubemap(export_path.string(),
                           z,
                           node.val<int>(A_CUBEMAP_RESOLUTION),
                           node.val<float>(A_OVERLAP),
                           node.val<int>(A_IR),
                           hmap::Cmap::GRAY,
-                          node.val<bool>(A_SPLITTED),
+                          splitted,
                           nullptr);
 }
 

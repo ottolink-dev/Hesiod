@@ -74,15 +74,21 @@ public:
   ProjectUI        *get_project_ui_ref();
   AutosaveManager  *get_autosave_manager_ref(); // null in headless/test modes
 
+  // the folder relative export paths start from: the project's, Documents/Hesiod
+  // exports while it is not saved, the launch folder on the command line
+  std::filesystem::path export_base_dir() const;
+
   // 2D viewer or 3D renderer (qtr::RenderType) for every graph viewer; the
   // switch itself is on each viewport's toolbar
   void set_viewer_render_type(int new_type);
   int  get_viewer_render_type() const { return this->viewer_render_type; }
 
+public slots:
+  void on_export_batch();
+
 private slots:
   // --- User actions
   void on_application_settings_action();
-  void on_export_batch();
   void on_load();
   void on_load_ready_made();
   void on_new();

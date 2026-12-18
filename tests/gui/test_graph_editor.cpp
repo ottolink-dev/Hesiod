@@ -276,6 +276,50 @@ private Q_SLOTS:
     QCOMPARE(f.computed[id], 1);
   }
 
+  void export_now_reports_the_files_it_wrote()
+  {
+    QTemporaryDir               tmp_dir;
+    const std::filesystem::path dir = tmp_dir.path().toStdString();
+
+    Fixture    f;
+    const auto in = f.add("Constant");
+    const auto png = f.add("ExportHeightmap");
+    const auto tiles = f.add("ExportTiled");
+
+    auto *p_png = f.graph->get_node_ref_by_id<BaseNode>(png);
+    auto *p_tiles = f.graph->get_node_ref_by_id<BaseNode>(tiles);
+
+    for (auto *p_node : {p_png, p_tiles})
+    {
+      p_node->set_value<bool>("auto_export", false);
+      p_node->set_value<std::filesystem::path>("fname", dir / "out.png");
+    }
+    p_tiles->set_value<int>("tiling.x", 2);
+    p_tiles->set_value<int>("tiling.y", 2);
+
+    // not connected
+    ExportResult result = p_png->export_now();
+    QVERIFY(result.files.empty());
+    QVERIFY(!result.failed);
+
+    QVERIFY(f.editor.connect({in, "output", png, "input"}));
+    QVERIFY(f.editor.connect({in, "output", tiles, "input"}));
+    QVERIFY(std::filesystem::is_empty(dir));
+
+    result = p_png->export_now();
+    QVERIFY(!result.failed);
+    QCOMPARE(result.files.size(), size_t(1));
+    QVERIFY(std::filesystem::exists(result.files.front()));
+
+    result = p_tiles->export_now();
+    QVERIFY(!result.failed);
+    QCOMPARE(result.files.size(), size_t(4));
+
+    // a one-off: auto export stays off
+    QVERIFY(!p_png->val<bool>("auto_export"));
+    QVERIFY(!p_png->is_export_forced());
+  }
+
   void rejected_connection_preserves_input_data_and_scene_data()
   {
     QTest::addColumn<int>("reason");

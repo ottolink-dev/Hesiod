@@ -12,6 +12,7 @@ namespace hesiod
 {
 
 class BaseNode; // forward decl.
+class ExportActionsWidget;
 class GraphNodeWidget;
 class PostProcessDock;
 
@@ -62,6 +63,8 @@ private:
   // nullptr on a node with no output chain; guarded because a panel that took
   // it over with release_post_dock() deletes it on its own schedule
   QPointer<PostProcessDock> post_dock;
+
+  ExportActionsWidget *export_actions = nullptr; // export nodes only
 };
 
 } // namespace hesiod

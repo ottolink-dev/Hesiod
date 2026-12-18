@@ -232,11 +232,25 @@ bool json_to_file(const nlohmann::json &json,
   return true;
 }
 
+fs::path resolve_export_directory(const fs::path &dir)
+{
+  if (dir.is_absolute())
+    return dir;
+
+  const auto *app = dynamic_cast<HesiodApplication *>(QCoreApplication::instance());
+  return app ? app->export_base_dir() / dir : dir;
+}
+
 fs::path make_unique_filename(
-    const fs::path                                     &output_directory,
+    const fs::path                                     &output_directory_in,
     std::string                                         filename,
     const std::unordered_map<std::string, std::string> &replacements)
 {
+  // an export to a folder that does not exist yet would fail without a word
+  const fs::path  output_directory = resolve_export_directory(output_directory_in);
+  std::error_code ec;
+  fs::create_directories(output_directory, ec);
+
   // Apply user-defined replacements.
   for (const auto &[placeholder, value] : replacements)
   {

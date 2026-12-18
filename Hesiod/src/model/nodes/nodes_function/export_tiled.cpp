@@ -65,7 +65,7 @@ void compute_export_tiled_node(BaseNode &node)
   if (!p_in)
     return;
 
-  const bool auto_export = node.val<bool>(A_AUTO_EXPORT);
+  const bool auto_export = node.is_export_forced() || node.val<bool>(A_AUTO_EXPORT);
   if (!auto_export)
   {
     Logger::log()->trace("compute_export_tiled_node: [{}]/[{}]: auto export is disabled",
@@ -108,12 +108,21 @@ void compute_export_tiled_node(BaseNode &node)
   if (flip_y)
     hmap::flip_ud(array);
 
+  // one file per tile, named as export_tiled() does
+  const int leading_zeros = node.val<int>(A_LEADING_ZEROS);
+
+  for (int tx = 0; tx < tiling.x; ++tx)
+    for (int ty = 0; ty < tiling.y; ++ty)
+      node.add_exported_file(export_path.string() + "_" +
+                             int_to_string(tx, leading_zeros) + "_" +
+                             int_to_string(ty, leading_zeros) + ".png");
+
   // export
   hmap::export_tiled(export_path.string(),
                      "png",
                      array,
                      tiling,
-                     node.val<int>(A_LEADING_ZEROS),
+                     leading_zeros,
                      bit_depth,
                      node.val<bool>(A_OVERLAPPING_EDGES),
                      node.val<bool>(A_REVERSE_TILE_Y_INDEXING));
