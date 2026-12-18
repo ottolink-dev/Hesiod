@@ -101,7 +101,8 @@ exports (hill/noise, existing/streaming, 512²). These smoke runs validate the
 integrated paths and are not added to the matched RSS study above.
 
 Rechecking all 266 saved final bundled-library cases with the metadata-aware
-comparison passes 266/266 cases (see `integrated-comparison-summary.json`). The Git-built
+comparison passes 266/266 cases (see `integrated-comparison-summary.json` in
+the evidence archive). The Git-built
 baseline identifies its Assimp revision in ASSXML/GLB1 metadata; the source-tarball
 build identifies itself as revision zero. The comparison normalizes only that
 build metadata, creation timestamps and the resulting GLB1 JSON alignment; all
@@ -148,7 +149,8 @@ collapsed stacks with `heaptrack_print --merge-backtraces=0
 --flamegraph-cost-type=peak --print-flamegraph peak.txt` and sum disjoint stack
 costs at that single global peak.
 
-The evidence directory contains completed-run metadata, global-peak stack
+The [evidence directory](evidence/README.md) contains a compact result summary
+and a compressed archive of the completed-run metadata, global-peak stack
 exports, compatibility summaries, validation logs and fingerprints. Large
 serialized assets and raw heaptrack captures remain under `/tmp/586-memory`,
 `/tmp/586-heap` and `/tmp/586-compatibility-verified`; hashes identify them.

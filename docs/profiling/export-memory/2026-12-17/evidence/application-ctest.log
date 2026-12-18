@@ -1,9 +1,0 @@
-Test project /tmp/hesiod-599-streaming/build
-    Start 3: stream_asset
-1/2 Test #3: stream_asset .....................   Passed    2.82 sec
-    Start 5: profiling_highmap
-2/2 Test #5: profiling_highmap ................   Passed    0.07 sec
-
-100% tests passed out of 2
-
-Total Test time (real) =   2.89 sec

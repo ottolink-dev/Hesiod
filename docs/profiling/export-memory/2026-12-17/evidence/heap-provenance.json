@@ -1,6 +1,0 @@
-{
-  "/tmp/586-baseline-measured": "6316a1e07f1976b917408eb20a1814951a1e2ff1cf8a0d9490442239eaf812f1",
-  "/tmp/586-fixed-measured": "11687f1853a3a395d29d03219da2f54598f731f3a9f077ec42c18a2cba9bee80",
-  "/tmp/586-stock-lib/libassimp.so": "a3b7096693b6020daa6ae0445ec9975cb30d6d0ca8dade5ae8dc8419b54ef2c3",
-  "/tmp/assimp-586-build-clean/bin/libassimp.so": "8c93a851183e47dbdf977f6e8bc0800e171fa2880e9e22f5c158f72669726f64"
-}
