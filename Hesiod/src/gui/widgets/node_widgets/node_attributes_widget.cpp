@@ -331,6 +331,9 @@ void NodeAttributesWidget::sync_from_model()
   if (this->post_dock)
     this->post_dock->sync_from_model();
 
+  if (this->export_actions)
+    this->export_actions->sync_from_model();
+
   this->is_switching_container_programmatically = false;
 }
 
@@ -444,13 +447,6 @@ void NodeAttributesWidget::setup_layout()
 
     main_layout->addWidget(preset_combo);
   }
-
-  // --- export nodes: the export itself, where it goes and its resolution
-  if (p_node->get_node_type().starts_with("Export"))
-    main_layout->addWidget(new ExportActionsWidget(this->p_graph_node,
-                                                   this->node_id,
-                                                   this->p_graph_node_widget,
-                                                   this));
 
   // --- position pickers (XY canvases) take the shape of the domain: a 2:1
   // graph gets a 2:1 plane, so a point sits where it will in the terrain
@@ -705,6 +701,62 @@ void NodeAttributesWidget::setup_layout()
                   recompute);
   }
 
+  // --- export nodes: the export itself, where it goes and its resolution
+
+  if (ExportActionsWidget::is_needed(*p_node))
+  {
+    this->export_actions = new ExportActionsWidget(
+        [graph = this->p_graph_node, id = this->node_id]() -> BaseNode *
+        {
+          auto gno = graph.lock();
+          return gno ? gno->get_node_ref_by_id<BaseNode>(id) : nullptr;
+        },
+        panel.design,
+        row_ctx,
+        panel.has_own_chrome,
+        this);
+
+    // the folder follows the file name while it is edited, the graph only
+    // updates (and syncs the panel) afterwards
+    this->connect(this->meta_widget,
+                  &meta::qt::MetaWidget::value_changed,
+                  this->export_actions,
+                  &ExportActionsWidget::sync_from_model);
+
+    this->connect(this->export_actions,
+                  &ExportActionsWidget::resolution_picked,
+                  this,
+                  [this](const glm::ivec2 &shape)
+                  {
+                    auto gno = this->p_graph_node.lock();
+                    if (!gno || !gno->get_config_ref() || !this->p_graph_node_widget)
+                      return;
+
+                    GraphConfig config = *gno->get_config_ref();
+                    config.set_shape(shape);
+
+                    // the graph rebuild can replace this panel: leave the
+                    // slot before it runs
+                    QMetaObject::invokeMethod(
+                        this->p_graph_node_widget,
+                        [gnw = this->p_graph_node_widget, config]()
+                        { gnw->apply_new_config(config); },
+                        Qt::QueuedConnection);
+                  });
+
+    this->connect(this->export_actions,
+                  &ExportActionsWidget::bake_requested,
+                  HSD_APP,
+                  &HesiodApplication::on_export_batch,
+                  Qt::QueuedConnection);
+
+    if (this->p_graph_node_widget)
+      this->connect(this->p_graph_node_widget,
+                    &GraphNodeWidget::config_changed,
+                    this->export_actions,
+                    &ExportActionsWidget::sync_from_model);
+  }
+
   if (auto *group_widget = dynamic_cast<meta::qt::ContainerGroupWidget *>(
           this->meta_widget))
   {
@@ -763,6 +815,9 @@ void NodeAttributesWidget::setup_layout()
   this->post_update_conn = p_node->post_update_event.subscribe(
       [this](gnode::Node &)
       { QMetaObject::invokeMethod(this, "sync_from_model", Qt::QueuedConnection); });
+
+  if (this->export_actions)
+    main_layout->addWidget(this->export_actions);
 
   main_layout->addWidget(this->meta_widget);
 

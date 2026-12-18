@@ -339,6 +339,24 @@ void HesiodApplication::cleanup()
     this->context.project_model->cleanup();
 }
 
+fs::path HesiodApplication::export_base_dir() const
+{
+  if (this->context.project_model)
+  {
+    const fs::path project_path = this->context.project_model->get_path();
+    if (!project_path.empty())
+      return project_path.parent_path();
+  }
+
+  // command line (no project UI): where the command was run from
+  if (!this->project_ui)
+    return fs::path(resolve_launch_path("."));
+
+  const QString docs = QStandardPaths::writableLocation(
+      QStandardPaths::DocumentsLocation);
+  return fs::path(docs.toStdWString()) / "Hesiod exports";
+}
+
 fs::path HesiodApplication::default_bake_dir() const
 {
   // next to the project file: <project>.hsd_export
@@ -355,10 +373,7 @@ fs::path HesiodApplication::default_bake_dir() const
 
   // a project without a file: a named folder in Documents rather than one
   // relative to wherever Hesiod happened to be started from
-  const QString docs = QStandardPaths::writableLocation(
-      QStandardPaths::DocumentsLocation);
-  return fs::path(docs.toStdWString()) / "Hesiod exports" /
-         this->project_display_name().toStdWString();
+  return this->export_base_dir() / this->project_display_name().toStdWString();
 }
 
 void HesiodApplication::step_ui_scale(int direction)

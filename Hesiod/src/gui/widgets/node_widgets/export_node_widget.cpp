@@ -31,7 +31,11 @@ ExportNodeWidget::ExportNodeWidget(std::weak_ptr<BaseNode>   model,
 
   this->connect(button,
                 &QPushButton::clicked,
-                [this]() { export_node_now(this->model); });
+                [this]()
+                {
+                  if (auto m = this->model.lock())
+                    export_node_now(*m);
+                });
 }
 
 } // namespace hesiod

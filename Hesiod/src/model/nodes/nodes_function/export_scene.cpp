@@ -1,6 +1,8 @@
 /* Copyright (c) 2023 Otto Link. Distributed under the terms of the GNU General
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
+#include <algorithm>
+
 #include "highmap/export.hpp"
 #include "highmap/geometry/cloud.hpp"
 #include "highmap/geometry/path.hpp"
@@ -107,7 +109,7 @@ void compute_export_scene_node(BaseNode &node)
   if (!p_elev)
     return;
 
-  const bool auto_export = node.val<bool>(A_AUTO_EXPORT);
+  const bool auto_export = node.is_export_forced() || node.val<bool>(A_AUTO_EXPORT);
   if (!auto_export)
   {
     Logger::log()->trace("compute_export_scene_node: [{}]/[{}]: auto export is disabled",
@@ -160,7 +162,8 @@ void compute_export_scene_node(BaseNode &node)
 
   if (p_color)
   {
-    texture_fname   = fname + ".png";
+    texture_fname = fname + ".png";
+    node.add_exported_file(texture_fname);
     hmap::Texture t = p_color->to_texture(p_color->shape, node.cfg().cm_cpu);
     if (flip_x)
       hmap::flip_lr(t);
@@ -278,6 +281,12 @@ void compute_export_scene_node(BaseNode &node)
   process_path(p_path2);
 
   // --- Export scene
+
+  // export_usd() appends .usda to a name without a USD extension
+  std::string ext = export_path.extension().string();
+  std::transform(ext.begin(), ext.end(), ext.begin(), ::tolower);
+  const bool is_usd = ext == ".usda" || ext == ".usd" || ext == ".usdc" || ext == ".usdz";
+  node.add_exported_file(is_usd ? fname : fname + ".usda");
 
   hmap::export_usd(fname,
                    array,

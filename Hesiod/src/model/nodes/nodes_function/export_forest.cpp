@@ -68,7 +68,7 @@ void compute_export_forest_node(BaseNode &node)
   if (!p_in)
     return;
 
-  const bool auto_export = node.val<bool>(A_AUTO_EXPORT);
+  const bool auto_export = node.is_export_forced() || node.val<bool>(A_AUTO_EXPORT);
   if (!auto_export)
   {
     Logger::log()->trace("compute_export_forest_node: [{}]/[{}]: auto export is disabled",
@@ -97,6 +97,8 @@ void compute_export_forest_node(BaseNode &node)
                        node.get_node_type(),
                        node.get_id(),
                        export_path.string());
+
+  node.add_exported_file(export_path);
 
   if (group == G_PLY)
   {

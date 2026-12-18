@@ -2,31 +2,36 @@
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
 #include <algorithm>
-#include <chrono>
+#include <filesystem>
 #include <format>
+#include <vector>
 
 #include <QApplication>
-#include <QComboBox>
 #include <QDesktopServices>
 #include <QDir>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QPainter>
 #include <QPushButton>
-#include <QResizeEvent>
-#include <QSignalBlocker>
-#include <QTimer>
+#include <QScopeGuard>
 #include <QToolButton>
 #include <QUrl>
+#include <QVBoxLayout>
 
+#include "highmap/virtual_array/virtual_array.hpp"
+#include "highmap/virtual_array/virtual_texture.hpp"
+
+#include "meta/core/attribute_container.hpp"
+#include "meta/presets/choice.hpp"
+#include "meta_qt/designs/industrial/editor_style.hpp"
+#include "meta_qt/meta_widget.hpp"
+#include "meta_qt/ui/design_registry.hpp"
 #include "meta_qt/ui/theme.hpp"
 
 #include "hesiod/app/hesiod_application.hpp"
-#include "hesiod/gui/widgets/graph/graph_node_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/export_actions_widget.hpp"
-#include "hesiod/gui/widgets/node_widgets/properties_panel_design.hpp"
 #include "hesiod/logger.hpp"
-#include "hesiod/model/graph/graph_config.hpp"
-#include "hesiod/model/graph/graph_node.hpp"
+#include "hesiod/model/nodes/base_node.hpp"
 #include "hesiod/model/utils.hpp"
 
 namespace fs = std::filesystem;
@@ -37,12 +42,11 @@ namespace hesiod
 namespace
 {
 
-constexpr int BAKE_ITEM = -1;
+constexpr const char *A_AUTO_EXPORT = "auto_export";
+constexpr const char *A_FNAME = "fname";
+constexpr const char *A_RESOLUTION = "resolution";
 
-HesiodApplication *app()
-{
-  return static_cast<HesiodApplication *>(QCoreApplication::instance());
-}
+constexpr int BAKE_ITEM = -1;
 
 QString to_qstring(const fs::path &path)
 {
@@ -50,222 +54,140 @@ QString to_qstring(const fs::path &path)
 }
 
 // point clouds, paths and instances do not depend on the graph resolution
-bool writes_raster(const std::string &node_type)
+bool writes_raster(const BaseNode &node)
 {
-  for (const char *word : {"Cloud", "Forest", "Path", "Points", "Rocks"})
-    if (node_type.find(word) != std::string::npos)
-      return false;
-  return true;
+  for (int k = 0; k < node.get_nports(); ++k)
+  {
+    const std::string type = node.get_data_type(k);
+    if (type == typeid(hmap::VirtualArray).name() ||
+        type == typeid(hmap::VirtualTexture).name())
+      return true;
+  }
+  return false;
 }
 
-void reveal(const fs::path &folder)
+// the folder only: the name comes from the filename pattern, which can hold a
+// time stamp or an increment known at export time
+fs::path export_folder(const BaseNode &node)
 {
-  std::error_code ec;
-  fs::create_directories(folder, ec);
-  QDesktopServices::openUrl(QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())));
+  if (!node.get_meta_group().current().find(A_FNAME))
+    return {};
+
+  return resolve_export_directory(node.val<fs::path>(A_FNAME).parent_path())
+      .lexically_normal();
+}
+
+// the shape with its longest side at `size`
+glm::ivec2 scaled_shape(const glm::ivec2 &shape, int size)
+{
+  const int longest = std::max(shape.x, shape.y);
+  return {std::max(1, shape.x * size / longest), std::max(1, shape.y * size / longest)};
+}
+
+std::string result_message(const ExportResult &result)
+{
+  if (result.busy)
+    return "The graph is still computing, export again once it is done";
+  if (result.failed)
+    return "The export failed, see the log";
+  if (result.files.empty())
+    return "Nothing was exported: is the node's input connected?";
+
+  const std::string where = to_qstring(
+                                result.files.front().parent_path().lexically_normal())
+                                .toStdString();
+
+  if (result.files.size() == 1)
+    return std::format("Exported {} to {}",
+                       to_qstring(result.files.front().filename()).toStdString(),
+                       where);
+
+  return std::format("Exported {} files to {}", result.files.size(), where);
 }
 
 } // namespace
 
-fs::path export_node_target(const BaseNode &node)
+void export_node_now(BaseNode &node)
 {
-  const auto &container = node.get_meta_group().current();
-  if (!container.find("fname"))
-    return {};
-
-  const fs::path fname = node.val<fs::path>("fname");
-  return resolve_export_directory(fname.parent_path()) / fname.filename();
-}
-
-void export_node_now(std::weak_ptr<BaseNode> model)
-{
-  auto m = model.lock();
-  if (!m)
-    return;
-
-  const fs::path folder = export_node_target(*m).parent_path();
-  const auto     start = fs::file_time_type::clock::now() - std::chrono::seconds(1);
-
-  // bypass 'auto_export' for this one run
-  QApplication::setOverrideCursor(Qt::WaitCursor);
-  const bool has_auto_export = m->get_meta_group().current().find("auto_export");
-  const bool auto_export = has_auto_export && m->val<bool>("auto_export");
-  if (has_auto_export)
-    m->set_value<bool>("auto_export", true);
-  m->compute();
-  if (has_auto_export)
-    m->set_value<bool>("auto_export", auto_export);
-  QApplication::restoreOverrideCursor();
-
-  // what the run wrote, told by the files it touched
-  int             count = 0;
-  fs::path        written;
-  std::error_code ec;
-  for (const auto &entry : fs::directory_iterator(folder, ec))
-    if (entry.is_regular_file(ec) && entry.last_write_time(ec) >= start)
-    {
-      ++count;
-      written = entry.path();
-    }
-
-  const std::string where = to_qstring(folder).toStdString();
-  std::string       msg;
-  if (count == 0)
-    msg = std::format("Nothing was exported to {}: is the node's input connected?",
-                      where);
-  else if (count == 1)
-    msg = std::format("Exported {} to {}",
-                      QString::fromStdWString(written.filename().wstring()).toStdString(),
-                      where);
-  else
-    msg = std::format("Exported {} files to {}", count, where);
-
-  Logger::log()->info("export_node_now: {}", msg);
-  app()->notify(msg, 8000);
-}
-
-ExportActionsWidget::ExportActionsWidget(std::weak_ptr<GraphNode>  p_graph_node,
-                                         const std::string        &node_id,
-                                         QPointer<GraphNodeWidget> p_gnw,
-                                         QWidget                  *parent)
-    : QWidget(parent), p_graph_node(p_graph_node), node_id(node_id), p_gnw(p_gnw)
-{
-  BaseNode *p_node = this->node();
-  if (!p_node)
-    return;
-
-  const PropertiesPanelDesign &panel = properties_panel_design();
-  const QColor accent = panel.theme ? panel.theme->accent
-                                    : this->palette().color(QPalette::Highlight);
-  const QColor dim = panel.theme ? panel.theme->ink_dim
-                                 : this->palette().color(QPalette::PlaceholderText);
-
-  auto *layout = new QVBoxLayout(this);
-  const int margin = panel.has_own_chrome && panel.theme
-                         ? panel.theme->metrics.section_card_margin
-                         : 4;
-  layout->setContentsMargins(margin, 6, margin, 6);
-  layout->setSpacing(6);
-
-  // --- export now / open folder
-
-  auto *row = new QHBoxLayout;
-  row->setSpacing(6);
-
-  auto *export_btn = new QPushButton(HSD_ICON("export"), "Export Now", this);
-  export_btn->setObjectName("ExportNowButton");
-  export_btn->setCursor(Qt::PointingHandCursor);
-  export_btn->setMinimumHeight(30);
-  export_btn->setToolTip("Write the file now, whether or not auto export is on");
-  export_btn->setStyleSheet(
-      QString("QPushButton#ExportNowButton { background: %1; color: white;"
-              " font-weight: 600; border: none; border-radius: 6px; padding: 4px 12px; }"
-              "QPushButton#ExportNowButton:hover { background: %2; }"
-              "QPushButton#ExportNowButton:pressed { background: %3; }")
-          .arg(accent.name(), accent.lighter(112).name(), accent.darker(115).name()));
-  row->addWidget(export_btn, 1);
-
-  auto *folder_btn = new QToolButton(this);
-  folder_btn->setIcon(HSD_ICON("folder_open"));
-  folder_btn->setToolTip("Open the export folder");
-  folder_btn->setAccessibleName("Open the export folder");
-  folder_btn->setCursor(Qt::PointingHandCursor);
-  folder_btn->setFixedSize(30, 30);
-  row->addWidget(folder_btn);
-
-  layout->addLayout(row);
-
-  // --- where it goes
-
-  this->target_label = new QLabel(this);
-  this->target_label->setStyleSheet(QString("color: %1;").arg(dim.name()));
-  this->target_label->setTextInteractionFlags(Qt::TextSelectableByMouse);
-  this->target_label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
-  layout->addWidget(this->target_label);
-
-  // --- resolution (the graph's)
-
-  if (writes_raster(p_node->get_node_type()))
+  ExportResult result;
   {
-    auto *res_row = new QHBoxLayout;
-    auto *res_label = new QLabel("Resolution", this);
-    this->resolution_combo = new QComboBox(this);
-    // sized by its field, not its longest entry: that one widened the panel
-    this->resolution_combo->setSizeAdjustPolicy(
-        QComboBox::AdjustToMinimumContentsLengthWithIcon);
-    this->resolution_combo->setMinimumContentsLength(10);
-    this->resolution_combo->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
-    this->resolution_combo->setToolTip(
-        "The graph's resolution: every node is computed at this size and the export "
-        "writes it.\nChanging it recomputes the whole graph.");
-    res_row->addWidget(res_label);
-    res_row->addWidget(this->resolution_combo, 1);
-    layout->addLayout(res_row);
-
-    this->connect(this->resolution_combo,
-                  &QComboBox::activated,
-                  this,
-                  &ExportActionsWidget::on_resolution_activated);
+    QApplication::setOverrideCursor(Qt::WaitCursor);
+    const auto guard = qScopeGuard([]() { QApplication::restoreOverrideCursor(); });
+    result = node.export_now();
   }
 
-  // --- connections
+  const std::string msg = result_message(result);
 
-  this->connect(export_btn,
-                &QPushButton::clicked,
-                this,
-                [this]()
-                {
-                  if (BaseNode *p = this->node())
-                    export_node_now(p->get_shared());
-                  this->refresh();
-                });
-
-  this->connect(folder_btn,
-                &QToolButton::clicked,
-                this,
-                [this]()
-                {
-                  if (BaseNode *p = this->node())
-                    reveal(export_node_target(*p).parent_path());
-                });
-
-  if (this->p_gnw)
-    this->connect(this->p_gnw,
-                  &GraphNodeWidget::config_changed,
-                  this,
-                  &ExportActionsWidget::refresh);
-
-  // the file name is an attribute: follow its edits
-  this->post_update_conn = p_node->post_update_event.subscribe(
-      [this](gnode::Node &)
-      { QMetaObject::invokeMethod(this, [this]() { this->refresh(); }, Qt::QueuedConnection); });
-
-  this->refresh();
+  Logger::log()->info("export_node_now: {}", msg);
+  HSD_APP->notify(msg, 8000);
 }
 
-BaseNode *ExportActionsWidget::node() const
+// =====================================
+// ExportActionsWidget
+// =====================================
+
+struct ExportActionsWidget::Impl
 {
-  auto gno = this->p_graph_node.lock();
-  return gno ? gno->get_node_ref_by_id<BaseNode>(this->node_id) : nullptr;
+  ExportActionsWidget   *q = nullptr;
+  NodeResolver           resolver;
+  std::string            design;
+  meta::qt::RowContext   ctx;
+  const meta::qt::Theme *theme = nullptr;
+  bool                   as_card = false;
+
+  QVBoxLayout *layout = nullptr;
+  QLabel      *folder_label = nullptr;
+  QString      folder;
+
+  /// The graph's resolution as a row like the others. The attribute is a local
+  /// copy for the row to edit, rebuilt whenever the graph's shape changes.
+  std::unique_ptr<meta::AttributeContainer> options;
+  meta::qt::MetaWidget                     *resolution_row = nullptr;
+  glm::ivec2                                shape = {0, 0};
+
+  BaseNode *node() const { return this->resolver ? this->resolver() : nullptr; }
+
+  void on_resolution_edited();
+  void rebuild_resolution_row();
+  void sync();
+  void update_folder_text();
+};
+
+void ExportActionsWidget::Impl::on_resolution_edited()
+{
+  if (!this->options)
+    return;
+
+  int &size = this->options->value<int>(A_RESOLUTION);
+
+  const int picked = size;
+  const int current = std::max(this->shape.x, this->shape.y);
+  if (picked == current)
+    return;
+
+  if (picked == BAKE_ITEM)
+  {
+    // an entry that opens a dialog, not a size: the graph keeps its own
+    size = current;
+    this->resolution_row->sync_widget_from_model();
+    Q_EMIT this->q->bake_requested();
+    return;
+  }
+
+  Q_EMIT this->q->resolution_picked(scaled_shape(this->shape, picked));
 }
 
-void ExportActionsWidget::refresh()
+void ExportActionsWidget::Impl::rebuild_resolution_row()
 {
-  BaseNode *p_node = this->node();
-  if (!p_node)
-    return;
-
-  this->target_path = to_qstring(export_node_target(*p_node));
-  this->target_label->setToolTip(this->target_path);
-  this->update_target_text();
-
-  auto gno = this->p_graph_node.lock();
-  if (!this->resolution_combo || !gno || !gno->get_config_ref())
-    return;
+  // the row refers to the attribute, it goes first
+  delete this->resolution_row;
+  this->resolution_row = nullptr;
+  this->options.reset();
 
   // the longest side picks the size, the shape keeps the graph's aspect
-  const glm::ivec2 shape = gno->get_config_ref()->shape;
-  const int        longest = std::max(shape.x, shape.y);
+  const int longest = std::max(this->shape.x, this->shape.y);
+  if (this->shape.x <= 0 || this->shape.y <= 0)
+    return;
 
   std::vector<int> sizes = {512, 1024, 2048, 4096};
   if (std::ranges::find(sizes, longest) == sizes.end())
@@ -274,73 +196,205 @@ void ExportActionsWidget::refresh()
     std::ranges::sort(sizes);
   }
 
-  QSignalBlocker blocker(this->resolution_combo);
-  this->resolution_combo->clear();
-  for (int size : sizes)
+  std::vector<std::pair<int, std::string>> items;
+  for (const int size : sizes)
   {
-    const int w = std::max(1, shape.x * size / longest);
-    const int h = std::max(1, shape.y * size / longest);
-    this->resolution_combo->addItem(QString("%1 × %2").arg(w).arg(h), size);
-    if (size == longest)
-      this->resolution_combo->setCurrentIndex(this->resolution_combo->count() - 1);
+    const glm::ivec2 s = scaled_shape(this->shape, size);
+    items.push_back({size, std::format("{} × {}", s.x, s.y)});
   }
-  this->resolution_combo->insertSeparator(this->resolution_combo->count());
-  this->resolution_combo->addItem(HSD_ICON("menu_bake_export"),
-                                  "Higher, for the export only (Bake)…",
-                                  BAKE_ITEM);
+  items.push_back({BAKE_ITEM, "Higher, export only (Bake)…"});
+
+  this->options = std::make_unique<meta::AttributeContainer>();
+  auto &attr = meta::presets::enum_choice(*this->options,
+                                          A_RESOLUTION,
+                                          "Resolution",
+                                          items,
+                                          longest);
+
+  this->resolution_row = meta::qt::render_row(&attr, this->design, this->ctx, this->q);
+  if (!this->resolution_row)
+    return;
+
+  this->resolution_row->setToolTip(
+      "The graph's resolution: every node is computed at this size and the export "
+      "writes it.\nChanging it recomputes the whole graph.");
+  this->layout->addWidget(this->resolution_row);
+
+  // queued: the graph rebuild that follows replaces the row that is emitting
+  QObject::connect(
+      this->resolution_row,
+      &meta::qt::MetaWidget::edit_ended,
+      this->q,
+      [this]() { this->on_resolution_edited(); },
+      Qt::QueuedConnection);
 }
 
-void ExportActionsWidget::on_resolution_activated(int index)
+void ExportActionsWidget::Impl::sync()
 {
-  const int size = this->resolution_combo->itemData(index).toInt();
-
-  if (size == BAKE_ITEM)
-  {
-    this->refresh(); // back to the graph's resolution in the combo
-    QMetaObject::invokeMethod(app(), "on_export_batch", Qt::QueuedConnection);
+  BaseNode *p_node = this->node();
+  if (!p_node)
     return;
+
+  this->folder = to_qstring(export_folder(*p_node));
+  this->folder_label->setToolTip(this->folder);
+  this->update_folder_text();
+
+  if (!writes_raster(*p_node))
+    return;
+
+  if (const glm::ivec2 new_shape = p_node->cfg().shape; new_shape != this->shape)
+  {
+    this->shape = new_shape;
+    this->rebuild_resolution_row();
+  }
+}
+
+void ExportActionsWidget::Impl::update_folder_text()
+{
+  const QString      prefix = "Saves to  ";
+  const QFontMetrics fm = this->folder_label->fontMetrics();
+  const int          width = std::max(40,
+                             this->folder_label->width() - fm.horizontalAdvance(prefix));
+  this->folder_label->setText(prefix +
+                              fm.elidedText(this->folder, Qt::ElideMiddle, width));
+}
+
+ExportActionsWidget::ExportActionsWidget(NodeResolver                resolver,
+                                         const std::string          &design,
+                                         const meta::qt::RowContext &row_context,
+                                         bool                        as_card,
+                                         QWidget                    *parent)
+    : QWidget(parent), impl(std::make_unique<Impl>())
+{
+  Logger::log()->trace("ExportActionsWidget::ExportActionsWidget");
+
+  this->impl->q = this;
+  this->impl->resolver = std::move(resolver);
+  this->impl->design = design;
+  this->impl->ctx.theme = row_context.theme; // the defaults are the node's, not ours
+  this->impl->theme = row_context.theme ? row_context.theme
+                                        : &meta::qt::ThemeRegistry::instance().fallback();
+  this->impl->as_card = as_card;
+
+  this->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+
+  // --- export now / open folder / where it goes
+
+  auto *actions = new QWidget(this);
+  auto *actions_layout = new QVBoxLayout(actions);
+  actions_layout->setContentsMargins(0, 0, 0, 0);
+
+  auto *row = new QHBoxLayout;
+  row->setSpacing(6);
+
+  auto *export_btn = new QPushButton(HSD_ICON("export"), "Export Now", actions);
+  export_btn->setToolTip("Write the files now, whether or not auto export is on");
+  row->addWidget(export_btn, 1);
+
+  auto *folder_btn = new QToolButton(actions);
+  folder_btn->setIcon(HSD_ICON("folder_open"));
+  folder_btn->setToolTip("Open the export folder");
+  folder_btn->setAccessibleName("Open the export folder");
+  row->addWidget(folder_btn);
+
+  this->impl->folder_label = new QLabel(actions);
+  this->impl->folder_label->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+
+  actions_layout->addLayout(row);
+  actions_layout->addWidget(this->impl->folder_label);
+
+  // --- layout
+
+  auto *layout = new QVBoxLayout(this);
+  layout->setSpacing(4);
+  this->impl->layout = layout;
+
+  if (as_card)
+  {
+    // buttons and labels as in the editor rows of the sections, and the insets
+    // of a section card, see PostProcessDock
+    meta::qt::industrial::style_editor(actions, *this->impl->theme);
+
+    const meta::qt::Metrics &m = this->impl->theme->metrics;
+    layout->setContentsMargins(m.section_card_margin + m.section_body_padding_x_narrow,
+                               m.section_card_gap / 2 + m.section_body_padding_y,
+                               m.section_card_margin + m.section_body_padding_x_narrow,
+                               m.section_card_gap / 2 + m.section_body_padding_y);
+  }
+  else
+  {
+    layout->setContentsMargins(0, 4, 0, 4);
   }
 
-  auto gno = this->p_graph_node.lock();
-  if (!gno || !gno->get_config_ref() || !this->p_gnw)
+  layout->addWidget(actions);
+
+  // --- connections
+
+  this->connect(export_btn,
+                &QPushButton::clicked,
+                this,
+                [this]()
+                {
+                  if (BaseNode *p_node = this->impl->node())
+                    export_node_now(*p_node);
+                });
+
+  this->connect(folder_btn,
+                &QToolButton::clicked,
+                this,
+                [this]()
+                {
+                  BaseNode *p_node = this->impl->node();
+                  if (!p_node)
+                    return;
+
+                  const fs::path  folder = export_folder(*p_node);
+                  std::error_code ec;
+                  fs::create_directories(folder, ec);
+                  QDesktopServices::openUrl(
+                      QUrl::fromLocalFile(QString::fromStdWString(folder.wstring())));
+                });
+
+  this->sync_from_model();
+}
+
+ExportActionsWidget::~ExportActionsWidget()
+{
+  // before the attribute it refers to
+  delete this->impl->resolution_row;
+}
+
+bool ExportActionsWidget::is_needed(const BaseNode &node)
+{
+  return node.get_meta_group().current().find(A_AUTO_EXPORT) != nullptr;
+}
+
+void ExportActionsWidget::sync_from_model() { this->impl->sync(); }
+
+void ExportActionsWidget::paintEvent(QPaintEvent *)
+{
+  if (!this->impl->as_card)
     return;
 
-  GraphConfig      config = *gno->get_config_ref();
-  const int        longest = std::max(config.shape.x, config.shape.y);
-  const glm::ivec2 new_shape = {std::max(1, config.shape.x * size / longest),
-                                std::max(1, config.shape.y * size / longest)};
-  if (new_shape == config.shape)
-    return;
+  const meta::qt::Theme   &theme = *this->impl->theme;
+  const meta::qt::Metrics &m = theme.metrics;
 
-  config.set_shape(new_shape);
-
-  // the graph rebuild can replace this panel: leave the slot before it runs
-  QPointer<GraphNodeWidget> gnw = this->p_gnw;
-  QTimer::singleShot(0,
-                     gnw,
-                     [gnw, config]()
-                     {
-                       if (gnw)
-                         gnw->apply_new_config(config);
-                     });
+  QPainter painter(this);
+  painter.setRenderHint(QPainter::Antialiasing, true);
+  painter.setPen(Qt::NoPen);
+  painter.setBrush(theme.section_surface);
+  painter.drawRoundedRect(this->rect().adjusted(m.section_card_margin,
+                                                m.section_card_gap / 2,
+                                                -m.section_card_margin,
+                                                -m.section_card_gap / 2),
+                          m.section_card_radius,
+                          m.section_card_radius);
 }
 
 void ExportActionsWidget::resizeEvent(QResizeEvent *event)
 {
   QWidget::resizeEvent(event);
-  this->update_target_text();
-}
-
-void ExportActionsWidget::update_target_text()
-{
-  if (!this->target_label)
-    return;
-
-  const QString prefix = "Saves to  ";
-  const QFontMetrics fm = this->target_label->fontMetrics();
-  const int width = std::max(40, this->target_label->width() - fm.horizontalAdvance(prefix));
-  this->target_label->setText(prefix +
-                              fm.elidedText(this->target_path, Qt::ElideMiddle, width));
+  this->impl->update_folder_text();
 }
 
 } // namespace hesiod

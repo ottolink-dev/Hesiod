@@ -2,61 +2,77 @@
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
 #pragma once
-#include <filesystem>
+#include <functional>
 #include <memory>
+#include <string>
 
-#include <QPointer>
 #include <QWidget>
 
-#include "hesiod/model/nodes/base_node.hpp"
+#include <glm/vec2.hpp>
 
-class QComboBox;
-class QLabel;
+#include "meta_qt/ui/control.hpp"
 
 namespace hesiod
 {
 
-class GraphNode;
-class GraphNodeWidget;
+class BaseNode;
 
-// Run an export node once, whatever its auto export setting, and tell the user
-// in the status bar what was written where (or that nothing was).
-void export_node_now(std::weak_ptr<BaseNode> model);
+/// Run an export node once, whatever its auto export setting, and tell the user
+/// in the status bar what was written where (or why nothing was).
+void export_node_now(BaseNode &node);
 
-// The file an export node writes, its folder resolved the way the export does.
-std::filesystem::path export_node_target(const BaseNode &node);
-
-// The card at the top of an export node's settings: export now, open the
-// folder, see where the file goes and pick the resolution it is written at.
-// The resolution is the graph's own: there is one per graph, and an export
-// writes whatever the graph computed.
+/** @brief What an export node does, at the head of its properties.
+ *
+ * Export now, open the folder, see where the files go and pick the resolution
+ * they are written at.
+ *
+ * None of this is an attribute of the node: exporting is an action, and the
+ * resolution is the graph's own, there is one per graph and an export writes
+ * whatever the graph computed. So it sits beside the Meta rows the way
+ * PostProcessDock does. It is drawn with the panel's design and theme, owns no
+ * model state, and is brought in line by the host through sync_from_model().
+ * It never edits the node; a new resolution is handed to the host.
+ */
 class ExportActionsWidget : public QWidget
 {
-public:
-  ExportActionsWidget(std::weak_ptr<GraphNode>  p_graph_node,
-                      const std::string        &node_id,
-                      QPointer<GraphNodeWidget> p_gnw,
-                      QWidget                  *parent = nullptr);
+  Q_OBJECT
 
-  void refresh(); // target and resolution, from the model
+public:
+  /// Returns the node the widget acts on, or nullptr once it is gone.
+  using NodeResolver = std::function<BaseNode *()>;
+
+  /**
+   * @param design      Meta design the resolution row is built with.
+   * @param row_context Its theme also draws the widget.
+   * @param as_card     Draw on a section card, for designs that have them.
+   */
+  ExportActionsWidget(NodeResolver                resolver,
+                      const std::string          &design,
+                      const meta::qt::RowContext &row_context,
+                      bool                        as_card,
+                      QWidget                    *parent = nullptr);
+  ~ExportActionsWidget() override;
+
+  /// True when the node exports, i.e. has an auto export attribute.
+  static bool is_needed(const BaseNode &node);
+
+  /// Bring the folder and the resolution in line with the model.
+  void sync_from_model();
+
+signals:
+  /// Another resolution was picked for the graph.
+  void resolution_picked(const glm::ivec2 &shape);
+
+  /// A size above the graph's was asked for, for the export only.
+  void bake_requested();
 
 protected:
+  void paintEvent(QPaintEvent *event) override;
   void resizeEvent(QResizeEvent *event) override;
 
 private:
-  BaseNode *node() const;
-  void      on_resolution_activated(int index);
-  void      update_target_text();
-
-  std::weak_ptr<GraphNode>  p_graph_node;
-  std::string               node_id;
-  QPointer<GraphNodeWidget> p_gnw;
-
-  QLabel    *target_label = nullptr;
-  QComboBox *resolution_combo = nullptr;
-  QString    target_path;
-
-  gnode::EventConnection post_update_conn;
+  struct Impl;
+  std::unique_ptr<Impl> impl;
 };
 
 } // namespace hesiod
