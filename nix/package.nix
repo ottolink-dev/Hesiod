@@ -8,6 +8,7 @@
   cmake,
   fetchFromGitHub,
   ninja,
+  git,
   pkg-config,
   qt6,
   spdlog,
@@ -43,6 +44,7 @@ stdenv.mkDerivation (finalAttrs: {
   nativeBuildInputs = [
     cmake
     ninja
+    git
     pkg-config
     qt6.wrapQtAppsHook
   ];
