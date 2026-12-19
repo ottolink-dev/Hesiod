@@ -162,6 +162,7 @@
             {
                 "keys": [
                     "abrasion_rate",
+                    "max_abrasion_depth",
                     "repose_rate",
                     "post_mix_method",
                     "post_mix",
@@ -225,6 +226,12 @@
                 "description": "Volume/height of sand grain packet displaced per hop.",
                 "key": "matter_to_move",
                 "label": "Matter to Move",
+                "type": "Float"
+            },
+            "max_abrasion_depth": {
+                "description": "Maximum total bedrock depth that can be abraded below the initial bedrock elevation (in height units). 0 disables bedrock abrasion.",
+                "key": "max_abrasion_depth",
+                "label": "Max Abrasion Depth",
                 "type": "Float"
             },
             "max_shadow_dist": {

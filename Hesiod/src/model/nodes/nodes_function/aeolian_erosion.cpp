@@ -32,20 +32,21 @@ constexpr const char *P_SEDIMENT      = "sediment";
 constexpr const char *P_BEDROCK_OUT   = "bedrock";
 constexpr const char *P_TEXTURE       = "texture";
 
-constexpr const char *A_STEPS             = "steps";
-constexpr const char *A_SEED              = "seed";
-constexpr const char *A_SAND_HEIGHT       = "sand_height";
-constexpr const char *A_WIND_NORM         = "wind_norm";
-constexpr const char *A_WIND_ANGLE        = "wind_angle";
-constexpr const char *A_MATTER_TO_MOVE    = "matter_to_move";
-constexpr const char *A_SAND_REPOSE_ANGLE = "sand_repose_angle";
-constexpr const char *A_SHADOW_ANGLE_MIN  = "shadow_angle_min";
-constexpr const char *A_SHADOW_ANGLE_MAX  = "shadow_angle_max";
-constexpr const char *A_MAX_SHADOW_DIST   = "max_shadow_dist";
-constexpr const char *A_ABRASION_RATE     = "abrasion_rate";
-constexpr const char *A_REPOSE_RATE       = "repose_rate";
-constexpr const char *A_LEVELS            = "levels";
-constexpr const char *A_COARSE_FRACTION   = "coarse_fraction";
+constexpr const char *A_STEPS              = "steps";
+constexpr const char *A_SEED               = "seed";
+constexpr const char *A_SAND_HEIGHT        = "sand_height";
+constexpr const char *A_WIND_NORM          = "wind_norm";
+constexpr const char *A_WIND_ANGLE         = "wind_angle";
+constexpr const char *A_MATTER_TO_MOVE     = "matter_to_move";
+constexpr const char *A_SAND_REPOSE_ANGLE  = "sand_repose_angle";
+constexpr const char *A_SHADOW_ANGLE_MIN   = "shadow_angle_min";
+constexpr const char *A_SHADOW_ANGLE_MAX   = "shadow_angle_max";
+constexpr const char *A_MAX_SHADOW_DIST    = "max_shadow_dist";
+constexpr const char *A_ABRASION_RATE      = "abrasion_rate";
+constexpr const char *A_MAX_ABRASION_DEPTH = "max_abrasion_depth";
+constexpr const char *A_REPOSE_RATE        = "repose_rate";
+constexpr const char *A_LEVELS             = "levels";
+constexpr const char *A_COARSE_FRACTION    = "coarse_fraction";
 
 // Color view
 constexpr const char *A_COLORING       = "coloring";
@@ -103,7 +104,8 @@ void setup_aeolian_erosion_node(BaseNode &node)
   add_float(node, A_MAX_SHADOW_DIST, "Max Shadow Distance", 12.f, 0.f, 1000.f);
 
   node.set_current_category("Abrasion & Repose");
-  add_float(node, A_ABRASION_RATE, "Abrasion Rate", 0.f, 0.f, 1.f, "{:.4f}");
+  add_float(node, A_ABRASION_RATE, "Abrasion Rate", 0.f, 0.f, 0.05f, "{:.4f}");
+  add_float(node, A_MAX_ABRASION_DEPTH, "Max Abrasion Depth", 0.02f, 0.001f, 0.5f, "{:.2e}", /* log */ true);
   add_float(node, A_REPOSE_RATE, "Repose Rate", 0.35f, 0.f, 1.f);
 
   node.set_current_category("Color View");
@@ -151,16 +153,17 @@ void compute_aeolian_erosion_node(BaseNode &node)
   const float         matter_to_move  = node.val<float>(A_MATTER_TO_MOVE);
   const int           levels          = node.val<int>(A_LEVELS);
   const float         coarse_fraction = node.val<float>(A_COARSE_FRACTION);
-  const float         sand_repose_angle = node.val<float>(A_SAND_REPOSE_ANGLE);
-  const float         shadow_angle_min  = node.val<float>(A_SHADOW_ANGLE_MIN);
-  const float         shadow_angle_max  = node.val<float>(A_SHADOW_ANGLE_MAX);
-  const float         max_shadow_dist   = node.val<float>(A_MAX_SHADOW_DIST);
-  const float         abrasion_rate     = node.val<float>(A_ABRASION_RATE);
-  const float         repose_rate       = node.val<float>(A_REPOSE_RATE);
-  const auto          coloring          = node.val_enum<hmap::SandColoring>(A_COLORING);
-  const glm::vec4     sand_color        = node.val<glm::vec4>(A_SAND_COLOR);
-  const glm::vec4     ground_color      = node.val<glm::vec4>(A_GROUND_COLOR);
-  const float         coverage_depth    = node.val<float>(A_COVERAGE_DEPTH);
+  const float         sand_repose_angle  = node.val<float>(A_SAND_REPOSE_ANGLE);
+  const float         shadow_angle_min   = node.val<float>(A_SHADOW_ANGLE_MIN);
+  const float         shadow_angle_max   = node.val<float>(A_SHADOW_ANGLE_MAX);
+  const float         max_shadow_dist    = node.val<float>(A_MAX_SHADOW_DIST);
+  const float         abrasion_rate      = node.val<float>(A_ABRASION_RATE);
+  const float         max_abrasion_depth = node.val<float>(A_MAX_ABRASION_DEPTH);
+  const float         repose_rate        = node.val<float>(A_REPOSE_RATE);
+  const auto          coloring           = node.val_enum<hmap::SandColoring>(A_COLORING);
+  const glm::vec4     sand_color         = node.val<glm::vec4>(A_SAND_COLOR);
+  const glm::vec4     ground_color       = node.val<glm::vec4>(A_GROUND_COLOR);
+  const float         coverage_depth     = node.val<float>(A_COVERAGE_DEPTH);
 
   const float     wind_angle_rad = wind_angle * hmap::cte::deg_to_rad;
   const glm::vec2 wind           = wind_norm *
@@ -215,7 +218,11 @@ void compute_aeolian_erosion_node(BaseNode &node)
                                          abrasion_rate,
                                          repose_rate,
                                          levels,
-                                         coarse_fraction);
+                                         coarse_fraction,
+                                         /* min_level_size */ 64,
+                                         /* shadow_map_interval */ 1,
+                                         /* repose_interval */ 2,
+                                         max_abrasion_depth);
 
         hmap::Array coverage = *pa_sediment / std::max(coverage_depth, 1e-6f);
         hmap::clamp(coverage, 0.f, 1.f);
