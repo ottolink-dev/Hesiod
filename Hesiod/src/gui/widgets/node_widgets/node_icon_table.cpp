@@ -401,6 +401,7 @@ const NodeIconDef node_icon_drawings[] = {
     {"ExportAsCubemap", "M5 3.5 H8 V6.5 H14 V9.5 H8 V12.5 H5 V9.5 H2 V6.5 H5 Z ~ M5 6.5 V9.5 M8 6.5 V9.5 M11 6.5 V9.5 M5 6.5 H8 M5 9.5 H8"},
     {"ExportScene", "@peaks O3.6 4.4 1.5 @out"},
     {"FlowFixingMST", "D3 4 1.2 D11 3 1.2 D7.5 8 1.2 D3.5 12.5 1.2 D13 11.5 1.2 M3 4 L7.5 8 L11 3 M7.5 8 L3.5 12.5 M7.5 8 L13 11.5"},
+    {"FlowFixingPriorityFlood", "D3 4 1.2 D11 3 1.2 D7.5 8 1.2 D3.5 12.5 1.2 D13 11.5 1.2 M3 4 L7.5 8 L11 3 M7.5 8 L3.5 12.5 M7.5 8 L13 11.5"},
     {"FlowSimulationViscous", "M2 5 H7 C11 5 13.5 7 13.5 9.5 C13.5 12 11.5 13.5 9 13.5 H2 M4 9.3 H9.2 K9.2 9.3 0 2.6"},
     {"FlowStream", "M3 2 C1.5 6.5 9.5 6 8 10 C7.3 12 9 12.8 12.4 12.8 K12.4 12.8 0 2.6"},
     {"HydraulicBlur", "T6 8 .78 @drop T8 8 1 ~ M11.5 5 H14.5 M12 8 H14.5 M11.5 11 H14.5"},

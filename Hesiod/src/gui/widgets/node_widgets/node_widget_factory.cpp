@@ -70,7 +70,8 @@ void apply_node_status_icons(const std::string      &node_type,
       "ExportTexture",
       "ExportTiled",
       "Flip",
-      "FlowStream", // TODO
+      "FlowFixingPriorityFlood", // TODO
+      "FlowStream",              // TODO
       "ImportHeightmap",
       "ImportTexture",
       "KmeansClustering2",
