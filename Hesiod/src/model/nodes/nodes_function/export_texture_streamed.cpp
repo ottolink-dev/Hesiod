@@ -71,7 +71,7 @@ void compute_export_texture_streamed_node(BaseNode &node)
 
   // --- Params
 
-  const auto auto_export = node.val<bool>(A_AUTO_EXPORT);
+  const auto auto_export = node.is_export_forced() || node.val<bool>(A_AUTO_EXPORT);
   auto       fname       = node.val<std::filesystem::path>(A_FILENAME);
   const auto pattern     = node.val<std::string>(A_PATTERN);
   const auto format_str  = node.val<std::string>(A_FORMAT);
@@ -112,6 +112,8 @@ void compute_export_texture_streamed_node(BaseNode &node)
       node.get_node_type(),
       node.get_id(),
       export_path.string());
+
+  node.add_exported_file(export_path);
 
   // --- Stream export using export_virtual_array
 

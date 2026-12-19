@@ -165,6 +165,61 @@ void BaseNode::compute()
     throw std::bad_alloc();
 }
 
+ExportResult BaseNode::export_now()
+{
+  ExportResult result;
+
+  // the update thread is at work on this node or on its inputs
+  bool is_busy = this->computing;
+  for (int k = 0; k < this->get_nports(); ++k)
+    is_busy |= this->is_port_busy(k);
+
+  if (is_busy)
+  {
+    result.busy = true;
+    return result;
+  }
+
+  const size_t error_count = this->runtime_info.error_count;
+
+  this->exported_files.clear();
+  this->export_forced = true;
+
+  try
+  {
+    this->compute();
+  }
+  catch (const std::exception &e)
+  {
+    // compute() lets an out of memory through
+    Logger::log()->error("BaseNode::export_now: node '{}' ({}): {}",
+                         this->get_id(),
+                         this->get_node_type(),
+                         e.what());
+    result.failed = true;
+  }
+
+  this->export_forced = false;
+  result.failed |= this->runtime_info.error_count != error_count;
+
+  for (const auto &path : this->exported_files)
+  {
+    std::error_code ec;
+    if (std::filesystem::is_regular_file(path, ec))
+      result.files.push_back(path);
+    else
+      result.failed = true;
+  }
+
+  return result;
+}
+
+void BaseNode::add_exported_file(const std::filesystem::path &path)
+{
+  if (this->export_forced)
+    this->exported_files.push_back(path);
+}
+
 void BaseNode::on_pre_async_compute() { this->begin_background_compute(); }
 
 void BaseNode::on_async_compute_cancelled() { this->cancel_background_compute(); }

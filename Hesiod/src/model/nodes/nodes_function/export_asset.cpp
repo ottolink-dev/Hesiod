@@ -111,7 +111,7 @@ void compute_export_asset_node(BaseNode &node)
   if (!p_elev)
     return;
 
-  const bool auto_export = node.val<bool>(A_AUTO_EXPORT);
+  const bool auto_export = node.is_export_forced() || node.val<bool>(A_AUTO_EXPORT);
   if (!auto_export)
   {
     Logger::log()->trace("compute_export_asset_node: [{}]/[{}]: auto export is disabled",
@@ -160,6 +160,8 @@ void compute_export_asset_node(BaseNode &node)
           "Streaming export requires optimized triangles, GLB2 format and no mask");
 
     HSD_PROFILE_ZONE("ExportAsset::streamed_export");
+    node.add_exported_file(fname + ".glb");
+
     hmap::StreamAssetOptions options;
     options.epsilon         = max_error;
     options.elevation_scale = elev_scale;
@@ -201,7 +203,8 @@ void compute_export_asset_node(BaseNode &node)
   if (p_color)
   {
     HSD_PROFILE_ZONE("ExportAsset::texture_export");
-    texture_fname   = fname + ".png";
+    texture_fname = fname + ".png";
+    node.add_exported_file(texture_fname);
     hmap::Texture t = p_color->to_texture(p_color->shape, node.cfg().cm_cpu);
     if (flip_x)
       hmap::flip_lr(t);
@@ -213,6 +216,7 @@ void compute_export_asset_node(BaseNode &node)
   // --- Build normal map
 
   std::string nmap_fname = fname + "_nmap.png";
+  node.add_exported_file(nmap_fname);
 
   // Only the written filename is needed during mesh serialization.
   {
@@ -292,6 +296,9 @@ void compute_export_asset_node(BaseNode &node)
   }
 
   // --- Export asset
+
+  node.add_exported_file(fname + "." +
+                         hmap::asset_export_format_as_string.at(export_format).back());
 
   if (p_mask)
   {

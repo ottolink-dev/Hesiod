@@ -5,11 +5,13 @@
 #include <array>
 #include <atomic>
 #include <chrono>
+#include <filesystem>
 #include <functional>
 #include <map>
 #include <stdexcept>
 #include <tuple>
 #include <utility>
+#include <vector>
 
 #include "gnode/node.hpp"
 
@@ -30,6 +32,14 @@ class GraphNode; // forward
 
 // helper
 std::string map_type_name(const std::string &typeid_name);
+
+// what BaseNode::export_now() did
+struct ExportResult
+{
+  std::vector<std::filesystem::path> files;          // written, with their full path
+  bool                               failed = false; // see the log
+  bool                               busy = false;   // computing in the background
+};
 
 // =====================================
 // BaseNode
@@ -69,6 +79,16 @@ public:
   void         compute() override;
   virtual void on_settings_changed() {}
   void         set_compute_fct(std::function<void(BaseNode &node)> new_compute_fct);
+
+  // --- Export (Export* nodes) ---
+
+  // compute this node once and write its files even when its auto export is
+  // off; the attribute itself is left alone
+  ExportResult export_now();
+  bool         is_export_forced() const { return this->export_forced; }
+
+  // to call by the node function for each file it is about to write
+  void add_exported_file(const std::filesystem::path &path);
 
   // Called on the caller/GUI thread right before an async pass computes on
   // worker threads (see gnode::GraphWorker): it computes from a snapshot of its
@@ -218,6 +238,8 @@ private:
   std::unique_ptr<meta::ContainerGroup> meta_group;        // attribute storage
   std::unique_ptr<meta::ContainerGroup> frozen_meta_group; // see begin_background_compute
   std::atomic<bool>                     computing = false; // in the background
+  std::atomic<bool>                     export_forced = false; // see export_now()
+  std::vector<std::filesystem::path>    exported_files;        // of that run
   glm::ivec2                            computed_shape = {0, 0};
   std::string                           current_category = "Main Parameters";
 
