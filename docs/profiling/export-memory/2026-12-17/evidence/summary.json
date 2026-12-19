@@ -1,0 +1,64 @@
+{
+  "rss_measurement_runs": 36,
+  "rss_all_exports_passed": true,
+  "rss_medians": [
+    {
+      "size": 512,
+      "selection": "unmasked",
+      "baseline_mib": 200.89,
+      "candidate_mib": 109.7,
+      "reduction_percent": 45.4
+    },
+    {
+      "size": 512,
+      "selection": "gaussian",
+      "baseline_mib": 201.11,
+      "candidate_mib": 117.38,
+      "reduction_percent": 41.6
+    },
+    {
+      "size": 1024,
+      "selection": "unmasked",
+      "baseline_mib": 638.36,
+      "candidate_mib": 271.86,
+      "reduction_percent": 57.4
+    },
+    {
+      "size": 1024,
+      "selection": "gaussian",
+      "baseline_mib": 638.12,
+      "candidate_mib": 291.07,
+      "reduction_percent": 54.4
+    },
+    {
+      "size": 2048,
+      "selection": "unmasked",
+      "baseline_mib": 2388.75,
+      "candidate_mib": 871.14,
+      "reduction_percent": 63.5
+    },
+    {
+      "size": 2048,
+      "selection": "gaussian",
+      "baseline_mib": 2388.42,
+      "candidate_mib": 997.83,
+      "reduction_percent": 58.2
+    }
+  ],
+  "heap_captures": 12,
+  "validation_pass_counts": {
+    "assimp_native": 587,
+    "assimp_sanitized": 587,
+    "export_compatibility": 266,
+    "export_sanitized": 266,
+    "integrated_export_comparison": 266,
+    "highmap_export": 6,
+    "highmap_geometry": 12,
+    "quilting_coverage": 42,
+    "quilting_existing": 14,
+    "quilting_sanitized": 42,
+    "application_ctest_suites": 2,
+    "application_smoke_exports": 4
+  },
+  "scope": "Historical validation reported on 18 December 2026; complete logs and per-case results are in the archive."
+}
