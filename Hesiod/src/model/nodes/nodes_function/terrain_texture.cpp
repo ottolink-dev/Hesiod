@@ -7,8 +7,10 @@
 
 #include "highmap/colorize.hpp"
 #include "highmap/virtual_array/virtual_texture.hpp"
+#include "highmap/world/biome/biome_field.hpp"
 
 #include "hesiod/logger.hpp"
+#include "hesiod/model/biomes/virtual_biome_field.hpp"
 #include "hesiod/model/nodes/attributes.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
 
@@ -19,11 +21,12 @@ namespace hesiod
 // Ports & Attributes
 // -----------------------------------------------------------------------------
 
-constexpr const char *P_ELEVATION  = "elevation";
-constexpr const char *P_SNOW       = "snow";
-constexpr const char *P_DEPOSITION = "deposition";
-constexpr const char *P_NOISE      = "noise";
-constexpr const char *P_TEXTURE    = "texture";
+constexpr const char *P_ELEVATION   = "elevation";
+constexpr const char *P_BIOME_FIELD = "biome_field";
+constexpr const char *P_SNOW        = "snow";
+constexpr const char *P_DEPOSITION  = "deposition";
+constexpr const char *P_NOISE       = "noise";
+constexpr const char *P_TEXTURE     = "texture";
 
 constexpr const char *A_GRASS    = "grass";
 constexpr const char *A_DRY      = "dry_grass";
@@ -61,6 +64,7 @@ void setup_terrain_texture_node(BaseNode &node)
   // --- Ports
 
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_ELEVATION);
+  node.add_port<VirtualBiomeField>(gnode::PortType::IN, P_BIOME_FIELD);
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_SNOW);
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_DEPOSITION);
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_NOISE);
@@ -118,6 +122,7 @@ void compute_terrain_texture_node(BaseNode &node)
   // --- Inputs / Outputs
 
   const auto *p_z     = node.get_value_ref<hmap::VirtualArray>(P_ELEVATION);
+  const auto *p_bf    = node.get_value_ref<VirtualBiomeField>(P_BIOME_FIELD);
   const auto *p_snow  = node.get_value_ref<hmap::VirtualArray>(P_SNOW);
   const auto *p_dep   = node.get_value_ref<hmap::VirtualArray>(P_DEPOSITION);
   const auto *p_noise = node.get_value_ref<hmap::VirtualArray>(P_NOISE);
@@ -156,26 +161,81 @@ void compute_terrain_texture_node(BaseNode &node)
 
   // --- Compute
 
-  hmap::for_each_tile(
-      {p_z, p_snow, p_dep, p_noise},
-      p_tex->channels_ptr(),
-      [&](std::vector<const hmap::Array *> p_arrays_in,
-          std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::UvTile              &region)
-      {
-        auto [pa_z, pa_snow, pa_dep, pa_noise] = unpack<4>(p_arrays_in);
+  const bool has_biome_field = (p_bf != nullptr && !p_bf->empty());
 
-        hmap::Texture tex = hmap::terrain_texture(*pa_z,
-                                                  pa_dep,
-                                                  pa_snow,
-                                                  p,
-                                                  region.uv_rect.to_bbox2d(),
-                                                  pa_noise);
+  if (has_biome_field)
+  {
+    std::vector<const hmap::VirtualArray *> in_ptrs = {p_z, p_snow, p_dep, p_noise};
+    const auto                              bf_ptrs = p_bf->color_channels_ptr();
+    in_ptrs.insert(in_ptrs.end(), bf_ptrs.begin(), bf_ptrs.end());
 
-        for (size_t ch = 0; ch < p_arrays_out.size() && ch < tex.channels.size(); ++ch)
-          *p_arrays_out[ch] = std::move(tex.channels[ch]);
-      },
-      node.cfg().cm_gpu);
+    hmap::for_each_tile(
+        in_ptrs,
+        p_tex->channels_ptr(),
+        [&](std::vector<const hmap::Array *> p_arrays_in,
+            std::vector<hmap::Array *>       p_arrays_out,
+            const hmap::UvTile              &region)
+        {
+          const hmap::Array *pa_z     = p_arrays_in[0];
+          const hmap::Array *pa_snow  = p_arrays_in[1];
+          const hmap::Array *pa_dep   = p_arrays_in[2];
+          const hmap::Array *pa_noise = p_arrays_in[3];
+
+          auto make_role_tex = [&](size_t idx) -> hmap::Texture
+          {
+            if (idx + 2 < p_arrays_in.size() && p_arrays_in[idx] &&
+                p_arrays_in[idx + 1] && p_arrays_in[idx + 2])
+              return hmap::Texture(*p_arrays_in[idx],
+                                   *p_arrays_in[idx + 1],
+                                   *p_arrays_in[idx + 2]);
+            return hmap::Texture();
+          };
+
+          hmap::BiomeField tile_bf;
+          tile_bf.colors.base     = make_role_tex(4);
+          tile_bf.colors.dry      = make_role_tex(7);
+          tile_bf.colors.subsoil  = make_role_tex(10);
+          tile_bf.colors.sediment = make_role_tex(13);
+          tile_bf.colors.cliff    = make_role_tex(16);
+          tile_bf.colors.ridge    = make_role_tex(19);
+          tile_bf.colors.cover    = make_role_tex(22);
+
+          hmap::Texture tex = hmap::terrain_texture(*pa_z,
+                                                    tile_bf,
+                                                    pa_dep,
+                                                    pa_snow,
+                                                    p,
+                                                    region.uv_rect.to_bbox2d(),
+                                                    pa_noise);
+
+          for (size_t ch = 0; ch < p_arrays_out.size() && ch < tex.channels.size(); ++ch)
+            *p_arrays_out[ch] = std::move(tex.channels[ch]);
+        },
+        node.cfg().cm_gpu);
+  }
+  else
+  {
+    hmap::for_each_tile(
+        {p_z, p_snow, p_dep, p_noise},
+        p_tex->channels_ptr(),
+        [&](std::vector<const hmap::Array *> p_arrays_in,
+            std::vector<hmap::Array *>       p_arrays_out,
+            const hmap::UvTile              &region)
+        {
+          auto [pa_z, pa_snow, pa_dep, pa_noise] = unpack<4>(p_arrays_in);
+
+          hmap::Texture tex = hmap::terrain_texture(*pa_z,
+                                                    pa_dep,
+                                                    pa_snow,
+                                                    p,
+                                                    region.uv_rect.to_bbox2d(),
+                                                    pa_noise);
+
+          for (size_t ch = 0; ch < p_arrays_out.size() && ch < tex.channels.size(); ++ch)
+            *p_arrays_out[ch] = std::move(tex.channels[ch]);
+        },
+        node.cfg().cm_gpu);
+  }
 
   p_tex->sync_overlap_buffers();
 }
