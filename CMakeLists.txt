@@ -41,6 +41,13 @@ option(HESIOD_ENABLE_PCH "Enable Precompiled Headers (PCH)" OFF)
 option(HESIOD_ENABLE_TEXTURE_DOWNLOADER "Enable Texture Downloader in UI" OFF)
 option(HESIOD_ENABLE_HEIGHTMAPPER "Enable Tangram Heightmapper in UI" OFF)
 
+# Which updates a build follows unless its user chooses otherwise: "stable" for
+# tagged releases, "dev" for everything else.
+set(HESIOD_RELEASE_CHANNEL
+    "dev"
+    CACHE STRING "Update channel of this build (stable or dev)")
+set_property(CACHE HESIOD_RELEASE_CHANNEL PROPERTY STRINGS stable dev)
+
 # ------------------------------
 # Modules
 # ------------------------------
@@ -56,7 +63,7 @@ include(HesiodTracy)
 # Dependencies
 # ------------------------------
 find_package(spdlog REQUIRED)
-find_package(Qt6 REQUIRED COMPONENTS Core Widgets OpenGL OpenGLWidgets
+find_package(Qt6 REQUIRED COMPONENTS Core Widgets Network OpenGL OpenGLWidgets
                                      WebEngineWidgets)
 find_package(nlohmann_json REQUIRED)
 find_package(ZLIB REQUIRED)

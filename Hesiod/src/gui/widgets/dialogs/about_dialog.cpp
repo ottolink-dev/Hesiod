@@ -11,6 +11,7 @@
 #include <QVBoxLayout>
 
 #include "hesiod/app/hesiod_application.hpp"
+#include "hesiod/app/online/links.hpp"
 #include "hesiod/gui/widgets/dialogs/about_dialog.hpp"
 #include "hesiod/gui/widgets/utils/gui_utils.hpp"
 #include "hesiod/logger.hpp"
@@ -74,7 +75,7 @@ AboutDialog::AboutDialog()
 
     // links
     add_link(HSD_ICON("home"), "https://hesioddoc.readthedocs.io/en/latest");
-    add_link(HSD_ICON("discord"), "https://discord.gg/HBgFCjdV8W");
+    add_link(HSD_ICON("discord"), links::discord);
     add_link(HSD_ICON("github"), "https://github.com/otto-link/Hesiod");
     add_link(HSD_ICON("sourceforge"), "https://sourceforge.net/projects/hesiod");
     add_link(HSD_ICON("youtube"),

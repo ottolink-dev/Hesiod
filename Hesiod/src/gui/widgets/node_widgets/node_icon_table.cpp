@@ -234,6 +234,7 @@ const NodeIconDef node_icon_drawings[] = {
     {"FlowSimulation", "M2 5 C5 2.5 7 7.5 10 5 L13.5 5 K13.5 5 0 2.8 ~ M2 11 C5 8.5 7 13.5 10 11 L13.5 11 K13.5 11 0 2.8"},
     {"MergeWaterDepths", "T5.6 8 .7 @drop T10.4 8 .7 @drop"},
     {"SnowMeltingMap", "T5.8 6 .62 @flake T11.4 11 .45 @drop"},
+    {"Snowpack", "T8 4.2 .5 @flake T8 8 1 M1.5 11.5 C4.5 11.5 5.5 9.8 8 9.8 C10.5 9.8 11.5 11.5 14.5 11.5 ~ M1.5 14.2 H14.5"},
     {"WaterDepthDryOut", "~ @drop ! T8 9.8 .46 @drop"},
     {"WaterDepthFromMask", "T5.2 8 .56 @mask T11.6 8 .5 @drop"},
     {"WaterElevationFromDepth", "T8 11.5 1 @wave T8 8 1 M8 8.5 V2.5 K8 2.5 -90 3.2"},

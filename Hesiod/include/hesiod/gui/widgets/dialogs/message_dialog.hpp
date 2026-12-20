@@ -48,7 +48,7 @@ public:
   MessageDialog(QWidget *parent, Kind kind, const QString &title, const QString &text);
 
   // key / value line in the details card (e.g. "File", a path)
-  void add_detail(const QString &key, const QString &value);
+  QLabel *add_detail(const QString &key, const QString &value);
 
   // small print below the details
   void set_footnote(const QString &text);
@@ -60,7 +60,8 @@ public:
   void set_card_width(int width);
 
   // Buttons appear in the order they are added; Danger buttons (and buttons
-  // that do not close the dialog) go to the left. The escape button rejects
+  // that do not close the dialog, unless they are the primary one) go to the
+  // left. The escape button rejects
   // the dialog, every other closing button accepts it.
   QPushButton *add_button(const QString &label,
                           Role           role,

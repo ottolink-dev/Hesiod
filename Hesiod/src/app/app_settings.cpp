@@ -300,6 +300,12 @@ void AppSettings::json_from(nlohmann::json const &json)
   json_safe_get(json, "viewer.mesh_resolution", viewer.mesh_resolution);
   json_safe_get(json, "viewer.toolbar_scale", viewer.toolbar_scale);
 
+  json_safe_get(json, "online.check_for_updates", online.check_for_updates);
+  json_safe_get(json, "online.update_channel", online.update_channel);
+  json_safe_get(json, "online.skipped_version", online.skipped_version);
+  json_safe_get(json, "online.crash_reports", online.crash_reports);
+  json_safe_get(json, "online.show_discord_button", online.show_discord_button);
+
   // window
   {
     json_safe_get(json, "window.geom_main.x", window.geom_main.x);
@@ -396,6 +402,12 @@ nlohmann::json AppSettings::json_to() const
   json["viewer.add_heighmap_skirt"] = viewer.add_heighmap_skirt;
   json["viewer.mesh_resolution"] = viewer.mesh_resolution;
   json["viewer.toolbar_scale"] = viewer.toolbar_scale;
+
+  json["online.check_for_updates"] = online.check_for_updates;
+  json["online.update_channel"] = online.update_channel;
+  json["online.skipped_version"] = online.skipped_version;
+  json["online.crash_reports"] = online.crash_reports;
+  json["online.show_discord_button"] = online.show_discord_button;
 
   json["window.geom_main.x"] = window.geom_main.x;
   json["window.geom_main.y"] = window.geom_main.y;
