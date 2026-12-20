@@ -180,7 +180,8 @@
                     "coloring",
                     "sand_color",
                     "ground_color",
-                    "coverage_depth"
+                    "coverage_depth",
+                    "transparent_ground"
                 ],
                 "name": "Color View"
             }
@@ -335,6 +336,12 @@
                 "key": "steps",
                 "label": "Steps",
                 "type": "Integer"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare bedrock is transparent (alpha driven by coverage) and RGB contains only the sand layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
             },
             "wind_angle": {
                 "description": "Wind direction angle in degrees.",
@@ -19041,6 +19048,16 @@
                     "exclusion_threshold"
                 ],
                 "name": "main"
+            },
+            {
+                "keys": [
+                    "coloring",
+                    "rock_color",
+                    "ground_color",
+                    "height_ref",
+                    "transparent_ground"
+                ],
+                "name": "Color View"
             }
         ],
         "parameters": {
@@ -19056,10 +19073,28 @@
                 "label": "Class ID",
                 "type": "Integer"
             },
+            "coloring": {
+                "description": "Color view mode for the output texture: Rock Cover, Rock Depth, or Processes.",
+                "key": "coloring",
+                "label": "Coloring",
+                "type": "Enumeration"
+            },
             "exclusion_threshold": {
                 "description": "Threshold for the exclusion mask above which rock placement is forbidden.",
                 "key": "exclusion_threshold",
                 "label": "Exclusion Threshold",
+                "type": "Float"
+            },
+            "ground_color": {
+                "description": "Color used for bare ground in the color view texture.",
+                "key": "ground_color",
+                "label": "Ground Color",
+                "type": "Color"
+            },
+            "height_ref": {
+                "description": "Reference rock height used to scale the depth color ramp and piling highlight threshold.",
+                "key": "height_ref",
+                "label": "Reference Height",
                 "type": "Float"
             },
             "max_elev": {
@@ -19110,6 +19145,12 @@
                 "label": "River Talus Ref",
                 "type": "Float"
             },
+            "rock_color": {
+                "description": "Color used for rocks in the color view texture.",
+                "key": "rock_color",
+                "label": "Rock Color",
+                "type": "Color"
+            },
             "rock_count": {
                 "description": "Target number of rocks to distribute across the terrain.",
                 "key": "rock_count",
@@ -19139,6 +19180,12 @@
                 "key": "size_slope_weight",
                 "label": "Slope Attenuation",
                 "type": "Float"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare ground is transparent (alpha driven by coverage) and RGB contains only the rock layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
             },
             "weight_elev": {
                 "description": "Weight for the inverted elevation criterion (prefers valleys and low elevation).",
@@ -19195,6 +19242,12 @@
                 "data_type": "VirtualArray",
                 "description": "Optional secondary density map modulating the rock density.",
                 "type": "input"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
+                "description": "Color view RGBA texture of the placed rocks generated using rock_colorize.",
+                "type": "output"
             }
         }
     },
@@ -22078,19 +22131,47 @@
                     "post_saturate"
                 ],
                 "name": "main"
+            },
+            {
+                "keys": [
+                    "coloring",
+                    "rock_color",
+                    "ground_color",
+                    "height_ref",
+                    "transparent_ground"
+                ],
+                "name": "Color View"
             }
         ],
         "parameters": {
+            "coloring": {
+                "description": "Color view mode for the output texture: Rock Cover, Rock Depth, or Processes.",
+                "key": "coloring",
+                "label": "Coloring",
+                "type": "Enumeration"
+            },
             "gravity": {
                 "description": "Gravitational acceleration driving downhill motion.",
                 "key": "gravity",
                 "label": "Gravity",
                 "type": "Float"
             },
+            "ground_color": {
+                "description": "Color used for bare ground in the color view texture.",
+                "key": "ground_color",
+                "label": "Ground Color",
+                "type": "Color"
+            },
             "height_radius_ratio": {
                 "description": "Ratio of rock vertical height to its base radius.",
                 "key": "height_radius_ratio",
                 "label": "Height/Radius Ratio",
+                "type": "Float"
+            },
+            "height_ref": {
+                "description": "Reference rock height used to scale the depth color ramp and piling highlight threshold.",
+                "key": "height_ref",
+                "label": "Reference Height",
                 "type": "Float"
             },
             "inter_rock_restitution": {
@@ -22183,6 +22264,12 @@
                 "label": "Respawn Out of Bounds",
                 "type": "Bool"
             },
+            "rock_color": {
+                "description": "Color used for rocks in the color view texture.",
+                "key": "rock_color",
+                "label": "Rock Color",
+                "type": "Color"
+            },
             "rock_count": {
                 "description": "Target number of rocks to distribute across the terrain.",
                 "key": "rock_count",
@@ -22224,6 +22311,12 @@
                 "key": "time_step",
                 "label": "Time Step",
                 "type": "Float"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare ground is transparent (alpha driven by coverage) and RGB contains only the rock layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
             }
         },
         "ports": {
@@ -22255,6 +22348,12 @@
                 "caption": "rock_field",
                 "data_type": "RockField",
                 "description": "No description",
+                "type": "output"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
+                "description": "Color view RGBA texture of the rock simulation generated using rock_colorize.",
                 "type": "output"
             }
         }
@@ -25319,6 +25418,12 @@
                 "key": "thermal_talus_ratio",
                 "label": "Thermal Repose Ratio",
                 "type": "Float"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare ground is transparent (alpha driven by coverage) and RGB contains only the snow layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
             }
         },
         "ports": {
@@ -25393,7 +25498,8 @@
                     "coloring",
                     "snow_color",
                     "ground_color",
-                    "coverage_depth"
+                    "coverage_depth",
+                    "transparent_ground"
                 ],
                 "name": "main"
             }
@@ -25542,6 +25648,12 @@
                 "key": "sun_zenith",
                 "label": "Sun Zenith",
                 "type": "Float"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare ground is transparent (alpha driven by coverage) and RGB contains only the snow layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
             },
             "variability": {
                 "description": "Large-scale irregularity of the snowfall and of the snowline, so that the cover does not follow elevation contours exactly.",

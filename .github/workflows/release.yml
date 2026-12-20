@@ -59,6 +59,9 @@ jobs:
         with:
           path: automation
           persist-credentials: false
+      - name: Disable Git autocrlf on Windows
+        if: runner.os == 'Windows'
+        run: git config --global core.autocrlf false
       - uses: actions/checkout@v4
         with:
           ref: ${{ needs.source.outputs.sha }}

@@ -54,10 +54,11 @@ constexpr const char *A_SLOPE_EXP           = "slope_exp";
 constexpr const char *A_SLOPE_STRENGTH      = "slope_strength";
 
 // Color view
-constexpr const char *A_COLORING       = "coloring";
-constexpr const char *A_SNOW_COLOR     = "snow_color";
-constexpr const char *A_GROUND_COLOR   = "ground_color";
-constexpr const char *A_COVERAGE_DEPTH = "coverage_depth";
+constexpr const char *A_COLORING           = "coloring";
+constexpr const char *A_SNOW_COLOR         = "snow_color";
+constexpr const char *A_GROUND_COLOR       = "ground_color";
+constexpr const char *A_COVERAGE_DEPTH     = "coverage_depth";
+constexpr const char *A_TRANSPARENT_GROUND = "transparent_ground";
 
 namespace
 {
@@ -125,6 +126,7 @@ void setup_snow_simulation_node(BaseNode &node)
   add_color(node, A_SNOW_COLOR, "Snow Color", {0.95f, 0.96f, 0.98f, 1.f});
   add_color(node, A_GROUND_COLOR, "Ground Color", {0.36f, 0.33f, 0.30f, 1.f});
   add_float(node, A_COVERAGE_DEPTH, "Full Cover Depth", 0.002f, 0.0001f, 0.2f, "{:.2e}", /* log */ true);
+  add_bool(node, A_TRANSPARENT_GROUND, "Transparent Ground", false);
   // clang-format on
 }
 
@@ -175,9 +177,10 @@ void compute_snow_simulation_node(BaseNode &node)
   const auto coverage_depth     = node.val<float>(A_COVERAGE_DEPTH);
   // clang-format on
 
-  const auto      coloring     = node.val_enum<hmap::SnowpackColoring>(A_COLORING);
-  const glm::vec4 snow_color   = node.val<glm::vec4>(A_SNOW_COLOR);
-  const glm::vec4 ground_color = node.val<glm::vec4>(A_GROUND_COLOR);
+  const auto      coloring           = node.val_enum<hmap::SnowpackColoring>(A_COLORING);
+  const glm::vec4 snow_color         = node.val<glm::vec4>(A_SNOW_COLOR);
+  const glm::vec4 ground_color       = node.val<glm::vec4>(A_GROUND_COLOR);
+  const bool      transparent_ground = node.val<bool>(A_TRANSPARENT_GROUND);
 
   // --- Compute mode
 
@@ -320,7 +323,8 @@ void compute_snow_simulation_node(BaseNode &node)
             nullptr,
             {snow_color.r, snow_color.g, snow_color.b},
             {ground_color.r, ground_color.g, ground_color.b},
-            region);
+            region,
+            transparent_ground);
 
         for (size_t ch = 2; ch < p_arrays_out.size(); ++ch)
           *p_arrays_out[ch] = std::move(tex.channels[ch - 2]);

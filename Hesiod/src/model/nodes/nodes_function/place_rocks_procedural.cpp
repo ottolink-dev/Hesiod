@@ -1,7 +1,14 @@
 /* Copyright (c) 2026 Otto Link. Distributed under the terms of the GNU General
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
+#include <map>
+#include <string>
+#include <vector>
+
+#include "highmap/colorize.hpp"
+#include "highmap/scatter/scatter_field.hpp"
 #include "highmap/virtual_array/virtual_array.hpp"
+#include "highmap/virtual_array/virtual_texture.hpp"
 #include "highmap/world/rocks/rock_distribution.hpp"
 #include "highmap/world/rocks/rock_field.hpp"
 #include "highmap/world/rocks/rock_procedural.hpp"
@@ -23,6 +30,7 @@ constexpr const char *P_SECONDARY_DENSITY = "secondary_density";
 constexpr const char *P_EXCLUSION_MASK    = "exclusion_mask";
 constexpr const char *P_ROCK_FIELD        = "rock_field";
 constexpr const char *P_DENSITY           = "density";
+constexpr const char *P_TEXTURE           = "texture";
 
 constexpr const char *A_ROCK_COUNT = "rock_count";
 constexpr const char *A_MIN_RADIUS = "min_elev";
@@ -49,6 +57,23 @@ constexpr const char *A_SIZE_ELEVATION_EXPONENT = "size_elevation_exponent";
 
 constexpr const char *A_EXCLUSION_THRESHOLD = "exclusion_threshold";
 
+// Color view
+constexpr const char *A_COLORING           = "coloring";
+constexpr const char *A_ROCK_COLOR         = "rock_color";
+constexpr const char *A_GROUND_COLOR       = "ground_color";
+constexpr const char *A_HEIGHT_REF         = "height_ref";
+constexpr const char *A_TRANSPARENT_GROUND = "transparent_ground";
+
+namespace
+{
+
+const std::map<std::string, int> coloring_map = {
+    {"Rock Cover", hmap::RockColoring::RKC_COVER},
+    {"Rock Depth", hmap::RockColoring::RKC_DEPTH},
+    {"Processes", hmap::RockColoring::RKC_PROCESSES}};
+
+} // namespace
+
 // -----------------------------------------------------------------------------
 // Setup
 // -----------------------------------------------------------------------------
@@ -64,6 +89,7 @@ void setup_place_rocks_procedural_node(BaseNode &node)
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_EXCLUSION_MASK);
   node.add_port<hmap::RockField>(gnode::PortType::OUT, P_ROCK_FIELD);
   node.add_port<hmap::VirtualArray>(gnode::PortType::OUT, P_DENSITY, CONFIG(node));
+  node.add_port<hmap::VirtualTexture>(gnode::PortType::OUT, P_TEXTURE, CONFIG_TEX(node));
 
   // --- Attributes
 
@@ -97,6 +123,13 @@ void setup_place_rocks_procedural_node(BaseNode &node)
 
   node.set_current_category("Exclusion");
   add_float(node, A_EXCLUSION_THRESHOLD, "Exclusion Threshold", 0.0f, 0.0f, 1.0f);
+
+  node.set_current_category("Color View");
+  add_enum(node, A_COLORING, "Coloring", coloring_map, "Rock Cover");
+  add_color(node, A_ROCK_COLOR, "Rock Color", {0.52f, 0.50f, 0.47f, 1.f});
+  add_color(node, A_GROUND_COLOR, "Ground Color", {0.38f, 0.34f, 0.28f, 1.f});
+  add_float(node, A_HEIGHT_REF, "Reference Height", 0.01f, 0.0001f, 0.5f, "{:.2e}", /* log */ true);
+  add_bool(node, A_TRANSPARENT_GROUND, "Transparent Ground", false);
   // clang-format on
 }
 
@@ -115,6 +148,7 @@ void compute_place_rocks_procedural_node(BaseNode &node)
   auto *p_exclusion   = node.get_value_ref<hmap::VirtualArray>(P_EXCLUSION_MASK);
   auto *p_out_rocks   = node.get_value_ref<hmap::RockField>(P_ROCK_FIELD);
   auto *p_out_density = node.get_value_ref<hmap::VirtualArray>(P_DENSITY);
+  auto *p_tex         = node.get_value_ref<hmap::VirtualTexture>(P_TEXTURE);
 
   if (!p_elevation || !p_out_rocks)
     return;
@@ -145,6 +179,12 @@ void compute_place_rocks_procedural_node(BaseNode &node)
   const auto size_elevation_exponent = node.val<float>(A_SIZE_ELEVATION_EXPONENT);
 
   const auto exclusion_threshold = node.val<float>(A_EXCLUSION_THRESHOLD);
+
+  const auto      coloring           = node.val_enum<hmap::RockColoring>(A_COLORING);
+  const glm::vec4 rock_color         = node.val<glm::vec4>(A_ROCK_COLOR);
+  const glm::vec4 ground_color       = node.val<glm::vec4>(A_GROUND_COLOR);
+  const float     height_ref         = node.val<float>(A_HEIGHT_REF);
+  const bool      transparent_ground = node.val<bool>(A_TRANSPARENT_GROUND);
 
   // --- Talus Computation from Slope
 
@@ -246,6 +286,54 @@ void compute_place_rocks_procedural_node(BaseNode &node)
   *p_out_rocks = hmap::RockField(
       hmap::merge_scatter_fields(tile_fields, tile_bboxs, true));
   p_out_rocks->prune_collisions();
+
+  // --- Color View
+
+  if (p_tex)
+  {
+    std::vector<hmap::VirtualArray *> outputs = p_tex->channels_ptr();
+
+    hmap::for_each_tile(
+        {p_elevation, p_density_va},
+        outputs,
+        [&](std::vector<const hmap::Array *> p_arrays_in,
+            std::vector<hmap::Array *>       p_arrays_out,
+            const hmap::UvTile              &region)
+        {
+          auto [pa_elevation, pa_density] = unpack<2>(p_arrays_in);
+
+          hmap::Array rock_map;
+          hmap::Array rock_elevation = p_out_rocks->to_heightmap(
+              region.shape,
+              hmap::SCATTER_SHAPE_POLYGON,
+              2.0f,
+              std::nullopt,
+              &rock_map,
+              seed,
+              region.uv_rect);
+
+          hmap::Array total_elevation = *pa_elevation + rock_elevation;
+
+          hmap::Texture tex = hmap::rock_colorize(
+              total_elevation,
+              rock_elevation,
+              rock_map,
+              height_ref,
+              0.7f,
+              coloring,
+              pa_density,
+              {rock_color.r, rock_color.g, rock_color.b},
+              {ground_color.r, ground_color.g, ground_color.b},
+              region,
+              transparent_ground);
+
+          for (size_t ch = 0; ch < p_arrays_out.size(); ++ch)
+            *p_arrays_out[ch] = std::move(tex.channels[ch]);
+        },
+        node.cfg().cm_cpu);
+
+    p_tex->sync_overlap_buffers();
+  }
 }
 
 } // namespace hesiod
