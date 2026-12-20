@@ -35,6 +35,37 @@ configure_file(
 file(COPY "${HESIOD_GIT_VERSION_FILE}"
      DESTINATION "${CMAKE_BINARY_DIR}/data/.")
 
+# --- The same facts for the application itself (see BuildInfo): the update check
+# compares them with the builds on the website, crash reports name them.
+
+set(HESIOD_BUILD_COMMIT "")
+set(HESIOD_BUILD_DATE "")
+if(GIT_FOUND)
+    execute_process(
+        COMMAND ${GIT_EXECUTABLE} log -1 --format=%H
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        OUTPUT_VARIABLE HESIOD_BUILD_COMMIT
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+    )
+    execute_process(
+        COMMAND ${GIT_EXECUTABLE} log -1 --format=%cs
+        WORKING_DIRECTORY ${CMAKE_SOURCE_DIR}
+        OUTPUT_VARIABLE HESIOD_BUILD_DATE
+        OUTPUT_STRIP_TRAILING_WHITESPACE
+        ERROR_QUIET
+    )
+endif()
+
+set(HESIOD_BUILD_INFO_FILE "${CMAKE_BINARY_DIR}/bin/data/build_info.json")
+configure_file(
+    "${CMAKE_CURRENT_LIST_DIR}/build_info.json.in"
+    "${HESIOD_BUILD_INFO_FILE}"
+    @ONLY
+)
+file(COPY "${HESIOD_BUILD_INFO_FILE}"
+     DESTINATION "${CMAKE_BINARY_DIR}/data/.")
+
 # Make the file path available to consumers
 target_compile_definitions(
     hesiod_git_version

@@ -71,6 +71,7 @@ nav:
     - 'user_manual/bake_and_export/bake_and_export.md'
     - 'user_manual/coordinate_system/index.md'
     - 'user_manual/patch-of-graphs.md'
+    - 'user_manual/updates-and-crash-reports.md'
     - 'Using Physics-Based Procedures':
       - 'user_manual/using_physics_based_procedures/index.md'
       - 'Hydrology':

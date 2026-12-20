@@ -5,6 +5,7 @@
 #include <utility>
 
 #include <QDateTime>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -21,13 +22,16 @@
 #include <QShortcut>
 #include <QShowEvent>
 #include <QTimer>
+#include <QUrl>
 #include <QVBoxLayout>
 
 #include "hesiod/app/hesiod_application.hpp"
+#include "hesiod/app/online/links.hpp"
 #include "hesiod/gui/widgets/controls/control_tones.hpp"
 #include "hesiod/gui/widgets/controls/toggle_switch.hpp"
 #include "hesiod/gui/widgets/dialogs/example_selector_dialog.hpp"
 #include "hesiod/gui/widgets/dialogs/start_screen/brand_mark.hpp"
+#include "hesiod/gui/widgets/dialogs/start_screen/community_card.hpp"
 #include "hesiod/gui/widgets/dialogs/start_screen/example_tile.hpp"
 #include "hesiod/gui/widgets/dialogs/start_screen/glide_scroll_area.hpp"
 #include "hesiod/gui/widgets/dialogs/start_screen/recent_row.hpp"
@@ -218,6 +222,17 @@ void ExampleSelectorDialog::build_rail(QWidget *host)
   layout->addWidget(this->recent_host);
 
   layout->addStretch(1);
+
+  // the start screen stays: the invitation opens in the browser
+  auto *community = new CommunityCard(host);
+  QObject::connect(community,
+                   &QAbstractButton::clicked,
+                   this,
+                   []() { QDesktopServices::openUrl(QUrl(links::discord)); });
+  layout->addWidget(community);
+  this->action_arrivals.push_back([community](int delay)
+                                  { community->arrival.arrive(delay); });
+  layout->addSpacing(ss::community_gap);
 
   // --- foot of the rail: whether this screen shows at start, and the version
   auto *foot = new QHBoxLayout();
@@ -411,6 +426,12 @@ void ExampleSelectorDialog::rebuild_recent_projects()
 
   this->recent_arrivals.clear();
 
+  // as many as fit above the invitation at the foot of the rail
+  const int room = this->height() - 2 * ss::shadow - ss::rail_fixed_height;
+  const int most = std::clamp(room / (ss::recent_height + 2),
+                              ss::recent_min,
+                              ss::recent_max);
+
   QSet<QString> seen;
   int           shown = 0;
 
@@ -439,7 +460,7 @@ void ExampleSelectorDialog::rebuild_recent_projects()
     this->recent_layout->addWidget(row);
     this->recent_arrivals.push_back([row](int delay) { row->arrival.arrive(delay); });
 
-    if (++shown >= ss::recent_max)
+    if (++shown >= most)
       break;
   }
 

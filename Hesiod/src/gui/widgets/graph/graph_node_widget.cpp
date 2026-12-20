@@ -300,7 +300,7 @@ void GraphNodeWidget::apply_new_config(int new_resolution)
 
   if (new_resolution != p_config->shape.x || new_resolution != p_config->shape.y)
   {
-    p_config->shape = {new_resolution, new_resolution};
+    p_config->set_shape({new_resolution, new_resolution});
     this->apply_new_config(*p_config);
   }
 }

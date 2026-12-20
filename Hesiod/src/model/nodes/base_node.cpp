@@ -23,6 +23,7 @@
 
 #include "gnode/graph_worker.hpp"
 #include "hesiod/app/hesiod_application.hpp"
+#include "hesiod/app/online/crash_handler.hpp"
 #include "hesiod/logger.hpp"
 #include "hesiod/model/biomes/virtual_biome_field.hpp"
 #include "hesiod/model/nodes/attributes.hpp"
@@ -121,6 +122,7 @@ void BaseNode::compute()
                                  this->cfg().shape.y,
                                  this->cfg().tiling.x,
                                  this->cfg().tiling.y));
+    crash::set_current_node(this->get_node_type()); // named by a crash report
     this->compute_fct(*this);
     this->computed_shape = this->cfg().shape;
   }
@@ -150,6 +152,8 @@ void BaseNode::compute()
                             this->get_id(),
                             this->get_node_type());
   }
+
+  crash::set_current_node("");
 
   // its data can be read again, see begin_background_compute()
   this->computing = false;

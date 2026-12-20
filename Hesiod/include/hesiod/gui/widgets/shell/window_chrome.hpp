@@ -118,6 +118,7 @@ public:
   std::function<void()>                         on_title_rename_requested;
 
 protected:
+  bool event(QEvent *event) override;
   void paintEvent(QPaintEvent *event) override;
   void resizeEvent(QResizeEvent *event) override;
 
