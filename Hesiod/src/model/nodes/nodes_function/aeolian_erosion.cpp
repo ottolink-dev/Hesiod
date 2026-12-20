@@ -49,10 +49,11 @@ constexpr const char *A_LEVELS             = "levels";
 constexpr const char *A_COARSE_FRACTION    = "coarse_fraction";
 
 // Color view
-constexpr const char *A_COLORING       = "coloring";
-constexpr const char *A_SAND_COLOR     = "sand_color";
-constexpr const char *A_GROUND_COLOR   = "ground_color";
-constexpr const char *A_COVERAGE_DEPTH = "coverage_depth";
+constexpr const char *A_COLORING           = "coloring";
+constexpr const char *A_SAND_COLOR         = "sand_color";
+constexpr const char *A_GROUND_COLOR       = "ground_color";
+constexpr const char *A_COVERAGE_DEPTH     = "coverage_depth";
+constexpr const char *A_TRANSPARENT_GROUND = "transparent_ground";
 
 namespace
 {
@@ -113,6 +114,7 @@ void setup_aeolian_erosion_node(BaseNode &node)
   add_color(node, A_SAND_COLOR, "Sand Color", {0.86f, 0.74f, 0.52f, 1.f});
   add_color(node, A_GROUND_COLOR, "Ground Color", {0.08f, 0.07f, 0.06f, 1.f});
   add_float(node, A_COVERAGE_DEPTH, "Full Cover Depth", 0.002f, 0.0001f, 0.2f, "{:.2e}", /* log */ true);
+  add_bool(node, A_TRANSPARENT_GROUND, "Transparent Ground", false);
   // clang-format on
 
   // --- Post-process
@@ -164,6 +166,7 @@ void compute_aeolian_erosion_node(BaseNode &node)
   const glm::vec4     sand_color         = node.val<glm::vec4>(A_SAND_COLOR);
   const glm::vec4     ground_color       = node.val<glm::vec4>(A_GROUND_COLOR);
   const float         coverage_depth     = node.val<float>(A_COVERAGE_DEPTH);
+  const bool          transparent_ground = node.val<bool>(A_TRANSPARENT_GROUND);
 
   const float     wind_angle_rad = wind_angle * hmap::cte::deg_to_rad;
   const glm::vec2 wind           = wind_norm *
@@ -238,7 +241,8 @@ void compute_aeolian_erosion_node(BaseNode &node)
             pa_vegetation,
             {sand_color.r, sand_color.g, sand_color.b},
             {ground_color.r, ground_color.g, ground_color.b},
-            region);
+            region,
+            transparent_ground);
 
         for (size_t ch = 3; ch < p_arrays_out.size(); ++ch)
           *p_arrays_out[ch] = std::move(tex.channels[ch - 3]);
