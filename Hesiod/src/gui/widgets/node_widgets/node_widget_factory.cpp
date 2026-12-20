@@ -90,7 +90,8 @@ void apply_node_status_icons(const std::string      &node_type,
       "TextureQuiltingShuffle", // TODO
       "TextureUvChecker",
       "Translate", // TODO
-      "Zoom"       // TODO
+      "WatershedRidge",
+      "Zoom" // TODO
   };
 
   const bool is_not_tileable = contains<std::string>(not_tileable_nodes, node_type);

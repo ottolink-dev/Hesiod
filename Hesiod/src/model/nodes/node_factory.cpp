@@ -400,6 +400,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"WaterDepthFromMask", "Hydrology"},
       {"WaterElevationFromDepth", "Hydrology"},
       {"WaterMask", "Hydrology"},
+      {"WatershedRidge", "Erosion/Water"},
       {"WaveDune", "Primitive/Function"},
       {"WaveletNoise", "Primitive/Coherent"},
       {"WaveSine", "Primitive/Function"},
@@ -711,6 +712,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(WaterDepthFromMask, water_depth_from_mask);
     SETUP_NODE(WaterElevationFromDepth, water_elevation_from_depth);
     SETUP_NODE(WaterMask, water_mask);
+    SETUP_NODE(WatershedRidge, watershed_ridge);
     SETUP_NODE(WaveDune, wave_dune);
     SETUP_NODE(WaveletNoise, wavelet_noise);
     SETUP_NODE(WaveSine, wave_sine);
