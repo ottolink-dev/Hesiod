@@ -968,6 +968,267 @@
             }
         }
     },
+    "BasinUplift": {
+        "category": "Erosion/Stratify",
+        "description": "Applies terrain-driven fault-block uplift and subsidence using drainage basin segmentation. Segments the heightmap (or its inverted counterpart) into macro-basins via a flow graph seeded at interior and border sinks, assigns each basin a deterministic signed vertical offset and optional planar tilt, and blends across basin boundaries with finite-width scarp smoothing and optional domain warping.",
+        "label": "BasinUplift",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "amplitude",
+                    "tilt_amplitude",
+                    "seed",
+                    "prefilter_radius",
+                    "scarp_radius",
+                    "min_area_fraction",
+                    "invert_terrain",
+                    "fast_approx",
+                    "dn_add_default_noise",
+                    "dn_noise_type",
+                    "dn_seed",
+                    "dn_noise_amp",
+                    "dn_kw",
+                    "dn_smoothness",
+                    "mask_clamp",
+                    "mask_normalize",
+                    "mask_inverse",
+                    "mask_activate",
+                    "mask_type",
+                    "mask_radius",
+                    "mask_gain",
+                    "post_mix_method",
+                    "post_mix",
+                    "post_inverse",
+                    "post_gamma",
+                    "post_gain",
+                    "post_smoothing_radius",
+                    "post_remap",
+                    "post_saturate"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "amplitude": {
+                "description": "Maximum vertical uplift/subsidence magnitude applied per drainage basin.",
+                "key": "amplitude",
+                "label": "Amplitude",
+                "type": "Float"
+            },
+            "dn_add_default_noise": {
+                "description": "Enables or disables the built-in drainage noise. If an external noise input is provided, it overrides this default noise.",
+                "key": "dn_add_default_noise",
+                "label": "Activate",
+                "type": "Bool"
+            },
+            "dn_kw": {
+                "description": "Base spatial frequencies in the X and Y directions.",
+                "key": "dn_kw",
+                "label": "Spatial Frequency",
+                "type": "Float"
+            },
+            "dn_noise_amp": {
+                "description": "Noise amplitude.",
+                "key": "dn_noise_amp",
+                "label": "Amplitude",
+                "type": "Float"
+            },
+            "dn_noise_type": {
+                "description": "Noise type.",
+                "key": "dn_noise_type",
+                "label": "Type",
+                "type": "Enumeration"
+            },
+            "dn_seed": {
+                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
+                "key": "dn_seed",
+                "label": "Seed",
+                "type": "Random seed number"
+            },
+            "dn_smoothness": {
+                "description": "Controls the resulting smoothness of the fractal layering process.",
+                "key": "dn_smoothness",
+                "label": "Smoothness",
+                "type": "Float"
+            },
+            "fast_approx": {
+                "description": "When enabled, uses faster approximate bucket-queue flooding during flow-graph basin segmentation.",
+                "key": "fast_approx",
+                "label": "Fast Approximation",
+                "type": "Bool"
+            },
+            "invert_terrain": {
+                "description": "When enabled, segments the inverted heightmap (-z) so basins center on peaks and fault scarps follow valley floors instead of watershed ridges.",
+                "key": "invert_terrain",
+                "label": "Invert Terrain",
+                "type": "Bool"
+            },
+            "mask_activate": {
+                "description": "Enables or disables the internal mask. If the node's 'mask' input is connected, this setting is bypassed and the input mask is used instead.",
+                "key": "mask_activate",
+                "label": "Activate Default Mask",
+                "type": "Bool"
+            },
+            "mask_clamp": {
+                "description": "Clamps the mask values to the range [0, 1].",
+                "key": "mask_clamp",
+                "label": "Clamp to [0, 1]",
+                "type": "Bool"
+            },
+            "mask_gain": {
+                "description": "Controls the intensity or influence of the internal mask. Bypassed if the 'mask' input is connected.",
+                "key": "mask_gain",
+                "label": "Mask Gain",
+                "type": "Float"
+            },
+            "mask_inverse": {
+                "description": "Inverts the internal mask, applying the operator where the mask is low. Ignored if a 'mask' input is provided.",
+                "key": "mask_inverse",
+                "label": "Inverse Mask",
+                "type": "Bool"
+            },
+            "mask_normalize": {
+                "description": "Normalizes the mask values to the range [0, 1] using standard deviation clipping.",
+                "key": "mask_normalize",
+                "label": "Normalize",
+                "type": "Bool"
+            },
+            "mask_radius": {
+                "description": "Defines the smoothing radius for the internal mask. A value of 0 disables smoothing. This is bypassed if the 'mask' input is used.",
+                "key": "mask_radius",
+                "label": "Mask Radius",
+                "type": "Float"
+            },
+            "mask_type": {
+                "description": "Specifies how the internal mask is computed: 'Elevation' uses height, 'Gradient Norm' uses slope, and 'Elevation mid-range' selects the middle portion of the height range. This parameter is ignored when a 'mask' input is connected.",
+                "key": "mask_type",
+                "label": "Mask Type",
+                "type": "Choice"
+            },
+            "min_area_fraction": {
+                "description": "Smooth uplift attenuation threshold expressed as a fraction of the mean basin area, suppressing uplift on tiny sliver basins.",
+                "key": "min_area_fraction",
+                "label": "Min Area Fraction",
+                "type": "Float"
+            },
+            "post_gain": {
+                "description": "Mid-centered gain transformation applied to the elevation values. This is a non-linear recurve operator centered around the mid elevation (typically 0.5). Increasing the gain pushes values toward the minimum and maximum elevations, creating flatter low/high regions with a steeper transition around the midpoint.",
+                "key": "post_gain",
+                "label": "Gain",
+                "type": "Float"
+            },
+            "post_gamma": {
+                "description": "Standard gamma correction applied to the elevation values. This is a monotonic power-law remapping that shifts emphasis toward low or high elevations, making the overall shape sharper or bulkier without changing its ordering.",
+                "key": "post_gamma",
+                "label": "Gamma",
+                "type": "Float"
+            },
+            "post_inverse": {
+                "description": "Inverts the output values after processing, flipping low and high values across the midrange.",
+                "key": "post_inverse",
+                "label": "Invert Output",
+                "type": "Bool"
+            },
+            "post_mix": {
+                "description": "Mixing factor for blending input and output values. A value of 0 uses only the input, 1 uses only the output, and intermediate values perform a linear interpolation.",
+                "key": "post_mix",
+                "label": "Mix Factor",
+                "type": "Float"
+            },
+            "post_mix_method": {
+                "description": "Method used to combine input and output values. Options include linear interpolation (default), min, max, smooth min, smooth max, add, and subtract.",
+                "key": "post_mix_method",
+                "label": "Mix Method",
+                "type": "Enumeration"
+            },
+            "post_remap": {
+                "description": "Linearly remaps the output values to a specified target range (default is [0, 1]).",
+                "key": "post_remap",
+                "label": "Remap Range",
+                "type": "Value range"
+            },
+            "post_saturate": {
+                "description": "Modifies the amplitude of elevations by first clamping them to a given interval and then scaling them so that the restricted interval matches the original input range. This enhances contrast in elevation variations while maintaining overall structure.",
+                "key": "post_saturate",
+                "label": "Saturation Range",
+                "type": "Value range"
+            },
+            "post_smoothing_radius": {
+                "description": "Defines the radius for post-processing smoothing, determining the size of the neighborhood used to average local values and reduce high-frequency detail. A radius of 0 disables smoothing.",
+                "key": "post_smoothing_radius",
+                "label": "Smoothing Radius",
+                "type": "Float"
+            },
+            "prefilter_radius": {
+                "description": "Normalized pre-smoothing radius applied to the guiding elevation surface to control basin/block scale. A value of 0 disables pre-smoothing.",
+                "key": "prefilter_radius",
+                "label": "Prefilter Radius",
+                "type": "Float"
+            },
+            "scarp_radius": {
+                "description": "Normalized smoothing radius applied to the uplift field, controlling the width of fault scarps across basin boundaries. A value of 0 disables scarp smoothing.",
+                "key": "scarp_radius",
+                "label": "Scarp Radius",
+                "type": "Float"
+            },
+            "seed": {
+                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Random seed number"
+            },
+            "tilt_amplitude": {
+                "description": "Maximum per-basin planar tilt amplitude across each fault block (0 disables tilting).",
+                "key": "tilt_amplitude",
+                "label": "Tilt Amplitude",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "basin_id_map": {
+                "caption": "basin_id_map",
+                "data_type": "VirtualArray",
+                "description": "Integer drainage basin identifier assigned to each cell.",
+                "type": "output"
+            },
+            "dx": {
+                "caption": "dx",
+                "data_type": "VirtualArray",
+                "description": "Displacement with respect to the domain size (x-direction).",
+                "type": "input"
+            },
+            "dy": {
+                "caption": "dy",
+                "data_type": "VirtualArray",
+                "description": "Displacement with respect to the domain size (y-direction).",
+                "type": "input"
+            },
+            "input": {
+                "caption": "input",
+                "data_type": "VirtualArray",
+                "description": "Input heightmap used for basin segmentation and uplifted in the output.",
+                "type": "input"
+            },
+            "mask": {
+                "caption": "mask",
+                "data_type": "VirtualArray",
+                "description": "Optional blending mask controlling the spatial intensity of the uplift.",
+                "type": "input"
+            },
+            "output": {
+                "caption": "output",
+                "data_type": "VirtualArray",
+                "description": "Heightmap with basin fault-block uplift and subsidence applied.",
+                "type": "output"
+            },
+            "uplift_map": {
+                "caption": "uplift_map",
+                "data_type": "VirtualArray",
+                "description": "Signed uplift/subsidence elevation delta field applied to the input heightmap.",
+                "type": "output"
+            }
+        }
+    },
     "Blend": {
         "category": "Operator/Blend",
         "description": "The Blend operator takes two input heightmaps.",

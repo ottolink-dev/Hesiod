@@ -146,6 +146,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"Badlands", "Primitive/Geological"},
       {"Band", "Primitive/Function"},
       {"BasaltField", "Primitive/Geological"},
+      {"BasinUplift", "Erosion/Stratify"},
       {"Blend", "Operator/Blend"},
       {"Blend3", "Operator/Blend"},
       {"BlenderBridge", "Bridges"},
@@ -473,6 +474,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(Badlands, badlands);
     SETUP_NODE(Band, band);
     SETUP_NODE(BasaltField, basalt_field);
+    SETUP_NODE(BasinUplift, basin_uplift);
     SETUP_NODE(Blend, blend);
     SETUP_NODE(Blend3, blend3);
     SETUP_NODE(BlendPoissonBf, blend_poisson_bf);

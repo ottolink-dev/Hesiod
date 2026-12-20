@@ -41,6 +41,7 @@ void apply_node_status_icons(const std::string      &node_type,
   // --- WIP
 
   static const std::vector<std::string> wip_nodes = {"AeolianErosion",
+                                                     "BasinUplift",
                                                      "CoastalErosionDiffusion",
                                                      "CraterField",
                                                      "HydraulicProcedural",
@@ -61,6 +62,7 @@ void apply_node_status_icons(const std::string      &node_type,
   // --- Tileable
 
   static const std::vector<std::string> not_tileable_nodes = {
+      "BasinUplift", // TODO
       "Compare",
       "Debug",
       "ExportAsCubemap",
