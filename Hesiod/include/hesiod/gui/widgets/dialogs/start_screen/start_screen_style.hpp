@@ -57,6 +57,9 @@ constexpr qreal mark_inner_width = 0.117;
 constexpr qreal
     mark_path_scale = 1000.0; // the paths are built this large, then scaled down
 constexpr int recent_max = 6; // recent projects listed
+constexpr int recent_min = 2; // even when the card is at its lowest
+// what the rail holds besides the recent projects, from the top of the card
+constexpr int rail_fixed_height = 356;
 
 // --- the rows of the rail (StartAction, RecentRow)
 constexpr int   action_height = 40;
@@ -71,6 +74,11 @@ constexpr qreal plate_lift = 0.075;
 constexpr qreal plate_lift_hover = 0.04; // added under the pointer, first action only
 constexpr qreal plate_press = 0.02;
 constexpr qreal focus_heat = 0.6; // keyboard focus shows as this much of the hover
+
+// --- the way to the Discord server (CommunityCard)
+constexpr int community_height = 56;
+constexpr int community_icon = 24;
+constexpr int community_gap = 14; // to the foot of the rail
 
 // --- the pictures (ExampleTile, GlideScrollArea)
 constexpr qreal tile_radius = 10.0;

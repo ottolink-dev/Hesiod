@@ -1,0 +1,6 @@
+{
+  "version": "@PROJECT_VERSION@",
+  "commit": "@HESIOD_BUILD_COMMIT@",
+  "date": "@HESIOD_BUILD_DATE@",
+  "channel": "@HESIOD_RELEASE_CHANNEL@"
+}

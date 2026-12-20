@@ -4,7 +4,9 @@
 typedef unsigned int uint;
 
 #include <exception>
+#include <format>
 #include <new>
+#include <string>
 #ifdef HESIOD_ENABLE_TRACY
 #include <chrono>
 #include <cstdlib>
@@ -17,6 +19,8 @@ typedef unsigned int uint;
 #endif
 
 #include "hesiod/app/hesiod_application.hpp"
+#include "hesiod/app/online/crash_handler.hpp"
+#include "hesiod/app/online/update_apply.hpp"
 #include "hesiod/app/ui_scale.hpp"
 #include "hesiod/cli/batch_mode.hpp"
 #include "hesiod/logger.hpp"
@@ -30,8 +34,29 @@ typedef unsigned int uint;
 #define HSD_RMODE "!!! UNDEFINED !!!"
 #endif
 
+namespace
+{
+
+// qFatal() ends the process by itself; keep its message for the crash report
+QtMessageHandler previous_message_handler = nullptr;
+
+void on_qt_message(QtMsgType type, const QMessageLogContext &context, const QString &text)
+{
+  if (type == QtFatalMsg)
+    hesiod::crash::write_report("Qt: " + text.toStdString());
+  if (previous_message_handler)
+    previous_message_handler(type, context, text);
+}
+
+} // namespace
+
 int main(int argc, char *argv[])
 {
+  // Started by the previous version to put this one in its place. Nothing else
+  // may run first: no window, no settings, no OpenCL.
+  if (const auto exit_code = hesiod::update::run_apply_mode(argc, argv))
+    return *exit_code;
+
 #ifdef Q_OS_MACOS
   // macOS needs a core profile selected before QApplication creates any
   // shared contexts. The renderer uses OpenGL 3.3, supported by a 4.1 context.
@@ -79,6 +104,15 @@ int main(int argc, char *argv[])
   // application will use, which it otherwise only derives from argv[0] once an
   // instance exists.
   QCoreApplication::setApplicationName("hesiod");
+
+  hesiod::crash::set_info("version",
+                          std::format("{}.{}.{}",
+                                      HESIOD_VERSION_MAJOR,
+                                      HESIOD_VERSION_MINOR,
+                                      HESIOD_VERSION_PATCH));
+  hesiod::crash::install(hesiod::crash::default_directory());
+  previous_message_handler = qInstallMessageHandler(on_qt_message);
+
   hesiod::ui_scale::apply_startup_scale(argc > 0 ? argv[0] : nullptr);
 
   // Backstop only: anything that reaches here has already escaped the guards
@@ -104,6 +138,10 @@ int main(int argc, char *argv[])
     [[maybe_unused]] hesiod::ProfileMemorySampler memory_sampler;
     hesiod::HesiodApplication                     app(argc, argv);
 
+    // a driver or plugin loaded meanwhile may have put its own handler in place
+    hesiod::crash::rearm();
+    hesiod::crash::trigger(qEnvironmentVariable("HESIOD_CRASH_TEST").toStdString());
+
     if (!app.is_headless())
     {
       app.show();
@@ -115,6 +153,7 @@ int main(int argc, char *argv[])
   catch (const std::bad_alloc &)
   {
     hesiod::Logger::log()->critical("Fatal: out of memory, Hesiod is shutting down");
+    hesiod::crash::write_report("out of memory");
     return 1;
   }
   catch (const std::exception &e)
@@ -122,12 +161,14 @@ int main(int argc, char *argv[])
     hesiod::Logger::log()->critical("Fatal: unhandled exception, Hesiod is shutting "
                                     "down: {}",
                                     e.what());
+    hesiod::crash::write_report(std::string("unhandled exception: ") + e.what());
     return 1;
   }
   catch (...)
   {
     hesiod::Logger::log()->critical("Fatal: unhandled unknown exception, Hesiod is "
                                     "shutting down");
+    hesiod::crash::write_report("unhandled exception of unknown type");
     return 1;
   }
 }

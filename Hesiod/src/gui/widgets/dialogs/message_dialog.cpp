@@ -275,7 +275,7 @@ MessageDialog::MessageDialog(QWidget       *parent,
   this->setStyleSheet(css);
 }
 
-void MessageDialog::add_detail(const QString &key, const QString &value)
+QLabel *MessageDialog::add_detail(const QString &key, const QString &value)
 {
   const int row = this->details->rowCount();
 
@@ -295,6 +295,7 @@ void MessageDialog::add_detail(const QString &key, const QString &value)
   this->details->addWidget(value_label, row, 1);
 
   this->details_card->show();
+  return value_label;
 }
 
 QPushButton *MessageDialog::add_button(const QString &label,
@@ -311,7 +312,7 @@ QPushButton *MessageDialog::add_button(const QString &label,
                       : role == Role::Danger ? "danger"
                                              : "secondary");
 
-  if (role == Role::Danger || !closes)
+  if (role == Role::Danger || (!closes && role != Role::Primary))
     this->danger_layout->addWidget(button);
   else
     this->buttons_layout->addWidget(button);
