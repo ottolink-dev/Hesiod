@@ -183,6 +183,8 @@ private Q_SLOTS:
     QCOMPARE(redact("open /home/jane/a b.hsd\nnext", "jane"),
              std::string("open <path>\nnext"));
     QCOMPARE(redact("share \\\\server\\jane", "jane"), std::string("share <path>"));
+    QCOMPARE(redact("open \\\\wsl$\\Ubuntu\\a.hsd", "jane"), std::string("open <path>"));
+    QCOMPARE(redact("open \\\\b\xc3\xbcro\\a.hsd", "jane"), std::string("open <path>"));
     QCOMPARE(redact("open /Volumes/Work/a.hsd", "jane"), std::string("open <path>"));
     QCOMPARE(redact("open /run/media/jane/usb/a.hsd", "jane"),
              std::string("open <path>"));
@@ -205,12 +207,19 @@ private Q_SLOTS:
     crash::set_info("version", "1.2.3");
     crash::set_info("version", "1.2.4"); // replaces
     crash::set_current_node("Noise\nFbm");
-    std::thread worker([]() { crash::set_current_node("OtherThreadNode"); });
-    worker.join();
+    std::thread other(
+        []()
+        {
+          crash::set_current_node("OtherThreadNode");
+          crash::set_current_node("");
+        });
+    other.join();
     for (int i = 0; i < 2000; ++i) // more than the buffer holds
       crash::append_log("line " + std::to_string(i) + "\n");
     crash::append_log("opened C:\\Users\\somebody\\x.hsd\n");
-    crash::write_report("first cause");
+    // tiles are computed on threads that never set a node themselves
+    std::thread tile([]() { crash::write_report("first cause"); });
+    tile.join();
     crash::write_report("second cause"); // only one per run
 
     CrashReports reports(dir, nullptr);

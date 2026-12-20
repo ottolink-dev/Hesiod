@@ -45,6 +45,7 @@ namespace
 
 constexpr size_t kLogSize = 16 * 1024;
 constexpr int    kMaxFrames = 48;
+constexpr int    kMaxNodes = 64;
 constexpr int    kMaxInfo = 8;
 
 struct InfoSlot
@@ -58,7 +59,9 @@ std::atomic<size_t> g_log_head{0};
 std::mutex          g_log_mutex;
 InfoSlot            g_info[kMaxInfo];
 std::atomic<int>    g_info_count{0};
-thread_local char   g_node[96] = {};
+std::mutex          g_node_mutex;
+char                g_nodes[kMaxNodes][96]; // being computed, empty when free
+thread_local int    g_node_slot = -1;       // the one this thread computes
 std::atomic<bool>   g_written{false};
 
 #ifdef _WIN32
@@ -259,7 +262,26 @@ Writer open_report()
   return out;
 }
 
-void write_body(Writer &out, const uintptr_t *frames, int count, const char *node)
+// A node hands its tiles to threads that have no node of their own: a crash there
+// is in one of the nodes being computed, so all of them are named.
+void write_node(Writer &out, int slot)
+{
+  if (slot >= 0)
+  {
+    out.text(g_nodes[slot]);
+    return;
+  }
+  const char *separator = "";
+  for (const auto &node : g_nodes)
+    if (node[0])
+    {
+      out.text(separator);
+      out.text(node);
+      separator = ", ";
+    }
+}
+
+void write_body(Writer &out, const uintptr_t *frames, int count, int node_slot)
 {
   out.text("\ntime=");
   out.number(static_cast<uint64_t>(std::time(nullptr)), 10);
@@ -272,8 +294,7 @@ void write_body(Writer &out, const uintptr_t *frames, int count, const char *nod
     out.text(g_info[i].value);
   }
   out.text("\nnode=");
-  if (node)
-    out.text(node);
+  write_node(out, node_slot);
   for (int i = 0; i < count; ++i)
   {
     out.text("\nframe=");
@@ -375,7 +396,7 @@ int capture_frames(const CONTEXT *context, uintptr_t *frames)
 void write_windows_report(const CONTEXT          *context,
                           const EXCEPTION_RECORD *record,
                           std::string_view        reason,
-                          const char             *node)
+                          int                     node_slot)
 {
   static uintptr_t frames[kMaxFrames];
 
@@ -404,14 +425,14 @@ void write_windows_report(const CONTEXT          *context,
       out.raw(static_cast<unsigned char>(c) < 0x20 ? " " : &c, 1);
   }
 
-  write_body(out, frames, capture_frames(context, frames), node);
+  write_body(out, frames, capture_frames(context, frames), node_slot);
   close_report(out);
 }
 
 struct StackOverflowContext
 {
   EXCEPTION_POINTERS *info = nullptr;
-  const char         *node = nullptr;
+  int                 node_slot = -1;
 };
 
 DWORD WINAPI report_thread(LPVOID parameter)
@@ -420,7 +441,7 @@ DWORD WINAPI report_thread(LPVOID parameter)
   write_windows_report(ctx->info->ContextRecord,
                        ctx->info->ExceptionRecord,
                        {},
-                       ctx->node);
+                       ctx->node_slot);
   return 0;
 }
 
@@ -431,7 +452,7 @@ LONG WINAPI on_unhandled_exception(EXCEPTION_POINTERS *info)
     if (info->ExceptionRecord->ExceptionCode == EXCEPTION_STACK_OVERFLOW)
     {
       // no stack left here: write from a thread that has its own
-      StackOverflowContext ctx{info, g_node};
+      StackOverflowContext ctx{info, g_node_slot};
       if (HANDLE thread = ::CreateThread(nullptr, 0, report_thread, &ctx, 0, nullptr))
       {
         ::WaitForSingleObject(thread, 5000);
@@ -439,7 +460,7 @@ LONG WINAPI on_unhandled_exception(EXCEPTION_POINTERS *info)
       }
     }
     else
-      write_windows_report(info->ContextRecord, info->ExceptionRecord, {}, g_node);
+      write_windows_report(info->ContextRecord, info->ExceptionRecord, {}, g_node_slot);
   }
   return EXCEPTION_CONTINUE_SEARCH; // Windows ends the process as it always did
 }
@@ -450,7 +471,7 @@ void report_here(std::string_view reason)
     return;
   CONTEXT context;
   ::RtlCaptureContext(&context);
-  write_windows_report(&context, nullptr, reason, g_node);
+  write_windows_report(&context, nullptr, reason, g_node_slot);
 }
 
 void on_invalid_parameter(const wchar_t *,
@@ -506,7 +527,7 @@ void report_here(std::string_view reason)
   out.text("reason=");
   for (char c : reason)
     out.raw(static_cast<unsigned char>(c) < 0x20 ? " " : &c, 1);
-  write_body(out, reinterpret_cast<uintptr_t *>(addresses), count, g_node);
+  write_body(out, reinterpret_cast<uintptr_t *>(addresses), count, g_node_slot);
   close_report(out);
 }
 
@@ -670,7 +691,15 @@ void set_info(std::string_view key, std::string_view value)
 
 void set_current_node(std::string_view node_type)
 {
-  copy_text(g_node, sizeof(g_node), node_type);
+  std::lock_guard<std::mutex> lock(g_node_mutex);
+  for (int i = 0; i < kMaxNodes && g_node_slot < 0; ++i)
+    if (!g_nodes[i][0])
+      g_node_slot = i;
+  if (g_node_slot < 0)
+    return;
+  copy_text(g_nodes[g_node_slot], sizeof(g_nodes[g_node_slot]), node_type);
+  if (node_type.empty())
+    g_node_slot = -1;
 }
 
 void append_log(std::string_view line)

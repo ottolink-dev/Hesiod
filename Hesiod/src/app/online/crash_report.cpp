@@ -61,7 +61,7 @@ std::string redact(const std::string &text, const std::string &user_name)
   // From the start of an absolute path to the end of its line: file names may
   // contain spaces, so there is no telling where a path stops.
   static const std::regex path(
-      R"([A-Za-z]:[\\/]|\\\\[A-Za-z0-9._-]+\\|/(?:home|Users|root|media|mnt|Volumes|tmp|var|run/media)/)");
+      R"([A-Za-z]:[\\/]|\\\\[^\\/\s]+\\|/(?:home|Users|root|media|mnt|Volumes|tmp|var|run/media)/)");
 
   std::istringstream in(text);
   std::string        out;
