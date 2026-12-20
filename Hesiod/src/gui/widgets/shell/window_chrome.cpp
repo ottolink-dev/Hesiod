@@ -19,6 +19,7 @@
 
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/gui/theme/style_sheet.hpp"
+#include "hesiod/gui/widgets/shell/title_action.hpp"
 #include "hesiod/gui/widgets/shell/title_chip.hpp"
 #include "hesiod/gui/widgets/shell/title_menu_bar.hpp"
 #include "hesiod/gui/widgets/shell/window_chrome.hpp"
@@ -364,8 +365,23 @@ void TitleBar::place_title()
   this->p_chip->setVisible(room >= 120);
 }
 
+bool TitleBar::event(QEvent *event)
+{
+  const bool handled = QWidget::event(event);
+
+  // a control on the right came, went or changed width: the chip makes room
+  if (event->type() == QEvent::LayoutRequest)
+    this->place_title();
+  return handled;
+}
+
 void TitleBar::resizeEvent(QResizeEvent *event)
 {
+  // a narrow window keeps the room for the project's name
+  for (int i = 0; i < this->p_trailing->count(); ++i)
+    if (auto *action = qobject_cast<TitleAction *>(this->p_trailing->itemAt(i)->widget()))
+      action->set_compact(this->width() < 1000);
+
   QWidget::resizeEvent(event);
   this->place_title();
 }

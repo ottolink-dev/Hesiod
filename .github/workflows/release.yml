@@ -22,6 +22,7 @@ jobs:
     outputs:
       sha: ${{ steps.source.outputs.sha }}
       label: ${{ steps.source.outputs.label }}
+      channel: ${{ steps.source.outputs.channel }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -37,6 +38,10 @@ jobs:
           label=$(printf '%s' "$raw_label" | tr '/: ' '---')
           echo "sha=$sha" >> "$GITHUB_OUTPUT"
           echo "label=$label" >> "$GITHUB_OUTPUT"
+          # a tagged version follows the stable releases, anything else the dev builds
+          channel=dev
+          if [[ "${raw_label#refs/tags/}" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then channel=stable; fi
+          echo "channel=$channel" >> "$GITHUB_OUTPUT"
 
   build:
     needs: source
@@ -121,6 +126,7 @@ jobs:
         working-directory: source
         run: >-
           cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+          -DHESIOD_RELEASE_CHANNEL=${{ needs.source.outputs.channel }}
           -DHESIOD_ENABLE_GENERATE_APP_IMAGE=OFF -DHESIOD_ENABLE_UI_TESTS=OFF
           -DHIGHMAP_ENABLE_BENCHMARKS=OFF
       - name: Configure Windows
@@ -128,7 +134,7 @@ jobs:
         shell: pwsh
         working-directory: source
         run: |
-          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DHESIOD_ENABLE_GENERATE_APP_IMAGE=OFF -DHESIOD_ENABLE_UI_TESTS=OFF -DHIGHMAP_ENABLE_BENCHMARKS=OFF "-DCMAKE_TOOLCHAIN_FILE=$env:GITHUB_WORKSPACE/vcpkg/scripts/buildsystems/vcpkg.cmake" "-DVCPKG_INSTALLED_DIR=$env:GITHUB_WORKSPACE/vcpkg_installed" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_MANIFEST_MODE=OFF
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_C_COMPILER=cl -DCMAKE_CXX_COMPILER=cl -DHESIOD_RELEASE_CHANNEL=${{ needs.source.outputs.channel }} -DHESIOD_ENABLE_GENERATE_APP_IMAGE=OFF -DHESIOD_ENABLE_UI_TESTS=OFF -DHIGHMAP_ENABLE_BENCHMARKS=OFF "-DCMAKE_TOOLCHAIN_FILE=$env:GITHUB_WORKSPACE/vcpkg/scripts/buildsystems/vcpkg.cmake" "-DVCPKG_INSTALLED_DIR=$env:GITHUB_WORKSPACE/vcpkg_installed" -DVCPKG_TARGET_TRIPLET=x64-windows -DVCPKG_MANIFEST_MODE=OFF
           if ($LASTEXITCODE) { exit $LASTEXITCODE }
       - name: Build
         working-directory: source
@@ -151,6 +157,13 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
           retention-days: 30
+      # names for the addresses in crash reports, see scripts/symbolise_crash.py
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: symbols-${{ needs.source.outputs.label }}-windows
+          path: source/build/bin/hesiod.map
+          retention-days: 90
 
   build-macos:
     needs: source
@@ -158,3 +171,4 @@ jobs:
     with:
       source-ref: ${{ needs.source.outputs.sha }}
       artifact-name: hesiod-${{ needs.source.outputs.label }}-macos
+      channel: ${{ needs.source.outputs.channel }}

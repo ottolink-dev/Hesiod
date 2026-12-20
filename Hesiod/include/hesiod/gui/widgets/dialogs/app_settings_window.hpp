@@ -48,7 +48,8 @@ public:
     Theme = 1u << 2,
     Palette = 1u << 3,
     Scale = 1u << 4,
-    ViewportToolbar = 1u << 5
+    ViewportToolbar = 1u << 5,
+    Online = 1u << 6
   };
 
   struct Binding;

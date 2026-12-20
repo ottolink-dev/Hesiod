@@ -145,6 +145,13 @@ jobs:
           path: dist/*.zip
           if-no-files-found: error
           retention-days: 14
+      # names for the addresses in crash reports, see scripts/symbolise_crash.py
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: symbols-${{ needs.source.outputs.sha }}-windows
+          path: source/build/bin/hesiod.map
+          retention-days: 90
 
   build-macos:
     needs: source

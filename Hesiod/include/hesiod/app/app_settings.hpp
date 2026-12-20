@@ -182,6 +182,23 @@ struct AppSettings
     int  toolbar_scale = 100;    // viewport toolbar size, percent
   } viewer;
 
+  // Everything that talks to the website, see UpdateService and CrashReports
+  struct Online
+  {
+    bool check_for_updates = true;
+
+    // "Automatic" follows the kind of build this is; "Stable" or "Dev"
+    std::string update_channel = "Automatic";
+
+    // "Don't show this message again for this version": the version it was said of
+    std::string skipped_version;
+
+    // "Ask" after a crash, "Always" send or "Never"
+    std::string crash_reports = "Ask";
+
+    bool show_discord_button = true; // in the title bar
+  } online;
+
   struct Window // main window
   {
     struct WindowGeometry

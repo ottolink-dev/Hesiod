@@ -102,6 +102,7 @@ target_link_libraries(
          meta
          meta_qt
          Qt6::Core
+         Qt6::Network
          Qt6::OpenGL
          Qt6::Widgets
          Qt6::OpenGLWidgets
@@ -113,6 +114,17 @@ target_link_libraries(
 # custom window chrome (frameless main window with native snap / resize)
 if(WIN32)
   target_link_libraries(hesiod_core PUBLIC dwmapi)
+endif()
+
+# dladdr, for the stack in crash reports
+if(UNIX)
+  target_link_libraries(hesiod_core PUBLIC ${CMAKE_DL_LIBS})
+endif()
+
+# bin/hesiod.map: the names behind the addresses in a crash report
+# (scripts/symbolise_crash.py). Kept by the release workflows, not shipped.
+if(MSVC)
+  target_link_options(${PROJECT_NAME} PRIVATE /MAP)
 endif()
 
 # live interface scaling (ui_scale::apply_live) needs Qt's private high-DPI API;
@@ -218,6 +230,13 @@ if(HESIOD_ENABLE_TESTS)
   set_tests_properties(
     autosave PROPERTIES WORKING_DIRECTORY ${EXECUTABLE_OUTPUT_PATH} ENVIRONMENT
                         "QT_QPA_PLATFORM=offscreen")
+
+  add_executable(test_online ${CMAKE_SOURCE_DIR}/tests/app/test_online.cpp)
+  target_link_libraries(test_online PRIVATE hesiod_core Qt6::Test)
+  add_test(NAME online COMMAND test_online)
+  set_tests_properties(
+    online PROPERTIES WORKING_DIRECTORY ${EXECUTABLE_OUTPUT_PATH} ENVIRONMENT
+                      "QT_QPA_PLATFORM=offscreen")
 
   add_executable(test_brush_storage
                  ${CMAKE_SOURCE_DIR}/tests/model/test_brush_storage.cpp)

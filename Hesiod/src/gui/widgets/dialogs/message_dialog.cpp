@@ -311,7 +311,7 @@ QPushButton *MessageDialog::add_button(const QString &label,
                       : role == Role::Danger ? "danger"
                                              : "secondary");
 
-  if (role == Role::Danger || !closes)
+  if (role == Role::Danger || (!closes && role != Role::Primary))
     this->danger_layout->addWidget(button);
   else
     this->buttons_layout->addWidget(button);
