@@ -185,7 +185,9 @@ HesiodApplication::HesiodApplication(int &argc, char **argv, StartupMode mode)
   QPointer<SplashScreen> splash = new SplashScreen();
 
   // apply style
+#ifndef Q_OS_MACOS // it would replace the bundle's icon in the Dock
   this->setWindowIcon(QIcon(this->context.app_settings.global.icon_path.c_str()));
+#endif
   apply_global_style(this->get_qapp());
   apply_animation_settings(this->context.app_settings.interface.enable_ui_animations);
   MenuAnimator::install(this->get_qapp());
