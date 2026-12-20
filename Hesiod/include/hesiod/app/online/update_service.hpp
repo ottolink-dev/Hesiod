@@ -81,8 +81,8 @@ public:
   // the reason the last check or download failed; empty after a success
   const QString &error() const { return this->last_error; }
 
-  // "Automatic" follows the channel this build came from
-  void set_channel(const std::string &setting);
+  // "Automatic" follows the channel this build came from; returns true if changed
+  bool set_channel(const std::string &setting);
 
   void check();
   void download();
@@ -115,7 +115,8 @@ private:
   State                     current_state = State::Idle;
   std::optional<UpdateInfo> update;
   QString                   last_error;
-  bool                      list_outdated = false; // a build changed since the check
+  bool                      list_outdated = false;        // a build changed since the check
+  bool                      download_after_check = false; // resume download once re-checked
   QPointer<QNetworkReply>   reply;
   QPointer<QProcess>        unpacker;
   std::unique_ptr<QFile>    archive;

@@ -32,6 +32,7 @@ namespace hesiod
 class CrashReports;
 class ProjectUI;
 class TitleAction;
+class UpdateDialog;
 class UpdateService;
 
 // =====================================
@@ -150,11 +151,12 @@ private:
 
   BlenderStreamer blender_streamer;
 
-  UpdateService        *updates = nullptr;       // child of this
-  CrashReports         *crash_reports = nullptr; // child of this
-  QPointer<TitleAction> update_action;           // owned by the title bar
-  QPointer<TitleAction> discord_action;          // owned by the title bar
-  QTimer                update_timer;
+  UpdateService         *updates = nullptr;       // child of this
+  CrashReports          *crash_reports = nullptr; // child of this
+  QPointer<TitleAction>  update_action;           // owned by the title bar
+  QPointer<TitleAction>  discord_action;          // owned by the title bar
+  QPointer<UpdateDialog> active_update_dialog;
+  QTimer                 update_timer;
   std::string           announced_version;
   bool                  update_check_asked = false; // from the menu: answer even "no"
 

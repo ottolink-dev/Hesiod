@@ -31,6 +31,8 @@ private:
   void show_progress(qint64 received, qint64 total);
 
   UpdateService *service;
+  QLabel        *version_detail = nullptr;
+  QLabel        *size_detail = nullptr;
   QLabel        *status = nullptr;
   QProgressBar  *bar = nullptr;
   ToggleSwitch  *skip = nullptr;

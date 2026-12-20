@@ -297,6 +297,11 @@ void TitleBar::update_style()
 
   if (this->p_close)
     this->p_close->update();
+
+  if (this->p_trailing)
+    for (int i = 0; i < this->p_trailing->count(); ++i)
+      if (QWidget *widget = this->p_trailing->itemAt(i)->widget())
+        widget->update();
 }
 
 void TitleBar::begin_title_rename(const QString                       &current,

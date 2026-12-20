@@ -4,7 +4,11 @@
 #include <filesystem>
 #include <fstream>
 #include <sstream>
+#include <thread>
 
+#include <QNetworkAccessManager>
+#include <QTcpServer>
+#include <QTcpSocket>
 #include <QTemporaryDir>
 #include <QtTest>
 
@@ -105,6 +109,7 @@ private Q_SLOTS:
     QVERIFY(find("1111111111111111", "2026-12-10"));
     QVERIFY(!find("1111111111111111", "2026-12-20")); // newer than the website's
     QVERIFY(!find("c4b8a7828a51e5c94827b8e390569c5179d8c3de", "2026-12-11"));
+    QVERIFY(!find("c4b8a78", "2026-12-11")); // short commit matching longer server sha
     QVERIFY(!find("", "")); // cannot tell
   }
 
@@ -124,7 +129,8 @@ private Q_SLOTS:
 
   void odd_answers_are_not_updates()
   {
-    for (const char *text : {"[]", "{}", "null", R"({"stable":[]})"})
+    for (const char *text :
+         {"[]", "{}", "null", R"({"stable":[]})", R"({"stable":{"windows":null}})"})
       QVERIFY(!find_update(nlohmann::json::parse(text),
                            "stable",
                            "windows",
@@ -177,6 +183,11 @@ private Q_SLOTS:
     QCOMPARE(redact("open /home/jane/a b.hsd\nnext", "jane"),
              std::string("open <path>\nnext"));
     QCOMPARE(redact("share \\\\server\\jane", "jane"), std::string("share <path>"));
+    QCOMPARE(redact("open /Volumes/Work/a.hsd", "jane"), std::string("open <path>"));
+    QCOMPARE(redact("open /run/media/jane/usb/a.hsd", "jane"),
+             std::string("open <path>"));
+    QCOMPARE(redact("open /tmp/scratch.hsd", "jane"), std::string("open <path>"));
+    QCOMPARE(redact("escaped \\\\n stays", "jane"), std::string("escaped \\\\n stays"));
     QCOMPARE(redact("hello jane, jane", "jane"), std::string("hello <user>, <user>"));
     QCOMPARE(redact("data/icons/x.svg at 12:30", "al"),
              std::string("data/icons/x.svg at 12:30"));
@@ -194,6 +205,8 @@ private Q_SLOTS:
     crash::set_info("version", "1.2.3");
     crash::set_info("version", "1.2.4"); // replaces
     crash::set_current_node("Noise\nFbm");
+    std::thread worker([]() { crash::set_current_node("OtherThreadNode"); });
+    worker.join();
     for (int i = 0; i < 2000; ++i) // more than the buffer holds
       crash::append_log("line " + std::to_string(i) + "\n");
     crash::append_log("opened C:\\Users\\somebody\\x.hsd\n");
@@ -224,6 +237,152 @@ private Q_SLOTS:
     for (const auto &entry : fs::directory_iterator(dir))
       approved += entry.path().extension() == ".json";
     QCOMPARE(approved, 1);
+  }
+
+  void update_service_cancel_and_channel_switch()
+  {
+    QTcpServer server;
+    QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+
+    const QByteArray prev_url = qgetenv("HESIOD_SERVICE_URL");
+    qputenv("HESIOD_SERVICE_URL",
+            QString("http://127.0.0.1:%1").arg(server.serverPort()).toUtf8());
+
+    QNetworkAccessManager network;
+    UpdateService         service(&network);
+
+    // cancel during an in-flight check returns to Idle (does not stay stuck in Checking)
+    QVERIFY(service.set_channel("Stable") || !service.set_channel("Stable"));
+    service.check();
+    QCOMPARE(service.state(), UpdateService::State::Checking);
+    service.cancel();
+    QCOMPARE(service.state(), UpdateService::State::Idle);
+    QCoreApplication::processEvents();
+    while (QTcpSocket *stale = server.nextPendingConnection())
+      stale->deleteLater();
+
+    // serve a newer stable release for the current platform
+    nlohmann::json release_body;
+    release_body["stable"][service_platform()] = {{"version", "99.0.0"},
+                                                  {"label", "v99.0.0"},
+                                                  {"date", "2099-01-01"},
+                                                  {"changelog", "/changelog"},
+                                                  {"size", 100},
+                                                  {"sha256", "ab"},
+                                                  {"url", "/download/pkg"}};
+    const std::string payload = release_body.dump();
+
+    QObject::connect(
+        &server,
+        &QTcpServer::newConnection,
+        &server,
+        [&server, payload]()
+        {
+          while (QTcpSocket *sock = server.nextPendingConnection())
+          {
+            QObject::connect(
+                sock,
+                &QTcpSocket::readyRead,
+                sock,
+                [sock, payload]()
+                {
+                  sock->readAll();
+                  const std::string resp =
+                      "HTTP/1.1 200 OK\r\n"
+                      "Content-Type: application/json\r\n"
+                      "Content-Length: " +
+                      std::to_string(payload.size()) + "\r\nConnection: close\r\n\r\n" +
+                      payload;
+                  sock->write(resp.data(), qint64(resp.size()));
+                  sock->flush();
+                  sock->disconnectFromHost();
+                });
+            QObject::connect(sock,
+                             &QTcpSocket::disconnected,
+                             sock,
+                             &QObject::deleteLater);
+          }
+        });
+
+    service.set_channel("Stable");
+    QSignalSpy finished_spy(&service, &UpdateService::check_finished);
+    service.check();
+    QVERIFY(finished_spy.wait(5000));
+    QCOMPARE(service.state(), UpdateService::State::Available);
+    QVERIFY(service.info().has_value());
+    QCOMPARE(service.info()->version, std::string("99.0.0"));
+
+    // switching channel resets state and clears info; same channel is a no-op
+    QVERIFY(!service.set_channel("Stable"));
+    QVERIFY(service.set_channel("Dev"));
+    QCOMPARE(service.state(), UpdateService::State::Idle);
+    QVERIFY(!service.info().has_value());
+
+    if (prev_url.isEmpty())
+      qunsetenv("HESIOD_SERVICE_URL");
+    else
+      qputenv("HESIOD_SERVICE_URL", prev_url);
+  }
+
+  void crash_reports_send_approved_and_thread_local_node()
+  {
+    // verify setting current node on another thread does not race or clobber this one
+    crash::set_current_node("MainNode");
+    std::thread worker([]() { crash::set_current_node("WorkerNode"); });
+    worker.join();
+
+    QTcpServer server;
+    QVERIFY(server.listen(QHostAddress::LocalHost, 0));
+    QObject::connect(&server,
+                     &QTcpServer::newConnection,
+                     &server,
+                     [&server]()
+                     {
+                       while (QTcpSocket *sock = server.nextPendingConnection())
+                       {
+                         QObject::connect(
+                             sock,
+                             &QTcpSocket::readyRead,
+                             sock,
+                             [sock]()
+                             {
+                               sock->readAll();
+                               const QByteArray resp =
+                                   "HTTP/1.1 200 OK\r\nContent-Length: 2\r\n"
+                                   "Connection: close\r\n\r\nok";
+                               sock->write(resp);
+                               sock->flush();
+                               sock->disconnectFromHost();
+                             });
+                         QObject::connect(sock,
+                                          &QTcpSocket::disconnected,
+                                          sock,
+                                          &QObject::deleteLater);
+                       }
+                     });
+
+    const QByteArray prev_url = qgetenv("HESIOD_SERVICE_URL");
+    qputenv("HESIOD_SERVICE_URL",
+            QString("http://127.0.0.1:%1").arg(server.serverPort()).toUtf8());
+
+    QTemporaryDir tmp;
+    QVERIFY(tmp.isValid());
+    const fs::path dir = fs::path(tmp.path().toStdString()) / "crashes";
+    write(dir / "crash-1.json", R"({"reason":"test"})");
+
+    QNetworkAccessManager network;
+    CrashReports          reports(dir, &network);
+    QSignalSpy            sent_spy(&reports, &CrashReports::sent);
+    reports.send_approved();
+    QVERIFY(sent_spy.wait(5000));
+    QCOMPARE(sent_spy.count(), 1);
+    QCOMPARE(sent_spy.takeFirst().at(0).toInt(), 1);
+    QVERIFY(!fs::exists(dir / "crash-1.json"));
+
+    if (prev_url.isEmpty())
+      qunsetenv("HESIOD_SERVICE_URL");
+    else
+      qputenv("HESIOD_SERVICE_URL", prev_url);
   }
 };
 

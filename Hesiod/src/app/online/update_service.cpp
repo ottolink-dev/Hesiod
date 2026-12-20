@@ -6,6 +6,7 @@
 #include <cctype>
 #include <charconv>
 #include <format>
+#include <limits>
 #include <string_view>
 #include <system_error>
 #include <utility>
@@ -138,7 +139,8 @@ std::optional<UpdateInfo> find_update(const nlohmann::json &releases,
                                       const std::string    &base_url)
 {
   if (!releases.is_object() || !releases.contains(channel) ||
-      !releases[channel].is_object() || !releases[channel].contains(platform))
+      !releases[channel].is_object() || !releases[channel].contains(platform) ||
+      !releases[channel][platform].is_object())
     return std::nullopt;
 
   const nlohmann::json &r = releases[channel][platform];
@@ -153,7 +155,8 @@ std::optional<UpdateInfo> find_update(const nlohmann::json &releases,
   if (channel == "dev")
   {
     const std::string commit = commit_in(info.version);
-    if (!commit.empty() && current.commit.starts_with(commit))
+    if (!commit.empty() && !current.commit.empty() &&
+        (current.commit.starts_with(commit) || commit.starts_with(current.commit)))
       return std::nullopt; // this very build
     // ISO days compare as text. Without a day of its own this copy cannot tell,
     // and a wrong "update available" every start is worse than none.
@@ -190,19 +193,20 @@ UpdateService::UpdateService(QNetworkAccessManager *network, QObject *parent)
 
 UpdateService::~UpdateService() { this->cancel(); }
 
-void UpdateService::set_channel(const std::string &setting)
+bool UpdateService::set_channel(const std::string &setting)
 {
   const std::string wanted = setting == "Stable" ? "stable"
                              : setting == "Dev"  ? "dev"
                                                  : BuildInfo::current().channel;
   if (wanted == this->channel)
-    return;
+    return false;
   this->channel = wanted;
 
   // what was found belongs to the other channel
   this->cancel();
   this->update.reset();
   this->set_state(State::Idle);
+  return true;
 }
 
 void UpdateService::set_state(State state)
@@ -248,6 +252,7 @@ void UpdateService::check()
 
         if (r->error() != QNetworkReply::NoError)
         {
+          this->download_after_check = false;
           this->fail(r->errorString(), before);
           emit this->check_finished();
           return;
@@ -267,11 +272,17 @@ void UpdateService::check()
         }
         catch (const std::exception &e)
         {
+          this->download_after_check = false;
           this->fail(QString("The update list could not be read: %1")
                          .arg(QString::fromUtf8(e.what())),
                      before);
         }
+
+        const bool resume_download = std::exchange(this->download_after_check, false);
         emit this->check_finished();
+        if (resume_download && this->last_error.isEmpty() &&
+            this->current_state == State::Available)
+          this->download();
       });
 }
 
@@ -310,19 +321,17 @@ void UpdateService::download()
     return;
   this->last_error.clear();
 
+  QString reason;
+  if (!this->can_install(&reason))
+  {
+    this->fail(reason, State::Available);
+    return;
+  }
+
   // the checksum on hand belongs to a build that is no longer there
   if (std::exchange(this->list_outdated, false))
   {
-    this->connect(
-        this,
-        &UpdateService::check_finished,
-        this,
-        [this]()
-        {
-          if (this->last_error.isEmpty())
-            this->download();
-        },
-        Qt::SingleShotConnection);
+    this->download_after_check = true;
     this->check();
     return;
   }
@@ -341,7 +350,10 @@ void UpdateService::download()
 
   // the archive, and about three times that once unpacked
   const QStorageInfo disk(to_qstring(dir));
-  if (disk.isValid() && disk.bytesAvailable() < this->update->size * 4)
+  constexpr qint64   kMaxCheckedSize = std::numeric_limits<qint64>::max() / 4;
+  if (disk.isValid() && this->update->size > 0 &&
+      this->update->size <= kMaxCheckedSize &&
+      disk.bytesAvailable() < this->update->size * 4)
   {
     this->fail(QString("Not enough free space on %1: about %2 GB are needed.")
                    .arg(QDir::toNativeSeparators(disk.rootPath()))
@@ -382,8 +394,12 @@ void UpdateService::download()
       r,
       &QNetworkReply::downloadProgress,
       this,
-      [this](qint64 received, qint64 total)
-      { emit this->progress(received, total > 0 ? total : this->update->size); });
+      [this, r](qint64 received, qint64 total)
+      {
+        if (this->reply != r || !this->update)
+          return;
+        emit this->progress(received, total > 0 ? total : this->update->size);
+      });
   this->connect(r,
                 &QNetworkReply::finished,
                 this,
@@ -405,7 +421,13 @@ void UpdateService::download()
                   }
                   const QByteArray rest = r->readAll();
                   this->hash.addData(rest);
-                  this->archive->write(rest);
+                  if (this->archive->write(rest) != rest.size())
+                  {
+                    const QString reason = this->archive->errorString();
+                    this->archive->close();
+                    this->fail(reason, State::Available);
+                    return;
+                  }
                   this->on_downloaded();
                 });
 }
@@ -422,7 +444,12 @@ void UpdateService::on_downloaded()
   }
 
   const std::string digest = this->hash.result().toHex().toStdString();
-  if (digest != this->update->sha256)
+  std::string       expected = this->update->sha256;
+  std::transform(expected.begin(),
+                 expected.end(),
+                 expected.begin(),
+                 [](unsigned char c) { return static_cast<char>(std::tolower(c)); });
+  if (digest != expected)
   {
     Logger::log()->error("UpdateService: expected sha256 {}, got {}",
                          this->update->sha256,
@@ -500,6 +527,8 @@ void UpdateService::on_unpacked(int exit_code)
 
 void UpdateService::cancel()
 {
+  this->download_after_check = false;
+
   if (QPointer<QNetworkReply> r = this->reply)
   {
     this->reply.clear(); // first: abort() emits finished
@@ -513,8 +542,10 @@ void UpdateService::cancel()
   }
   if (this->archive)
     this->archive->close();
-  if (this->current_state == State::Downloading ||
-      this->current_state == State::Unpacking)
+  if (this->current_state == State::Checking)
+    this->set_state(this->update ? State::Available : State::Idle);
+  else if (this->current_state == State::Downloading ||
+           this->current_state == State::Unpacking)
     this->set_state(State::Available);
 }
 

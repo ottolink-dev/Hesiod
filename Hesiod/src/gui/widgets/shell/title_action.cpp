@@ -2,6 +2,7 @@
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
 #include <algorithm>
+#include <utility>
 
 #include <QEnterEvent>
 #include <QFontMetrics>
@@ -57,6 +58,13 @@ TitleAction::TitleAction(const std::string &icon, const QString &label, QWidget 
 void TitleAction::set_tint(const QColor &new_tint)
 {
   this->tint = new_tint;
+  this->tint_provider = nullptr;
+  this->update();
+}
+
+void TitleAction::set_tint_provider(std::function<QColor()> provider)
+{
+  this->tint_provider = std::move(provider);
   this->update();
 }
 
@@ -105,7 +113,8 @@ void TitleAction::leaveEvent(QEvent *event)
 void TitleAction::paintEvent(QPaintEvent *)
 {
   const auto  &colors = HSD_CTX.app_settings.colors;
-  const QColor tone = this->tint.isValid() ? this->tint : colors.accent;
+  const QColor provided = this->tint_provider ? this->tint_provider() : this->tint;
+  const QColor tone = provided.isValid() ? provided : colors.accent;
   const qreal  hover = std::clamp(this->hover_t.value(), 0.0, 1.0);
   const qreal  heat = this->emphasized ? 1.0 : hover;
 

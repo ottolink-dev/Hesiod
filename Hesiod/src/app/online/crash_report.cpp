@@ -7,6 +7,7 @@
 #include <sstream>
 #include <string_view>
 #include <system_error>
+#include <utility>
 
 #include <QNetworkAccessManager>
 #include <QNetworkReply>
@@ -59,7 +60,8 @@ std::string redact(const std::string &text, const std::string &user_name)
 {
   // From the start of an absolute path to the end of its line: file names may
   // contain spaces, so there is no telling where a path stops.
-  static const std::regex path(R"([A-Za-z]:[\\/]|\\\\|/(?:home|Users|root|media|mnt)/)");
+  static const std::regex path(
+      R"([A-Za-z]:[\\/]|\\\\[A-Za-z0-9._-]+\\|/(?:home|Users|root|media|mnt|Volumes|tmp|var|run/media)/)");
 
   std::istringstream in(text);
   std::string        out;
@@ -159,7 +161,16 @@ CrashReports::CrashReports(fs::path               directory,
 {
 }
 
-std::vector<CrashReport> CrashReports::pending() const
+CrashReports::~CrashReports()
+{
+  if (QPointer<QNetworkReply> r = this->reply)
+  {
+    this->reply.clear();
+    r->abort();
+  }
+}
+
+std::vector<CrashReport> CrashReports::pending()
 {
   std::vector<CrashReport> reports;
   for (const fs::path &file : files_with(this->directory, ".txt"))
@@ -202,7 +213,11 @@ void CrashReports::discard(const CrashReport &report)
 void CrashReports::send_approved()
 {
   if (this->reply)
+  {
+    this->rescan_needed = true;
     return;
+  }
+  this->rescan_needed = false;
   this->queue = files_with(this->directory, ".json");
   this->sent_count = 0;
   this->send_next();
@@ -210,62 +225,80 @@ void CrashReports::send_approved()
 
 void CrashReports::send_next()
 {
-  if (this->queue.empty())
+  while (!this->queue.empty())
   {
-    if (this->sent_count > 0)
-      emit this->sent(this->sent_count);
+    const fs::path file = this->queue.back(); // oldest first
+    this->queue.pop_back();
+
+    std::ifstream f(file, std::ios::binary);
+    if (!f)
+      continue;
+
+    std::stringstream body;
+    body << f.rdbuf();
+    f.close();
+
+    QNetworkRequest request(QUrl(QString::fromStdString(service_url() + "/api/crash")));
+    request.setHeader(QNetworkRequest::UserAgentHeader,
+                      QString::fromStdString(service_user_agent()));
+    request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
+    request.setTransferTimeout(kSendTimeoutMs);
+
+    QNetworkReply *r = this->network->post(request,
+                                           QByteArray::fromStdString(body.str()));
+    this->reply = r;
+    this->connect(
+        r,
+        &QNetworkReply::finished,
+        this,
+        [this, r, file]()
+        {
+          r->deleteLater();
+          if (this->reply != r)
+            return;
+          this->reply.clear();
+
+          const int  status = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
+          const bool accepted = status >= 200 && status < 300;
+
+          // 400 and 413 say the report itself is unusable: no later try can work
+          if (accepted || status == 400 || status == 413)
+          {
+            std::error_code ec;
+            fs::remove(file, ec);
+          }
+          if (accepted)
+            ++this->sent_count;
+          else
+          {
+            Logger::log()->warn("CrashReports: not sent ({}): {}",
+                                status,
+                                r->errorString().toStdString());
+            if (status != 400 && status != 413)
+            {
+              this->queue.clear(); // kept on disk for the next start
+              this->rescan_needed = false;
+              emit this->send_failed(r->errorString());
+              return;
+            }
+          }
+          this->send_next();
+        });
     return;
   }
-  const fs::path file = this->queue.back(); // oldest first
-  this->queue.pop_back();
 
-  std::ifstream     f(file, std::ios::binary);
-  std::stringstream body;
-  body << f.rdbuf();
-  f.close();
+  if (std::exchange(this->rescan_needed, false))
+  {
+    this->queue = files_with(this->directory, ".json");
+    if (!this->queue.empty())
+    {
+      this->send_next();
+      return;
+    }
+  }
 
-  QNetworkRequest request(QUrl(QString::fromStdString(service_url() + "/api/crash")));
-  request.setHeader(QNetworkRequest::UserAgentHeader,
-                    QString::fromStdString(service_user_agent()));
-  request.setHeader(QNetworkRequest::ContentTypeHeader, "application/json");
-  request.setTransferTimeout(kSendTimeoutMs);
-
-  QNetworkReply *r = this->network->post(request, QByteArray::fromStdString(body.str()));
-  this->reply = r;
-  this->connect(
-      r,
-      &QNetworkReply::finished,
-      this,
-      [this, r, file]()
-      {
-        r->deleteLater();
-        this->reply.clear();
-
-        const int status = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-        const bool accepted = status >= 200 && status < 300;
-
-        // 400 and 413 say the report itself is unusable: no later try can work
-        if (accepted || status == 400 || status == 413)
-        {
-          std::error_code ec;
-          fs::remove(file, ec);
-        }
-        if (accepted)
-          ++this->sent_count;
-        else
-        {
-          Logger::log()->warn("CrashReports: not sent ({}): {}",
-                              status,
-                              r->errorString().toStdString());
-          if (status != 400 && status != 413)
-          {
-            this->queue.clear(); // kept on disk for the next start
-            emit this->send_failed(r->errorString());
-            return;
-          }
-        }
-        this->send_next();
-      });
+  if (this->sent_count > 0)
+    emit this->sent(this->sent_count);
 }
 
 } // namespace hesiod

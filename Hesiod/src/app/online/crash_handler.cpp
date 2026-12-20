@@ -8,7 +8,9 @@
 #include <cstdlib>
 #include <cstring>
 #include <ctime>
+#include <cwchar>
 #include <exception>
+#include <mutex>
 #include <stdexcept>
 #include <system_error>
 
@@ -53,9 +55,10 @@ struct InfoSlot
 
 char                g_log[kLogSize];
 std::atomic<size_t> g_log_head{0};
+std::mutex          g_log_mutex;
 InfoSlot            g_info[kMaxInfo];
 std::atomic<int>    g_info_count{0};
-char                g_node[96];
+thread_local char   g_node[96] = {};
 std::atomic<bool>   g_written{false};
 
 #ifdef _WIN32
@@ -65,12 +68,13 @@ char g_directory[1024];
 #endif
 
 // one line per field, so control characters are not let through
-void copy_text(char *to, size_t size, std::string_view from)
+size_t copy_text(char *to, size_t size, std::string_view from)
 {
   const size_t n = std::min(size - 1, from.size());
   for (size_t i = 0; i < n; ++i)
     to[i] = static_cast<unsigned char>(from[i]) < 0x20 ? ' ' : from[i];
   to[n] = '\0';
+  return n;
 }
 
 // --- output without allocation
@@ -160,13 +164,17 @@ void write_address(Writer &out, uintptr_t address)
 
 void write_log(Writer &out)
 {
-  const size_t head = g_log_head.load();
+  const size_t head = g_log_head.load(std::memory_order_acquire);
   size_t       from = head > kLogSize ? head - kLogSize : 0;
 
   // the oldest line is usually cut: start at the next one
   if (from > 0)
+  {
     while (from < head && g_log[from % kLogSize] != '\n')
       ++from;
+    if (from < head)
+      ++from;
+  }
 
   while (from < head)
   {
@@ -182,11 +190,36 @@ Writer open_report()
   Writer out;
 #ifdef _WIN32
   static wchar_t path[1200];
-  ::wsprintfW(path,
-              L"%s\\crash-%u-%u.txt",
-              g_directory,
-              static_cast<unsigned>(std::time(nullptr)),
-              static_cast<unsigned>(::GetCurrentProcessId()));
+  size_t         n = std::wcslen(g_directory);
+  if (n >= std::size(path))
+    n = std::size(path) - 1;
+  std::wmemcpy(path, g_directory, n);
+
+  auto put = [&n](const wchar_t *s)
+  {
+    while (*s && n < std::size(path) - 1)
+      path[n++] = *s++;
+  };
+  auto put_number = [&put](uint64_t value)
+  {
+    wchar_t  digits[24];
+    wchar_t *p = digits + std::size(digits) - 1;
+    *p = L'\0';
+    do
+    {
+      *--p = static_cast<wchar_t>(L'0' + value % 10);
+      value /= 10;
+    } while (value);
+    put(p);
+  };
+
+  put(L"\\crash-");
+  put_number(static_cast<uint64_t>(std::time(nullptr)));
+  put(L"-");
+  put_number(static_cast<uint64_t>(::GetCurrentProcessId()));
+  put(L".txt");
+  path[n] = L'\0';
+
   out.file = ::CreateFileW(path,
                            GENERIC_WRITE,
                            0,
@@ -226,7 +259,7 @@ Writer open_report()
   return out;
 }
 
-void write_body(Writer &out, const uintptr_t *frames, int count)
+void write_body(Writer &out, const uintptr_t *frames, int count, const char *node)
 {
   out.text("\ntime=");
   out.number(static_cast<uint64_t>(std::time(nullptr)), 10);
@@ -239,7 +272,8 @@ void write_body(Writer &out, const uintptr_t *frames, int count)
     out.text(g_info[i].value);
   }
   out.text("\nnode=");
-  out.text(g_node);
+  if (node)
+    out.text(node);
   for (int i = 0; i < count; ++i)
   {
     out.text("\nframe=");
@@ -340,7 +374,8 @@ int capture_frames(const CONTEXT *context, uintptr_t *frames)
 
 void write_windows_report(const CONTEXT          *context,
                           const EXCEPTION_RECORD *record,
-                          std::string_view        reason)
+                          std::string_view        reason,
+                          const char             *node)
 {
   static uintptr_t frames[kMaxFrames];
 
@@ -369,14 +404,23 @@ void write_windows_report(const CONTEXT          *context,
       out.raw(static_cast<unsigned char>(c) < 0x20 ? " " : &c, 1);
   }
 
-  write_body(out, frames, capture_frames(context, frames));
+  write_body(out, frames, capture_frames(context, frames), node);
   close_report(out);
 }
 
+struct StackOverflowContext
+{
+  EXCEPTION_POINTERS *info = nullptr;
+  const char         *node = nullptr;
+};
+
 DWORD WINAPI report_thread(LPVOID parameter)
 {
-  auto *info = static_cast<EXCEPTION_POINTERS *>(parameter);
-  write_windows_report(info->ContextRecord, info->ExceptionRecord, {});
+  const auto *ctx = static_cast<StackOverflowContext *>(parameter);
+  write_windows_report(ctx->info->ContextRecord,
+                       ctx->info->ExceptionRecord,
+                       {},
+                       ctx->node);
   return 0;
 }
 
@@ -387,14 +431,15 @@ LONG WINAPI on_unhandled_exception(EXCEPTION_POINTERS *info)
     if (info->ExceptionRecord->ExceptionCode == EXCEPTION_STACK_OVERFLOW)
     {
       // no stack left here: write from a thread that has its own
-      if (HANDLE thread = ::CreateThread(nullptr, 0, report_thread, info, 0, nullptr))
+      StackOverflowContext ctx{info, g_node};
+      if (HANDLE thread = ::CreateThread(nullptr, 0, report_thread, &ctx, 0, nullptr))
       {
         ::WaitForSingleObject(thread, 5000);
         ::CloseHandle(thread);
       }
     }
     else
-      write_windows_report(info->ContextRecord, info->ExceptionRecord, {});
+      write_windows_report(info->ContextRecord, info->ExceptionRecord, {}, g_node);
   }
   return EXCEPTION_CONTINUE_SEARCH; // Windows ends the process as it always did
 }
@@ -405,7 +450,7 @@ void report_here(std::string_view reason)
     return;
   CONTEXT context;
   ::RtlCaptureContext(&context);
-  write_windows_report(&context, nullptr, reason);
+  write_windows_report(&context, nullptr, reason, g_node);
 }
 
 void on_invalid_parameter(const wchar_t *,
@@ -461,12 +506,14 @@ void report_here(std::string_view reason)
   out.text("reason=");
   for (char c : reason)
     out.raw(static_cast<unsigned char>(c) < 0x20 ? " " : &c, 1);
-  write_body(out, reinterpret_cast<uintptr_t *>(addresses), count);
+  write_body(out, reinterpret_cast<uintptr_t *>(addresses), count, g_node);
   close_report(out);
 }
 
 void on_signal(int number)
 {
+  // backstop so a deadlocked dladdr/backtrace inside a fault cannot hang exit
+  ::alarm(5);
   report_here(signal_name(number));
   std::signal(number, SIG_DFL); // end the way the system would have ended it
   std::raise(number);
@@ -488,8 +535,13 @@ void on_abort(int) { report_here("abort"); }
     }
     catch (const std::exception &e)
     {
-      static char reason[512];
-      copy_text(reason, sizeof(reason), std::string("uncaught exception: ") + e.what());
+      static char      reason[512];
+      const size_t     prefix_len = copy_text(reason,
+                                              sizeof(reason),
+                                              "uncaught exception: ");
+      const char      *what = e.what();
+      if (what && prefix_len < sizeof(reason) - 1)
+        copy_text(reason + prefix_len, sizeof(reason) - prefix_len, what);
       report_here(reason);
     }
     catch (...)
@@ -519,10 +571,14 @@ fs::path executable_directory()
 #endif
 }
 
-int overflow_stack(volatile int depth)
+volatile bool g_keep_recursing = true;
+
+int overflow_stack(int depth)
 {
   volatile char block[4096];
   block[0] = static_cast<char>(depth);
+  if (!g_keep_recursing)
+    return block[0];
   return overflow_stack(depth + 1) + block[0];
 }
 
@@ -589,8 +645,8 @@ void rearm()
 #else
   struct sigaction action{};
   action.sa_handler = on_signal;
-  action.sa_flags = SA_ONSTACK;
-  ::sigemptyset(&action.sa_mask);
+  action.sa_flags = SA_ONSTACK | SA_RESETHAND;
+  sigemptyset(&action.sa_mask);
   for (int number : {SIGSEGV, SIGBUS, SIGFPE, SIGILL, SIGABRT})
     ::sigaction(number, &action, nullptr);
 #endif
@@ -621,11 +677,14 @@ void append_log(std::string_view line)
 {
   if (line.size() >= kLogSize)
     line = line.substr(0, kLogSize - 1);
-  // Threads reserve their own stretch, so no lock is held if one of them crashes
-  // here; two lines overlapping after a full turn of the ring is harmless.
-  const size_t at = g_log_head.fetch_add(line.size());
+
+  // Serialize writers so g_log_head only advances after bytes are in place;
+  // write_log() never takes this lock during a crash.
+  std::lock_guard<std::mutex> lock(g_log_mutex);
+  const size_t                at = g_log_head.load(std::memory_order_relaxed);
   for (size_t i = 0; i < line.size(); ++i)
     g_log[(at + i) % kLogSize] = line[i];
+  g_log_head.store(at + line.size(), std::memory_order_release);
 }
 
 void write_report(std::string_view reason)

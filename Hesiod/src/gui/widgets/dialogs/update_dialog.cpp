@@ -44,10 +44,10 @@ UpdateDialog::UpdateDialog(UpdateService *service, bool skipped, QWidget *parent
   QString          reason;
   this->installable = service->can_install(&reason);
 
-  this->add_detail("New", QString::fromStdString(info.label));
+  this->version_detail = this->add_detail("New", QString::fromStdString(info.label));
   this->add_detail("Installed", installed_version());
   if (info.size > 0)
-    this->add_detail("Download", megabytes(info.size));
+    this->size_detail = this->add_detail("Download", megabytes(info.size));
   if (!this->installable)
     this->set_footnote(reason);
 
@@ -78,16 +78,20 @@ UpdateDialog::UpdateDialog(UpdateService *service, bool skipped, QWidget *parent
   this->body()->addLayout(row);
 
   // stays open: reading the notes is part of deciding
-  QPushButton  *notes = this->add_button("What's new",
+  QPushButton *notes = this->add_button("What's new",
                                         Role::Secondary,
                                         false,
                                         false,
                                         false);
-  const QString changelog = QString::fromStdString(info.changelog);
   QObject::connect(notes,
                    &QPushButton::clicked,
                    this,
-                   [changelog]() { QDesktopServices::openUrl(QUrl(changelog)); });
+                   [this]()
+                   {
+                     if (const auto &current = this->service->info())
+                       QDesktopServices::openUrl(
+                           QUrl(QString::fromStdString(current->changelog)));
+                   });
 
   this->cancel = this->add_button("Later", Role::Secondary, false, true);
   this->action = this->add_button("Download", Role::Primary, true, false, false);
@@ -95,11 +99,15 @@ UpdateDialog::UpdateDialog(UpdateService *service, bool skipped, QWidget *parent
   QObject::connect(this->action,
                    &QPushButton::clicked,
                    this,
-                   [this, info]()
+                   [this]()
                    {
+                     const auto &current = this->service->info();
+                     if (!current)
+                       return;
                      if (!this->installable)
                      {
-                       QDesktopServices::openUrl(QUrl(QString::fromStdString(info.url)));
+                       QDesktopServices::openUrl(
+                           QUrl(QString::fromStdString(current->url)));
                        this->accept();
                      }
                      else if (this->service->state() == UpdateService::State::Ready)
@@ -138,11 +146,22 @@ void UpdateDialog::refresh()
   const State state = this->service->state();
 
   // gone while the dialog was open, e.g. another channel was chosen
-  if (!this->service->info())
+  const auto &current = this->service->info();
+  if (!current)
   {
     this->reject();
     return;
   }
+
+  // keep details and installability in sync if a re-check replaced the release
+  if (this->version_detail)
+    this->version_detail->setText(QString::fromStdString(current->label));
+  if (this->size_detail && current->size > 0)
+    this->size_detail->setText(megabytes(current->size));
+
+  QString reason;
+  this->installable = this->service->can_install(&reason);
+  this->set_footnote(this->installable ? QString() : reason);
 
   const bool busy = state == State::Downloading || state == State::Unpacking;
   this->bar->setVisible(busy);

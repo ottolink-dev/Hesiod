@@ -48,7 +48,7 @@ public:
   MessageDialog(QWidget *parent, Kind kind, const QString &title, const QString &text);
 
   // key / value line in the details card (e.g. "File", a path)
-  void add_detail(const QString &key, const QString &value);
+  QLabel *add_detail(const QString &key, const QString &value);
 
   // small print below the details
   void set_footnote(const QString &text);

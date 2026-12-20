@@ -60,9 +60,10 @@ public:
   CrashReports(std::filesystem::path  directory,
                QNetworkAccessManager *network,
                QObject               *parent = nullptr);
+  ~CrashReports() override;
 
-  // not decided yet, newest first
-  std::vector<CrashReport> pending() const;
+  // not decided yet, newest first; removes unreadable partial files
+  std::vector<CrashReport> pending();
 
   void approve(const CrashReport &report, const std::string &comment);
   void discard(const CrashReport &report);
@@ -82,6 +83,7 @@ private:
   QPointer<QNetworkReply>            reply;
   std::vector<std::filesystem::path> queue;
   int                                sent_count = 0;
+  bool                               rescan_needed = false;
 };
 
 } // namespace hesiod

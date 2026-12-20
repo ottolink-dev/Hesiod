@@ -31,6 +31,28 @@ namespace
 constexpr const char *kBackupDir = ".update-backup";
 constexpr const char *kResultFile = ".update-result";
 
+bool is_transient_lock_error(const std::error_code &ec)
+{
+#ifdef _WIN32
+  switch (ec.value())
+  {
+  case ERROR_ACCESS_DENIED:
+  case ERROR_SHARING_VIOLATION:
+  case ERROR_LOCK_VIOLATION:
+  case ERROR_USER_MAPPED_FILE:
+    return true;
+  default:
+    return false;
+  }
+#else
+  const std::error_condition cond = ec.default_error_condition();
+  return cond == std::errc::permission_denied ||
+         cond == std::errc::device_or_resource_busy ||
+         cond == std::errc::text_file_busy ||
+         cond == std::errc::resource_unavailable_try_again;
+#endif
+}
+
 // A virus scanner or the process that just ended can hold a file for a moment.
 template <typename F> std::error_code with_retries(F &&action)
 {
@@ -39,7 +61,7 @@ template <typename F> std::error_code with_retries(F &&action)
   {
     ec.clear();
     action(ec);
-    if (!ec)
+    if (!ec || !is_transient_lock_error(ec))
       return ec;
     std::this_thread::sleep_for(std::chrono::milliseconds(250));
   }
@@ -165,6 +187,8 @@ std::wstring quoted(const fs::path &path)
   std::wstring text = path.wstring();
   while (text.size() > 3 && (text.back() == L'\\' || text.back() == L'/'))
     text.pop_back();
+  if (!text.empty() && text.back() == L'\\')
+    text.push_back(L'\\');
   return L"\"" + text + L"\"";
 }
 

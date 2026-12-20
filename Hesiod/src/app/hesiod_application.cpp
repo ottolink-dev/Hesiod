@@ -1396,7 +1396,7 @@ void HesiodApplication::setup_online()
                 &HesiodApplication::show_update_dialog);
 
   this->discord_action = new TitleAction("discord", "Discord", bar);
-  this->discord_action->set_tint(discord_tint());
+  this->discord_action->set_tint_provider(discord_tint);
   this->discord_action->setToolTip("Join the Hesiod community on Discord");
   this->discord_action->setVisible(this->context.app_settings.online.show_discord_button);
   bar->add_trailing_widget(this->discord_action);
@@ -1466,11 +1466,15 @@ void HesiodApplication::apply_online_settings()
   if (this->discord_action)
     this->discord_action->setVisible(online.show_discord_button);
 
-  this->updates->set_channel(online.update_channel);
+  const bool channel_changed = this->updates->set_channel(online.update_channel);
   if (online.check_for_updates)
   {
-    this->update_timer.start();
-    this->updates->check();
+    const bool was_active = this->update_timer.isActive();
+    if (!was_active || channel_changed)
+    {
+      this->update_timer.start();
+      this->updates->check();
+    }
   }
   else
     this->update_timer.stop();
@@ -1518,21 +1522,34 @@ void HesiodApplication::on_check_for_updates()
 
 void HesiodApplication::show_update_dialog()
 {
+  if (this->active_update_dialog)
+  {
+    this->active_update_dialog->raise();
+    this->active_update_dialog->activateWindow();
+    return;
+  }
+
   if (!this->updates->info())
     return;
 
-  // a copy: the service may look again while the dialog is open
-  const std::string version = this->updates->info()->version;
+  const std::string initial_version = this->updates->info()->version;
   std::string      &skipped = this->context.app_settings.online.skipped_version;
 
-  UpdateDialog dialog(this->updates, skipped == version, this->main_window);
+  UpdateDialog dialog(this->updates, skipped == initial_version, this->main_window);
+  this->active_update_dialog = &dialog;
   dialog.exec();
+  this->active_update_dialog.clear();
 
-  if (dialog.skip_requested() != (skipped == version))
+  // use the version currently held by the service (may have updated on a re-check)
+  if (const auto &current = this->updates->info())
   {
-    skipped = dialog.skip_requested() ? version : "";
-    this->context.save_settings();
-    this->refresh_update_action();
+    const std::string &version = current->version;
+    if (dialog.skip_requested() != (skipped == version))
+    {
+      skipped = dialog.skip_requested() ? version : "";
+      this->context.save_settings();
+      this->refresh_update_action();
+    }
   }
   if (!dialog.restart_requested())
     return;

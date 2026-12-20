@@ -2,6 +2,8 @@
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
 #pragma once
+#include <functional>
+
 #include <QAbstractButton>
 #include <QColor>
 #include <QPixmap>
@@ -24,6 +26,7 @@ public:
   TitleAction(const std::string &icon, const QString &label, QWidget *parent = nullptr);
 
   void set_tint(const QColor &tint);
+  void set_tint_provider(std::function<QColor()> provider);
   void set_emphasized(bool new_state);
 
   // only the icon, when the bar is short of room (no effect without an icon)
@@ -37,9 +40,10 @@ protected:
   void paintEvent(QPaintEvent *event) override;
 
 private:
-  std::string icon_name;
-  QColor      tint;
-  bool        emphasized = false;
+  std::string             icon_name;
+  QColor                  tint;
+  std::function<QColor()> tint_provider;
+  bool                    emphasized = false;
   bool        compact = false;
   Anim        hover_t{this};
 };
