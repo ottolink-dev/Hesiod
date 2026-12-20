@@ -22,8 +22,10 @@
 #include "meta_qt/widgets/preset_combo_box.hpp"
 
 #include "hesiod/app/hesiod_application.hpp"
+#include "hesiod/gui/project_ui.hpp"
 #include "hesiod/gui/undo/change_node_attribute_command.hpp"
 #include "hesiod/gui/undo/undo_manager.hpp"
+#include "hesiod/gui/widgets/biomes/biome_library_widget.hpp"
 #include "hesiod/gui/widgets/biomes/biome_lut_editor_widget.hpp"
 #include "hesiod/gui/widgets/dialogs/documentation_popup.hpp"
 #include "hesiod/gui/widgets/node_widgets/export_actions_widget.hpp"
@@ -745,6 +747,20 @@ void NodeAttributesWidget::setup_layout()
                   &meta::qt::MetaWidget::value_changed,
                   this->biome_lut_editor,
                   &BiomeLutEditorWidget::sync_from_model);
+
+    this->connect(this->biome_lut_editor,
+                  &BiomeLutEditorWidget::open_library_requested,
+                  this,
+                  []()
+                  {
+                    if (auto *ui = HSD_APP->get_project_ui_ref())
+                      if (auto *lib = ui->get_biome_library_widget_ref())
+                      {
+                        lib->show();
+                        lib->raise();
+                        lib->activateWindow();
+                      }
+                  });
   }
 
   // --- export nodes: the export itself, where it goes and its resolution

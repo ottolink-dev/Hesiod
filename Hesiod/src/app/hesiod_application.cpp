@@ -48,6 +48,7 @@
 #include "hesiod/gui/motion/motion.hpp"
 #include "hesiod/gui/project_ui.hpp"
 #include "hesiod/gui/undo/undo_manager.hpp"
+#include "hesiod/gui/widgets/biomes/biome_library_widget.hpp"
 #include "hesiod/gui/widgets/containers/graph_manager_widget.hpp"
 #include "hesiod/gui/widgets/containers/graph_tabs_widget.hpp"
 #include "hesiod/gui/widgets/dialogs/about_dialog.hpp"
@@ -1863,6 +1864,10 @@ void HesiodApplication::setup_menu_bar()
   show_node_inspector->setIcon(HSD_ICON("info"));
   view_menu->addAction(show_node_inspector);
 
+  auto *show_biome_library = new QAction("Biome Library", this);
+  show_biome_library->setIcon(HSD_ICON("palette"));
+  view_menu->addAction(show_biome_library);
+
   // window entries show their icon at full strength only while it is open
   this->connect(view_menu,
                 &QMenu::aboutToShow,
@@ -1878,7 +1883,8 @@ void HesiodApplication::setup_menu_bar()
                  show_heightmapper_widget
 #endif
                  ,
-                 show_node_inspector]()
+                 show_node_inspector,
+                 show_biome_library]()
                 {
                   auto set_icon = [](QAction *action, const char *name, QWidget *window)
                   {
@@ -1911,6 +1917,9 @@ void HesiodApplication::setup_menu_bar()
                   set_icon(show_node_inspector,
                            "info",
                            this->project_ui->get_node_inspector_widget_ref());
+                  set_icon(show_biome_library,
+                           "palette",
+                           this->project_ui->get_biome_library_widget_ref());
                 });
 
   view_menu->addSeparator();
@@ -2096,6 +2105,24 @@ void HesiodApplication::setup_menu_bar()
                     this->context.app_settings.window.show_node_inspector = !state;
                     inspector->setVisible(!state);
                     show_node_inspector->setChecked(!state);
+                  }
+                });
+
+  this->connect(show_biome_library,
+                &QAction::triggered,
+                this,
+                [this, show_biome_library]()
+                {
+                  if (auto *lib = this->project_ui->get_biome_library_widget_ref())
+                  {
+                    const bool state = lib->isVisible();
+                    lib->setVisible(!state);
+                    if (!state)
+                    {
+                      lib->raise();
+                      lib->activateWindow();
+                    }
+                    show_biome_library->setChecked(!state);
                   }
                 });
 
