@@ -22,11 +22,11 @@ class BiomeSwatchPreview : public QWidget
 public:
   explicit BiomeSwatchPreview(QWidget *parent = nullptr);
 
-  void set_biome(const hmap::Biome &biome);
+  void  set_biome(const hmap::Biome &biome);
+  QSize sizeHint() const override;
 
 protected:
-  QSize sizeHint() const override;
-  void  paintEvent(QPaintEvent *event) override;
+  void paintEvent(QPaintEvent *event) override;
 
 private:
   void render_preview();

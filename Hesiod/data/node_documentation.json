@@ -1236,6 +1236,129 @@
             }
         }
     },
+    "BiomeMap": {
+        "category": "Biomes",
+        "description": "Maps two normalized terrain parameter fields (such as temperature and moisture) through an editable 2D Biome Lookup Table (LUT) into a spatially varying VirtualBiomeField, nearest biome ID map, and color preview texture.",
+        "label": "BiomeMap",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "lut_json",
+                    "mode",
+                    "temperature",
+                    "normalize_inputs",
+                    "preview_mode",
+                    "control_points_count",
+                    "seed",
+                    "seed_ratio",
+                    "max_iterations",
+                    "seed_random_proba",
+                    "propagate_random_proba"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "control_points_count": {
+                "description": "Number of Delaunay triangulation control points used in Delaunay propagation mode.",
+                "key": "control_points_count",
+                "label": "Control Points",
+                "type": "Integer"
+            },
+            "lut_json": {
+                "description": "Serialized 2D biome LUT entries edited via the interactive Biome LUT canvas.",
+                "key": "lut_json",
+                "label": "LUT Data",
+                "type": "String"
+            },
+            "max_iterations": {
+                "description": "Maximum neighbor propagation iterations in Delaunay mode (0 runs until convergence).",
+                "key": "max_iterations",
+                "label": "Max Iterations",
+                "type": "Integer"
+            },
+            "mode": {
+                "description": "Spatial baking method: Softmax (smooth parameter-space blending) or Delaunay (spatially propagated organic patches).",
+                "key": "mode",
+                "label": "Mode",
+                "type": "Enumeration"
+            },
+            "normalize_inputs": {
+                "description": "Remaps the x and y input fields from their min/max range to [0, 1] before LUT lookup.",
+                "key": "normalize_inputs",
+                "label": "Normalize Inputs",
+                "type": "Bool"
+            },
+            "preview_mode": {
+                "description": "Selects whether the preview texture displays biome ID colors or blended base surface colors.",
+                "key": "preview_mode",
+                "label": "Preview Mode",
+                "type": "Enumeration"
+            },
+            "propagate_random_proba": {
+                "description": "Probability of choosing a random biome during Delaunay neighbor propagation.",
+                "key": "propagate_random_proba",
+                "label": "Propagation Randomness",
+                "type": "Float"
+            },
+            "seed": {
+                "description": "Random seed number controlling Delaunay control point placement and seeding.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Random seed number"
+            },
+            "seed_random_proba": {
+                "description": "Probability of choosing a random biome during initial Delaunay seeding.",
+                "key": "seed_random_proba",
+                "label": "Seed Randomness",
+                "type": "Float"
+            },
+            "seed_ratio": {
+                "description": "Fraction of Delaunay control points initially seeded with biomes.",
+                "key": "seed_ratio",
+                "label": "Seed Ratio",
+                "type": "Float"
+            },
+            "temperature": {
+                "description": "Softmax transition softness; smaller values produce sharper biome boundaries.",
+                "key": "temperature",
+                "label": "Transition Softness",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "biome_field": {
+                "caption": "biome_field",
+                "data_type": "VirtualBiomeField",
+                "description": "Baked spatial VirtualBiomeField containing blended 7-role surface color textures and named scalar maps.",
+                "type": "output"
+            },
+            "biome_id": {
+                "caption": "biome_id",
+                "data_type": "VirtualArray",
+                "description": "Discrete nearest-biome index map evaluated from the 2D LUT.",
+                "type": "output"
+            },
+            "preview": {
+                "caption": "preview",
+                "data_type": "VirtualTexture",
+                "description": "RGBA color preview of the biome distribution using either biome ID colors or base surface colors.",
+                "type": "output"
+            },
+            "x": {
+                "caption": "x",
+                "data_type": "VirtualArray",
+                "description": "First normalized input field mapped to the horizontal axis of the 2D biome LUT (e.g. temperature or elevation).",
+                "type": "input"
+            },
+            "y": {
+                "caption": "y",
+                "data_type": "VirtualArray",
+                "description": "Second normalized input field mapped to the vertical axis of the 2D biome LUT (e.g. moisture or precipitation).",
+                "type": "input"
+            }
+        }
+    },
     "Blend": {
         "category": "Operator/Blend",
         "description": "The Blend operator takes two input heightmaps.",
@@ -27253,6 +27376,12 @@
             }
         },
         "ports": {
+            "biome_field": {
+                "caption": "biome_field",
+                "data_type": "VirtualBiomeField",
+                "description": "Optional VirtualBiomeField providing spatially varying surface role colors (base, dry, subsoil, sediment, cliff, ridge, cover) that override the uniform material color attributes.",
+                "type": "input"
+            },
             "deposition": {
                 "caption": "deposition",
                 "data_type": "VirtualArray",

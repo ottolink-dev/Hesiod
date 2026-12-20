@@ -40,6 +40,7 @@ public:
 
   int                 selected_index() const { return this->selected_idx; }
   const BiomeLutData &lut_data() const { return this->data; }
+  QSize               sizeHint() const override;
 
 signals:
   void selection_changed(int index);
@@ -53,18 +54,17 @@ signals:
   void duplicate_entry_requested(int index);
 
 protected:
-  QSize sizeHint() const override;
-  void  paintEvent(QPaintEvent *event) override;
-  void  mousePressEvent(QMouseEvent *event) override;
-  void  mouseMoveEvent(QMouseEvent *event) override;
-  void  mouseReleaseEvent(QMouseEvent *event) override;
-  void  mouseDoubleClickEvent(QMouseEvent *event) override;
-  void  wheelEvent(QWheelEvent *event) override;
-  void  contextMenuEvent(QContextMenuEvent *event) override;
-  void  dragEnterEvent(QDragEnterEvent *event) override;
-  void  dragMoveEvent(QDragMoveEvent *event) override;
-  void  dragLeaveEvent(QDragLeaveEvent *event) override;
-  void  dropEvent(QDropEvent *event) override;
+  void paintEvent(QPaintEvent *event) override;
+  void mousePressEvent(QMouseEvent *event) override;
+  void mouseMoveEvent(QMouseEvent *event) override;
+  void mouseReleaseEvent(QMouseEvent *event) override;
+  void mouseDoubleClickEvent(QMouseEvent *event) override;
+  void wheelEvent(QWheelEvent *event) override;
+  void contextMenuEvent(QContextMenuEvent *event) override;
+  void dragEnterEvent(QDragEnterEvent *event) override;
+  void dragMoveEvent(QDragMoveEvent *event) override;
+  void dragLeaveEvent(QDragLeaveEvent *event) override;
+  void dropEvent(QDropEvent *event) override;
 
 private:
   QRectF    plot_rect() const;

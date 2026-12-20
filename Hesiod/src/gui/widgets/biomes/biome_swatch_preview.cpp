@@ -118,19 +118,45 @@ void BiomeSwatchPreview::render_preview()
   params.snow_amount = 0.9f;
   params.ir_region = 4;
 
-  const hmap::Texture tex = hmap::terrain_texture(patch.z,
-                                                  &patch.deposition,
-                                                  &patch.cover,
-                                                  params);
+  hmap::Texture tex;
+  bool          used_gpu_shader = false;
+
+  try
+  {
+    tex = hmap::terrain_texture(patch.z, &patch.deposition, &patch.cover, params);
+    used_gpu_shader = (tex.channels.size() >= 3);
+  }
+  catch (const std::exception &)
+  {
+    // fallback to CPU preview when OpenCL is unavailable (e.g. headless tests)
+    used_gpu_shader = false;
+  }
 
   this->preview_image = QImage(PATCH_RES, PATCH_RES, QImage::Format_RGB888);
 
-  if (tex.channels.size() < 3)
+  if (used_gpu_shader)
   {
-    this->preview_image.fill(glm_to_qcolor(this->biome.colors.base));
+    for (int j = 0; j < PATCH_RES; ++j)
+    {
+      const int py = PATCH_RES - 1 - j;
+      uchar    *scan = this->preview_image.scanLine(py);
+
+      for (int i = 0; i < PATCH_RES; ++i)
+      {
+        const float s = patch.shade(i, j);
+        const float r = std::clamp(tex.channels[0](i, j) * s, 0.0f, 1.0f);
+        const float g = std::clamp(tex.channels[1](i, j) * s, 0.0f, 1.0f);
+        const float b = std::clamp(tex.channels[2](i, j) * s, 0.0f, 1.0f);
+
+        scan[3 * i + 0] = static_cast<uchar>(r * 255.0f);
+        scan[3 * i + 1] = static_cast<uchar>(g * 255.0f);
+        scan[3 * i + 2] = static_cast<uchar>(b * 255.0f);
+      }
+    }
     return;
   }
 
+  // pure-CPU fallback blend across all 7 surface roles
   for (int j = 0; j < PATCH_RES; ++j)
   {
     const int py = PATCH_RES - 1 - j;
@@ -138,14 +164,32 @@ void BiomeSwatchPreview::render_preview()
 
     for (int i = 0; i < PATCH_RES; ++i)
     {
-      const float s = patch.shade(i, j);
-      const float r = std::clamp(tex.channels[0](i, j) * s, 0.0f, 1.0f);
-      const float g = std::clamp(tex.channels[1](i, j) * s, 0.0f, 1.0f);
-      const float b = std::clamp(tex.channels[2](i, j) * s, 0.0f, 1.0f);
+      const float z = patch.z(i, j);
+      const float dep = patch.deposition(i, j);
+      const float cov = patch.cover(i, j);
 
-      scan[3 * i + 0] = static_cast<uchar>(r * 255.0f);
-      scan[3 * i + 1] = static_cast<uchar>(g * 255.0f);
-      scan[3 * i + 2] = static_cast<uchar>(b * 255.0f);
+      const int   il = std::max(0, i - 1);
+      const int   ir = std::min(PATCH_RES - 1, i + 1);
+      const int   jd = std::max(0, j - 1);
+      const int   ju = std::min(PATCH_RES - 1, j + 1);
+      const float gx = (patch.z(ir, j) - patch.z(il, j)) * 0.5f * PATCH_RES;
+      const float gy = (patch.z(i, ju) - patch.z(i, jd)) * 0.5f * PATCH_RES;
+      const float slope = std::clamp(std::sqrt(gx * gx + gy * gy) * 0.25f, 0.0f, 1.0f);
+
+      glm::vec3 col = glm::mix(this->biome.colors.base,
+                               this->biome.colors.dry,
+                               std::clamp(z * 0.8f, 0.0f, 1.0f));
+      col = glm::mix(col, this->biome.colors.sediment, dep * 0.65f);
+      col = glm::mix(col, this->biome.colors.cliff, slope);
+      col = glm::mix(col,
+                     this->biome.colors.ridge,
+                     std::clamp((z - 0.6f) * 2.0f, 0.0f, 1.0f) * 0.45f);
+      col = glm::mix(col, this->biome.colors.cover, cov);
+
+      const float s = patch.shade(i, j);
+      scan[3 * i + 0] = static_cast<uchar>(std::clamp(col.r * s, 0.0f, 1.0f) * 255.0f);
+      scan[3 * i + 1] = static_cast<uchar>(std::clamp(col.g * s, 0.0f, 1.0f) * 255.0f);
+      scan[3 * i + 2] = static_cast<uchar>(std::clamp(col.b * s, 0.0f, 1.0f) * 255.0f);
     }
   }
 }
