@@ -157,8 +157,8 @@ private:
   QPointer<TitleAction>  discord_action;          // owned by the title bar
   QPointer<UpdateDialog> active_update_dialog;
   QTimer                 update_timer;
-  std::string           announced_version;
-  bool                  update_check_asked = false; // from the menu: answer even "no"
+  std::string            announced_version;
+  bool                   update_check_asked = false; // from the menu: answer even "no"
 
   // name given to a project that has no file yet: shown in the title bar and
   // proposed as the file name by the first Save As

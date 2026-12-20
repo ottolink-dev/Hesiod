@@ -44,8 +44,8 @@ private:
   QColor                  tint;
   std::function<QColor()> tint_provider;
   bool                    emphasized = false;
-  bool        compact = false;
-  Anim        hover_t{this};
+  bool                    compact = false;
+  Anim                    hover_t{this};
 };
 
 // `name`'s icon in one colour

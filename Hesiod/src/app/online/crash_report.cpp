@@ -247,43 +247,45 @@ void CrashReports::send_next()
     QNetworkReply *r = this->network->post(request,
                                            QByteArray::fromStdString(body.str()));
     this->reply = r;
-    this->connect(
-        r,
-        &QNetworkReply::finished,
-        this,
-        [this, r, file]()
-        {
-          r->deleteLater();
-          if (this->reply != r)
-            return;
-          this->reply.clear();
+    this->connect(r,
+                  &QNetworkReply::finished,
+                  this,
+                  [this, r, file]()
+                  {
+                    r->deleteLater();
+                    if (this->reply != r)
+                      return;
+                    this->reply.clear();
 
-          const int  status = r->attribute(QNetworkRequest::HttpStatusCodeAttribute).toInt();
-          const bool accepted = status >= 200 && status < 300;
+                    const int status = r->attribute(
+                                            QNetworkRequest::HttpStatusCodeAttribute)
+                                           .toInt();
+                    const bool accepted = status >= 200 && status < 300;
 
-          // 400 and 413 say the report itself is unusable: no later try can work
-          if (accepted || status == 400 || status == 413)
-          {
-            std::error_code ec;
-            fs::remove(file, ec);
-          }
-          if (accepted)
-            ++this->sent_count;
-          else
-          {
-            Logger::log()->warn("CrashReports: not sent ({}): {}",
-                                status,
-                                r->errorString().toStdString());
-            if (status != 400 && status != 413)
-            {
-              this->queue.clear(); // kept on disk for the next start
-              this->rescan_needed = false;
-              emit this->send_failed(r->errorString());
-              return;
-            }
-          }
-          this->send_next();
-        });
+                    // 400 and 413 say the report itself is unusable: no later try can
+                    // work
+                    if (accepted || status == 400 || status == 413)
+                    {
+                      std::error_code ec;
+                      fs::remove(file, ec);
+                    }
+                    if (accepted)
+                      ++this->sent_count;
+                    else
+                    {
+                      Logger::log()->warn("CrashReports: not sent ({}): {}",
+                                          status,
+                                          r->errorString().toStdString());
+                      if (status != 400 && status != 413)
+                      {
+                        this->queue.clear(); // kept on disk for the next start
+                        this->rescan_needed = false;
+                        emit this->send_failed(r->errorString());
+                        return;
+                      }
+                    }
+                    this->send_next();
+                  });
     return;
   }
 

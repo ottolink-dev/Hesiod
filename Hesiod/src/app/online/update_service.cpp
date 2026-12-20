@@ -351,8 +351,7 @@ void UpdateService::download()
   // the archive, and about three times that once unpacked
   const QStorageInfo disk(to_qstring(dir));
   constexpr qint64   kMaxCheckedSize = std::numeric_limits<qint64>::max() / 4;
-  if (disk.isValid() && this->update->size > 0 &&
-      this->update->size <= kMaxCheckedSize &&
+  if (disk.isValid() && this->update->size > 0 && this->update->size <= kMaxCheckedSize &&
       disk.bytesAvailable() < this->update->size * 4)
   {
     this->fail(QString("Not enough free space on %1: about %2 GB are needed.")
@@ -390,16 +389,15 @@ void UpdateService::download()
                   if (this->archive->write(data) != data.size())
                     r->abort(); // reported below, with the file's own reason
                 });
-  this->connect(
-      r,
-      &QNetworkReply::downloadProgress,
-      this,
-      [this, r](qint64 received, qint64 total)
-      {
-        if (this->reply != r || !this->update)
-          return;
-        emit this->progress(received, total > 0 ? total : this->update->size);
-      });
+  this->connect(r,
+                &QNetworkReply::downloadProgress,
+                this,
+                [this, r](qint64 received, qint64 total)
+                {
+                  if (this->reply != r || !this->update)
+                    return;
+                  emit this->progress(received, total > 0 ? total : this->update->size);
+                });
   this->connect(r,
                 &QNetworkReply::finished,
                 this,

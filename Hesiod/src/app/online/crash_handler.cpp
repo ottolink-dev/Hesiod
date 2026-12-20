@@ -556,11 +556,9 @@ void on_abort(int) { report_here("abort"); }
     }
     catch (const std::exception &e)
     {
-      static char      reason[512];
-      const size_t     prefix_len = copy_text(reason,
-                                              sizeof(reason),
-                                              "uncaught exception: ");
-      const char      *what = e.what();
+      static char  reason[512];
+      const size_t prefix_len = copy_text(reason, sizeof(reason), "uncaught exception: ");
+      const char  *what = e.what();
       if (what && prefix_len < sizeof(reason) - 1)
         copy_text(reason + prefix_len, sizeof(reason) - prefix_len, what);
       report_here(reason);

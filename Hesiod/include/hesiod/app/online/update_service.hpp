@@ -115,13 +115,13 @@ private:
   State                     current_state = State::Idle;
   std::optional<UpdateInfo> update;
   QString                   last_error;
-  bool                      list_outdated = false;        // a build changed since the check
-  bool                      download_after_check = false; // resume download once re-checked
-  QPointer<QNetworkReply>   reply;
-  QPointer<QProcess>        unpacker;
-  std::unique_ptr<QFile>    archive;
-  QCryptographicHash        hash{QCryptographicHash::Sha256};
-  std::filesystem::path     staged; // folder holding the new hesiod.exe
+  bool                      list_outdated = false;      // a build changed since the check
+  bool                    download_after_check = false; // resume download once re-checked
+  QPointer<QNetworkReply> reply;
+  QPointer<QProcess>      unpacker;
+  std::unique_ptr<QFile>  archive;
+  QCryptographicHash      hash{QCryptographicHash::Sha256};
+  std::filesystem::path   staged; // folder holding the new hesiod.exe
 };
 
 } // namespace hesiod
