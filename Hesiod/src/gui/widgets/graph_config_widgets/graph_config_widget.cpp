@@ -321,6 +321,7 @@ void GraphConfigDialog::accept()
   const int tiling = this->compute->value<int>("tiling");
   this->config.tiling = {tiling, tiling};
   this->config.overlap = float(this->compute->value<int>("overlap")) / 100.f;
+  this->config.update_parameters();
 
   const bool cache = this->compute->value<bool>("cache_on_disk");
   this->config.cm_cpu.trim_storage = cache;
