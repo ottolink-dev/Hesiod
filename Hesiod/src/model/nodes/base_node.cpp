@@ -24,6 +24,7 @@
 #include "gnode/graph_worker.hpp"
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/logger.hpp"
+#include "hesiod/model/biomes/virtual_biome_field.hpp"
 #include "hesiod/model/nodes/attributes.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
 #include "hesiod/model/nodes/legacy/legacy_converter.hpp"
@@ -45,6 +46,7 @@ std::string map_type_name(const std::string &typeid_name)
       {typeid(hmap::RockField).name(), "RockField"},
       {typeid(hmap::VirtualArray).name(), "VirtualArray"},
       {typeid(hmap::VirtualTexture).name(), "VirtualTexture"},
+      {typeid(VirtualBiomeField).name(), "VirtualBiomeField"},
       {typeid(hmap::Path).name(), "Path"},
       {typeid(std::vector<float>).name(), "vector<float>"}};
 
@@ -591,6 +593,12 @@ float BaseNode::get_memory_usage() const
       if (p_d)
         count += sizeof(hmap::ScatterItem) * p_d->size();
     }
+    else if (this->get_data_type(k) == typeid(VirtualBiomeField).name())
+    {
+      auto *p_d = this->get_value_ref<VirtualBiomeField>(k);
+      if (p_d)
+        count += p_d->live_memory_bytes();
+    }
   }
 
   if (count > 0.)
@@ -842,6 +850,12 @@ void BaseNode::propagate_config_change()
                                        cfg.storage_mode);
           p_v->copy_from(va, cfg.cm_cpu, false); // no data to copy, tiles come on demand
         }
+      }
+      else if (type == typeid(VirtualBiomeField).name())
+      {
+        auto *p_v = this->get_value_ref<VirtualBiomeField>(k);
+        if (p_v)
+          p_v->reconfigure(cfg.shape, cfg.tile_shape, cfg.halo, cfg.storage_mode);
       }
     }
 

@@ -21,6 +21,7 @@
 #include "hesiod/gui/widgets/graph/data_preview.hpp"
 #include "hesiod/gui/widgets/shell/menu_chrome.hpp"
 #include "hesiod/logger.hpp"
+#include "hesiod/model/biomes/virtual_biome_field.hpp"
 #include "hesiod/profiling.hpp"
 
 namespace hesiod
@@ -332,6 +333,19 @@ void DataPreview::update_preview()
       }
       else
         Logger::log()->error("DataPreview::update_preview: RockField nullptr or empty");
+    }
+    // ---- VirtualBiomeField ----
+    else if (data_type == typeid(VirtualBiomeField).name())
+    {
+      const VirtualBiomeField *p_bf = static_cast<const VirtualBiomeField *>(blind_ptr);
+      if (p_bf && !p_bf->empty())
+      {
+        img = p_bf->base.to_img_8bit(shape, p_model->cfg().cm_cpu);
+        img_format = QImage::Format_RGB888;
+      }
+      else
+        Logger::log()->error(
+            "DataPreview::update_preview: VirtualBiomeField nullptr or empty");
     }
   }
 
