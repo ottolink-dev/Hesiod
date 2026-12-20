@@ -168,8 +168,14 @@ void compute_colorize_gradient_node(BaseNode &node)
         for (size_t ch = 0; ch < p_arrays_out.size() && ch < tex.channels.size(); ++ch)
           *p_arrays_out[ch] = std::move(tex.channels[ch]);
 
-        if (pa_alpha_copy && p_arrays_out.size() > 3)
-          *p_arrays_out[3] = *pa_alpha_copy;
+        // hmap::colorize only outputs RGB; fill alpha explicitly
+        if (p_arrays_out.size() > 3 && p_arrays_out[3])
+        {
+          if (pa_alpha_copy)
+            *p_arrays_out[3] = *pa_alpha_copy;
+          else
+            *p_arrays_out[3] = 1.f;
+        }
       },
       node.cfg().cm_cpu);
 
