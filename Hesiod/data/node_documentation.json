@@ -5654,6 +5654,7 @@
                     "n_craters",
                     "r_min",
                     "r_max",
+                    "r_power",
                     "angle",
                     "elevation_offset",
                     "inner_depth",
@@ -5839,6 +5840,12 @@
                 "description": "Minimum crater radius.",
                 "key": "r_min",
                 "label": "Min Radius",
+                "type": "Float"
+            },
+            "r_power": {
+                "description": "Power-law exponent controlling the crater radius distribution (1 is uniform, values greater than 1 bias toward smaller craters).",
+                "key": "r_power",
+                "label": "Radius Power Law",
                 "type": "Float"
             },
             "seed": {
