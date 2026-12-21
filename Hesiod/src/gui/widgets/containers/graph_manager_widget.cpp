@@ -120,8 +120,10 @@ std::string GraphNodeProxy::get_port_caption(int index) const
 gngui::PortType GraphNodeProxy::get_port_type(int index) const
 {
   if (auto g = model.lock())
-    return static_cast<gngui::PortType>(g->get_port_type(g->get_port_label(index)));
-  return gngui::PortType::IN;
+    return g->get_port_type(g->get_port_label(index)) == gnode::PortType::OUT
+               ? gngui::PortType::Output
+               : gngui::PortType::Input;
+  return gngui::PortType::Input;
 }
 
 std::string GraphNodeProxy::get_data_type(int index) const
