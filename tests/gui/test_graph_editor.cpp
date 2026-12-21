@@ -191,8 +191,8 @@ private Q_SLOTS:
     QCOMPARE(proxy->get_port_id(1), std::string("output"));
     QCOMPARE(proxy->get_port_caption(0), std::string("input"));
     QCOMPARE(proxy->get_port_caption(1), std::string("output"));
-    QCOMPARE(proxy->get_port_type(0), gngui::PortType::IN);
-    QCOMPARE(proxy->get_port_type(1), gngui::PortType::OUT);
+    QCOMPARE(proxy->get_port_type(0), gngui::PortType::Input);
+    QCOMPARE(proxy->get_port_type(1), gngui::PortType::Output);
     QCOMPARE(proxy->get_data_type(1), std::string(typeid(hmap::VirtualArray).name()));
     QCOMPARE(proxy->get_data_ref(1), node->get_value_ref_void(1));
     node->set_comment("Updated comment");
@@ -222,7 +222,7 @@ private Q_SLOTS:
     QVERIFY(proxy->get_port_id(0).empty());
     QVERIFY(proxy->get_port_caption(0).empty());
     QVERIFY(proxy->get_data_type(0).empty());
-    QCOMPARE(proxy->get_port_type(0), gngui::PortType::IN);
+    QCOMPARE(proxy->get_port_type(0), gngui::PortType::Input);
     QVERIFY(proxy->get_data_ref(0) == nullptr);
   }
 
