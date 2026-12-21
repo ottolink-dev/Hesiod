@@ -22501,13 +22501,41 @@
                     "post_saturate"
                 ],
                 "name": "main"
+            },
+            {
+                "keys": [
+                    "coloring",
+                    "rock_color",
+                    "ground_color",
+                    "height_ref",
+                    "transparent_ground"
+                ],
+                "name": "Color View"
             }
         ],
         "parameters": {
+            "coloring": {
+                "description": "Coloring mode used for the color view texture.",
+                "key": "coloring",
+                "label": "Coloring",
+                "type": "Enumeration"
+            },
+            "ground_color": {
+                "description": "Color used for bare ground in the color view texture.",
+                "key": "ground_color",
+                "label": "Ground Color",
+                "type": "Color"
+            },
             "height_radius_ratio": {
                 "description": "Ratio of rock maximum height relative to its radius.",
                 "key": "height_radius_ratio",
                 "label": "Height/Radius Ratio",
+                "type": "Float"
+            },
+            "height_ref": {
+                "description": "Reference rock height used to scale the depth color ramp and piling highlight threshold.",
+                "key": "height_ref",
+                "label": "Reference Height",
                 "type": "Float"
             },
             "post_gain": {
@@ -22546,6 +22574,12 @@
                 "label": "Smoothing Radius",
                 "type": "Float"
             },
+            "rock_color": {
+                "description": "Color used for rocks in the color view texture.",
+                "key": "rock_color",
+                "label": "Rock Color",
+                "type": "Color"
+            },
             "scatter_shape": {
                 "description": "Object geometry shape.",
                 "key": "scatter_shape",
@@ -22557,6 +22591,12 @@
                 "key": "seed",
                 "label": "Seed",
                 "type": "Random seed number"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare ground is transparent (alpha driven by coverage) and RGB contains only the rock layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
             }
         },
         "ports": {
@@ -22576,6 +22616,12 @@
                 "caption": "rock_map",
                 "data_type": "VirtualArray",
                 "description": "Output rock map.",
+                "type": "output"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
+                "description": "Color view texture of the rocks.",
                 "type": "output"
             }
         }
