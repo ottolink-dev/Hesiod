@@ -244,7 +244,8 @@ void compute_hydraulic_mise_node(BaseNode &node)
                                     p_sediment,
                                     p_flow,
                                     p_erosion,
-                                    p_deposition);
+                                    p_deposition,
+                                    true); // GPU, CPU if it fails
 
   // --- Post-treatments
 
