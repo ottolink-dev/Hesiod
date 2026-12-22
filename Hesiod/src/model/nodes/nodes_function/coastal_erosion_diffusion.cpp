@@ -7,6 +7,7 @@
 
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
+#include "hesiod/model/nodes/gpu_fallback.hpp"
 #include "hesiod/model/nodes/post_process.hpp"
 
 namespace hesiod
@@ -93,17 +94,32 @@ void compute_coastal_erosion_diffusion_node(BaseNode &node)
 
         auto [pa_z_out, pa_depth_out, pa_mask_out] = unpack<3>(p_arrays_out);
 
-        *pa_z_out     = *pa_z;
-        *pa_depth_out = *pa_depth;
-
-        hmap::coastal_erosion_diffusion(*pa_z_out,
-                                        *pa_depth_out,
-                                        additional_depth,
-                                        iterations,
-                                        pa_mask,
-                                        pa_mask_out);
+        compute_gpu_or_cpu(
+            node,
+            [&]()
+            {
+              *pa_z_out     = *pa_z;
+              *pa_depth_out = *pa_depth;
+              hmap::gpu::coastal_erosion_diffusion(*pa_z_out,
+                                                   *pa_depth_out,
+                                                   additional_depth,
+                                                   iterations,
+                                                   pa_mask,
+                                                   pa_mask_out);
+            },
+            [&]()
+            {
+              *pa_z_out     = *pa_z;
+              *pa_depth_out = *pa_depth;
+              hmap::coastal_erosion_diffusion(*pa_z_out,
+                                              *pa_depth_out,
+                                              additional_depth,
+                                              iterations,
+                                              pa_mask,
+                                              pa_mask_out);
+            });
       },
-      node.cfg().cm_cpu);
+      node.cfg().cm_gpu);
 }
 
 } // namespace hesiod

@@ -7,6 +7,7 @@
 
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
+#include "hesiod/model/nodes/gpu_fallback.hpp"
 #include "hesiod/model/nodes/post_process.hpp"
 
 namespace hesiod
@@ -135,26 +136,55 @@ void compute_coastal_erosion_profile_node(BaseNode &node)
         auto [pa_z_out, pa_depth_out, pa_shore_mask, pa_scarp_mask] = unpack<4>(
             p_arrays_out);
 
-        *pa_z_out     = *pa_z;
-        *pa_depth_out = *pa_depth;
+        // HighMap divides the slope by the width of the array it is given. This node used
+        // to work on tiles, the whole map is now a single array: same slope as before
+        const float slope_array = slope * float(pa_z->shape.x) /
+                                  mean_tile_width(node.cfg());
 
-        hmap::coastal_erosion_profile(*pa_z_out,
-                                      pa_mask,
-                                      *pa_depth_out,
-                                      ir_ground,
-                                      ir_water,
-                                      slope,
-                                      slope,
-                                      scarp_ratio,
-                                      post_filter,
-                                      iterations,
-                                      solid_shore_mask,
-                                      scarp_mask_ratio,
-                                      pa_noise,
-                                      pa_shore_mask,
-                                      pa_scarp_mask);
+        compute_gpu_or_cpu(
+            node,
+            [&]()
+            {
+              *pa_z_out     = *pa_z;
+              *pa_depth_out = *pa_depth;
+              hmap::gpu::coastal_erosion_profile(*pa_z_out,
+                                                 pa_mask,
+                                                 *pa_depth_out,
+                                                 ir_ground,
+                                                 ir_water,
+                                                 slope_array,
+                                                 slope_array,
+                                                 scarp_ratio,
+                                                 post_filter,
+                                                 iterations,
+                                                 solid_shore_mask,
+                                                 scarp_mask_ratio,
+                                                 pa_noise,
+                                                 pa_shore_mask,
+                                                 pa_scarp_mask);
+            },
+            [&]()
+            {
+              *pa_z_out     = *pa_z;
+              *pa_depth_out = *pa_depth;
+              hmap::coastal_erosion_profile(*pa_z_out,
+                                            pa_mask,
+                                            *pa_depth_out,
+                                            ir_ground,
+                                            ir_water,
+                                            slope_array,
+                                            slope_array,
+                                            scarp_ratio,
+                                            post_filter,
+                                            iterations,
+                                            solid_shore_mask,
+                                            scarp_mask_ratio,
+                                            pa_noise,
+                                            pa_shore_mask,
+                                            pa_scarp_mask);
+            });
       },
-      node.cfg().cm_cpu);
+      node.cfg().cm_gpu);
 
   // --- Post-process
 
