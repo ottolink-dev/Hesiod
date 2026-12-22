@@ -396,6 +396,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"ValleyFill", "Erosion/Deposition"},
       {"ValleyHead", "Primitive/Geological"},
       {"ValleyWidth", "Terrain Features/Landform"},
+      {"Volcano", "Primitive/Geological"},
       {"Warp", "Operator/Transform"},
       {"WaterDepthDryOut", "Hydrology"},
       {"WaterDepthFromMask", "Hydrology"},
@@ -709,6 +710,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(ValleyFill, valley_fill);
     SETUP_NODE(ValleyHead, valley_head);
     SETUP_NODE(ValleyWidth, valley_width);
+    SETUP_NODE(Volcano, volcano);
     SETUP_NODE(Warp, warp);
     SETUP_NODE(WaterDepthDryOut, water_depth_dry_out);
     SETUP_NODE(WaterDepthFromMask, water_depth_from_mask);

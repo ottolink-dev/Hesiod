@@ -295,17 +295,17 @@
                 "label": "Repose Rate",
                 "type": "Float"
             },
-            "sand_height": {
-                "description": "Sand layer thickness / multiplier for sand map.",
-                "key": "sand_height",
-                "label": "Sand Height",
-                "type": "Float"
-            },
             "sand_color": {
                 "description": "Color used for sand in the color view texture.",
                 "key": "sand_color",
                 "label": "Sand Color",
                 "type": "Color"
+            },
+            "sand_height": {
+                "description": "Sand layer thickness / multiplier for sand map.",
+                "key": "sand_height",
+                "label": "Sand Height",
+                "type": "Float"
             },
             "sand_repose_angle": {
                 "description": "Angle of repose for loose sediment (in degrees, typically ~33 deg).",
@@ -4249,18 +4249,6 @@
                 "label": "damp_scale",
                 "type": "Float"
             },
-            "stretch": {
-                "description": "Directional stretching factor applied along the specified angle. A value of 1 means no stretching. Note: enabling stretching (stretch != 1) breaks the periodicity option.",
-                "key": "stretch",
-                "label": "Stretch",
-                "type": "Float"
-            },
-            "stretch_decay": {
-                "description": "Progressive decay of the stretching factor across successive octaves (0 = no decay, 1 = full decay after the first octave).",
-                "key": "stretch_decay",
-                "label": "Stretch Decay",
-                "type": "Float"
-            },
             "gradient_scale": {
                 "description": "Scaling of the noise gradient feedback (IQ variant); higher values deepen the valleys carved by the gradient term.",
                 "key": "gradient_scale",
@@ -4356,6 +4344,18 @@
                 "key": "seed",
                 "label": "Seed",
                 "type": "Random seed number"
+            },
+            "stretch": {
+                "description": "Directional stretching factor applied along the specified angle. A value of 1 means no stretching. Note: enabling stretching (stretch != 1) breaks the periodicity option.",
+                "key": "stretch",
+                "label": "Stretch",
+                "type": "Float"
+            },
+            "stretch_decay": {
+                "description": "Progressive decay of the stretching factor across successive octaves (0 = no decay, 1 = full decay after the first octave).",
+                "key": "stretch_decay",
+                "label": "Stretch Decay",
+                "type": "Float"
             },
             "warp0": {
                 "description": "Initial warp scale applied at the first octave (Jordan variant); controls how strongly the noise gradients displace subsequent octaves.",
@@ -4732,18 +4732,6 @@
             }
         },
         "ports": {
-            "u": {
-                "caption": "u",
-                "data_type": "VirtualArray",
-                "description": "X-component of the 2D vector field.",
-                "type": "input"
-            },
-            "v": {
-                "caption": "v",
-                "data_type": "VirtualArray",
-                "description": "Y-component of the 2D vector field.",
-                "type": "input"
-            },
             "noise": {
                 "caption": "noise",
                 "data_type": "VirtualArray",
@@ -4755,6 +4743,18 @@
                 "data_type": "VirtualTexture",
                 "description": "Output RGBA texture.",
                 "type": "output"
+            },
+            "u": {
+                "caption": "u",
+                "data_type": "VirtualArray",
+                "description": "X-component of the 2D vector field.",
+                "type": "input"
+            },
+            "v": {
+                "caption": "v",
+                "data_type": "VirtualArray",
+                "description": "Y-component of the 2D vector field.",
+                "type": "input"
             }
         }
     },
@@ -7227,12 +7227,6 @@
             }
         ],
         "parameters": {
-            "stream_export": {
-                "description": "Streams optimized GLB2 geometry and PNG images through temporary files. Requires no mask and finite elevation in [-1,1]. Detail normals must match the elevation resolution. Extra working memory is bounded by tile and image-strip size; source residency follows the graph storage policy. Off by default.",
-                "key": "stream_export",
-                "label": "Stream Optimized GLB (No Mask)",
-                "type": "Bool"
-            },
             "auto_export": {
                 "description": "Controls whether the output file is automatically written when the node is updated. Default is false. When set to true, the file is saved automatically on updates. If false, use the 'Force Reload' button on the node to manually trigger the export.",
                 "key": "auto_export",
@@ -7304,6 +7298,12 @@
                 "key": "pattern",
                 "label": "Filename Pattern",
                 "type": "String"
+            },
+            "stream_export": {
+                "description": "Streams optimized GLB2 geometry and PNG images through temporary files. Requires no mask and finite elevation in [-1,1]. Detail normals must match the elevation resolution. Extra working memory is bounded by tile and image-strip size; source residency follows the graph storage policy. Off by default.",
+                "key": "stream_export",
+                "label": "Stream Optimized GLB (No Mask)",
+                "type": "Bool"
             }
         },
         "ports": {
@@ -8517,6 +8517,12 @@
                 "label": "Detail Amplitude",
                 "type": "Float"
             },
+            "duration": {
+                "description": "Normalized solver duration (scales maximum iterations with terrain resolution).",
+                "key": "duration",
+                "label": "Duration",
+                "type": "Float"
+            },
             "omega": {
                 "description": "Relaxation factor for the iterative solver (0 uses the automatic default of 0.5).",
                 "key": "omega",
@@ -8539,12 +8545,6 @@
                 "description": "Convergence tolerance for biharmonic interpolation.",
                 "key": "tolerance",
                 "label": "Tolerance",
-                "type": "Float"
-            },
-            "duration": {
-                "description": "Normalized solver duration (scales maximum iterations with terrain resolution).",
-                "key": "duration",
-                "label": "Duration",
                 "type": "Float"
             }
         },
@@ -9034,22 +9034,16 @@
             }
         ],
         "parameters": {
-            "flip_ud": {
-                "description": "Flip vertically (up/down).",
-                "key": "flip_ud",
-                "label": "Flip Up/Down",
-                "type": "Bool"
-            },
             "flip_lr": {
                 "description": "Flip horizontally (left/right).",
                 "key": "flip_lr",
                 "label": "Flip Left/Right",
                 "type": "Bool"
             },
-            "transpose": {
-                "description": "Transpose the heightmap array.",
-                "key": "transpose",
-                "label": "Transpose",
+            "flip_ud": {
+                "description": "Flip vertically (up/down).",
+                "key": "flip_ud",
+                "label": "Flip Up/Down",
                 "type": "Bool"
             },
             "post_gain": {
@@ -9099,6 +9093,12 @@
                 "key": "post_smoothing_radius",
                 "label": "Smoothing Radius",
                 "type": "Float"
+            },
+            "transpose": {
+                "description": "Transpose the heightmap array.",
+                "key": "transpose",
+                "label": "Transpose",
+                "type": "Bool"
             }
         },
         "ports": {
@@ -13082,6 +13082,12 @@
                 "description": "Deposition map (in [0, 1]).",
                 "type": "output"
             },
+            "erodibility": {
+                "caption": "erodibility",
+                "data_type": "VirtualArray",
+                "description": "Optional spatial erodibility multiplier array.",
+                "type": "input"
+            },
             "erosion": {
                 "caption": "erosion",
                 "data_type": "VirtualArray",
@@ -13111,12 +13117,6 @@
                 "data_type": "VirtualArray",
                 "description": "Eroded heightmap.",
                 "type": "output"
-            },
-            "erodibility": {
-                "caption": "erodibility",
-                "data_type": "VirtualArray",
-                "description": "Optional spatial erodibility multiplier array.",
-                "type": "input"
             }
         }
     },
@@ -13664,6 +13664,12 @@
                 "description": "Sediment deposition map, normalized in [0, 1].",
                 "type": "output"
             },
+            "erodibility": {
+                "caption": "erodibility",
+                "data_type": "VirtualArray",
+                "description": "Optional spatial erodibility multiplier array.",
+                "type": "input"
+            },
             "erosion": {
                 "caption": "erosion",
                 "data_type": "VirtualArray",
@@ -13699,12 +13705,6 @@
                 "data_type": "VirtualArray",
                 "description": "Final terrain after erosion, deposition, and post-processing.",
                 "type": "output"
-            },
-            "erodibility": {
-                "caption": "erodibility",
-                "data_type": "VirtualArray",
-                "description": "Optional spatial erodibility multiplier array.",
-                "type": "input"
             }
         }
     },
@@ -25442,6 +25442,12 @@
                 "label": "Slope Strength",
                 "type": "Float"
             },
+            "snow_depth": {
+                "description": "Total amount of snow deposited during the simulation. Controls overall snow coverage and thickness.",
+                "key": "snow_depth",
+                "label": "Snow Amount",
+                "type": "Float"
+            },
             "sun_azimuth": {
                 "description": "Sun horizontal azimuth angle in degrees measuring solar illumination direction.",
                 "key": "sun_azimuth",
@@ -25452,12 +25458,6 @@
                 "description": "Sun zenith angle in degrees measuring solar altitude above the horizon.",
                 "key": "sun_zenith",
                 "label": "Sun Zenith",
-                "type": "Float"
-            },
-            "snow_depth": {
-                "description": "Total amount of snow deposited during the simulation. Controls overall snow coverage and thickness.",
-                "key": "snow_depth",
-                "label": "Snow Amount",
                 "type": "Float"
             },
             "talus_global": {
@@ -29191,6 +29191,207 @@
                 "type": "output"
             }
         }
+    },
+    "Volcano": {
+        "category": "Primitive/Geological",
+        "description": "Generates a procedural volcano heightmap with configurable crater, breach, dome, and azimuthal noise.",
+        "label": "Volcano",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "radius",
+                    "center",
+                    "rim_exp",
+                    "slope_exp",
+                    "k_smoothing",
+                    "crater_depth",
+                    "crater_width_ratio",
+                    "breach_angle",
+                    "breach_width_ratio",
+                    "breach_depth",
+                    "dome_height",
+                    "dome_width",
+                    "seed",
+                    "theta_kw",
+                    "noise_r_amp",
+                    "noise_r_exp",
+                    "octaves",
+                    "post_inverse",
+                    "post_gamma",
+                    "post_gain",
+                    "post_smoothing_radius",
+                    "post_remap",
+                    "post_saturate"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "breach_angle": {
+                "description": "Direction of the crater breach in degrees.",
+                "key": "breach_angle",
+                "label": "Breach Angle",
+                "type": "Float"
+            },
+            "breach_depth": {
+                "description": "Depth of the crater breach (0 = no breach).",
+                "key": "breach_depth",
+                "label": "Breach Depth",
+                "type": "Float"
+            },
+            "breach_width_ratio": {
+                "description": "Breach angular width expressed as a ratio of the volcano radius.",
+                "key": "breach_width_ratio",
+                "label": "Breach Width Ratio",
+                "type": "Float"
+            },
+            "center": {
+                "description": "Center position of the volcano in normalized domain coordinates.",
+                "key": "center",
+                "label": "Center",
+                "type": "Vec2Float"
+            },
+            "crater_depth": {
+                "description": "Inner cone (crater) depth.",
+                "key": "crater_depth",
+                "label": "Crater Depth",
+                "type": "Float"
+            },
+            "crater_width_ratio": {
+                "description": "Crater width expressed as a ratio of the volcano radius.",
+                "key": "crater_width_ratio",
+                "label": "Crater Width Ratio",
+                "type": "Float"
+            },
+            "dome_height": {
+                "description": "Height of the optional central resurgent dome.",
+                "key": "dome_height",
+                "label": "Dome Height",
+                "type": "Float"
+            },
+            "dome_width": {
+                "description": "Width of the optional central dome in normalized radius units.",
+                "key": "dome_width",
+                "label": "Dome Width",
+                "type": "Float"
+            },
+            "k_smoothing": {
+                "description": "Smooth minimum factor blending the outer cone and inner crater.",
+                "key": "k_smoothing",
+                "label": "Smooth Minimum",
+                "type": "Float"
+            },
+            "noise_r_amp": {
+                "description": "Relative amplitude of azimuthal radius fluctuations.",
+                "key": "noise_r_amp",
+                "label": "Radial Noise Amp",
+                "type": "Float"
+            },
+            "noise_r_exp": {
+                "description": "Radial exponent applied to the azimuthal noise amplitude.",
+                "key": "noise_r_exp",
+                "label": "Radial Noise Exp",
+                "type": "Float"
+            },
+            "octaves": {
+                "description": "Number of FBM octaves for azimuthal noise.",
+                "key": "octaves",
+                "label": "Octaves",
+                "type": "Int"
+            },
+            "post_gain": {
+                "description": "Set the gain. Gain is a power law transformation altering the distribution of signal values, compressing or expanding certain regions of the signal depending on the exponent of the power law.",
+                "key": "post_gain",
+                "label": "Gain",
+                "type": "Float"
+            },
+            "post_gamma": {
+                "description": "Set the gamma. Gamma correction is a technique used to adjust the brightness of an image or signal by applying a nonlinear transformation to the intensity values.",
+                "key": "post_gamma",
+                "label": "Gamma",
+                "type": "Float"
+            },
+            "post_inverse": {
+                "description": "Inverts the output values after processing, flipping low and high elevations.",
+                "key": "post_inverse",
+                "label": "Invert Output",
+                "type": "Bool"
+            },
+            "post_remap": {
+                "description": "Remaps the output values to a specified range, typically [0, 1].",
+                "key": "post_remap",
+                "label": "Remap Range",
+                "type": "Range"
+            },
+            "post_saturate": {
+                "description": "Set the saturation range. Saturation clamp the value to a specified range, then remap it to the original range.",
+                "key": "post_saturate",
+                "label": "Clamp Values",
+                "type": "Range"
+            },
+            "post_smoothing_radius": {
+                "description": "Defines the radius for post-processing smoothing, determining the size of the neighborhood used to average local values and reduce high-frequency detail. A radius of 0 disables smoothing.",
+                "key": "post_smoothing_radius",
+                "label": "Smoothing Radius",
+                "type": "Float"
+            },
+            "radius": {
+                "description": "Reference volcano radius in normalized domain units.",
+                "key": "radius",
+                "label": "Radius",
+                "type": "Float"
+            },
+            "rim_exp": {
+                "description": "Inner profile (rim) exponent.",
+                "key": "rim_exp",
+                "label": "Rim Exponent",
+                "type": "Float"
+            },
+            "seed": {
+                "description": "Random seed controlling azimuthal radius fluctuations.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Seed"
+            },
+            "slope_exp": {
+                "description": "Outer slope exponent.",
+                "key": "slope_exp",
+                "label": "Slope Exponent",
+                "type": "Float"
+            },
+            "theta_kw": {
+                "description": "Wavenumber of the periodic azimuthal simplex noise.",
+                "key": "theta_kw",
+                "label": "Azimuthal Frequency",
+                "type": "Float"
+            }
+        },
+        "ports": [
+            {
+                "caption": "noise_z",
+                "data_type": "VirtualArray",
+                "description": "Optional input noise in [0, 1] used to remove a ratio of the cone elevation within the radius.",
+                "type": "input"
+            },
+            {
+                "caption": "envelope",
+                "data_type": "VirtualArray",
+                "description": "Heightmap used as a post-process amplitude multiplier for the generated volcano.",
+                "type": "input"
+            },
+            {
+                "caption": "output",
+                "data_type": "VirtualArray",
+                "description": "Generated volcano heightmap.",
+                "type": "output"
+            },
+            {
+                "caption": "volcano_mask",
+                "data_type": "VirtualArray",
+                "description": "Output mask of the volcano footprint (0.5 on the inner cone, 1 on the cone, 0 elsewhere).",
+                "type": "output"
+            }
+        ]
     },
     "Warp": {
         "category": "Operator/Transform",
