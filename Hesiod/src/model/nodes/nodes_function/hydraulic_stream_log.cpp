@@ -83,6 +83,7 @@ void setup_hydraulic_stream_log_node(BaseNode &node)
   add_float(node, A_DEPOSITION_SCALE_RATIO, "Sediment Amount Scale", 0.5f, 0.f, 1.f);
   // clang-format on
 
+  setup_normalize_during_processing_attribute(node);
   setup_pre_process_mask_attributes(node);
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});
@@ -110,6 +111,11 @@ void compute_hydraulic_stream_log_node(BaseNode &node)
 
   if (!p_in)
     return;
+
+  const auto *p_in_raw = p_in;
+
+  NormalizeDuringProcessingContext norm_ctx;
+  p_in = norm_ctx.begin(node, p_in);
 
   // --- Params
 
@@ -155,7 +161,7 @@ void compute_hydraulic_stream_log_node(BaseNode &node)
       {p_out, p_erosion, p_deposition, p_flow_map},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::TileRegion &)
+          const hmap::UvTile &)
       {
         auto [pa_in, pa_mask, pa_bedrock, pa_erodibility, pa_moisture] = unpack<5>(
             p_arrays_in);
@@ -197,7 +203,8 @@ void compute_hydraulic_stream_log_node(BaseNode &node)
   p_deposition->remap(0.f, 1.f, node.cfg().cm_cpu);
   p_flow_map->remap(0.f, 1.f, node.cfg().cm_cpu);
 
-  post_process_heightmap(node, *p_out, p_in);
+  norm_ctx.end(node, *p_out);
+  post_process_heightmap(node, *p_out, p_in_raw);
 }
 
 } // namespace hesiod

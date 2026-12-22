@@ -1,0 +1,13 @@
+{
+  "measurement_base_hesiod": "5efe4927",
+  "measurement_base_highmap": "287c8b150",
+  "integration_base_hesiod": "bd6af8739c68b3780cca3a3b99dbe462ed39d336",
+  "highmap_candidate": "fde2277de5f1ca445c9db6178c30a9e0e7418c9a",
+  "assimp_commit": "392a658f9c271be965271f45e7521a1b80ea4392",
+  "assimp_patch_sha256": "f4a7edf201cefa670adebba74f3e3cf97b3a2574aaf2dd9e0d0bce0dcce84913",
+  "notes": [
+    "Measurements use pre-rejection-guard binaries identified in rss-provenance.json; all measured selections have triangles.",
+    "Build helper paths reflect the original local run and need adapting outside this worktree.",
+    "HighMap exporter/probe and the complete Assimp library are instrumented in the exporter sanitizer matrix. Other linked HighMap dependencies are not instrumented."
+  ]
+}

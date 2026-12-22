@@ -120,7 +120,7 @@ void compute_basalt_field_node(BaseNode &node)
   // --- Params
 
   const auto kw                      = node.val_wavenumber(A_KW);
-  const auto seed                    = static_cast<uint>(node.val<int>(A_SEED));
+  const auto seed                    = static_cast<std::uint32_t>(node.val<int>(A_SEED));
   const auto bias                    = node.val<float>(A_BIAS);
   const auto warp_kw                 = node.val<float>(A_WARP_KW);
   const auto large_scale_warp_amp    = node.val<float>(A_LARGE_SCALE_WARP_AMP);
@@ -146,7 +146,7 @@ void compute_basalt_field_node(BaseNode &node)
       {p_out},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::TileRegion          &region)
+          const hmap::UvTile              &region)
       {
         auto [pa_dx, pa_dy] = unpack<2>(p_arrays_in);
         auto [pa_out]       = unpack<1>(p_arrays_out);
@@ -173,7 +173,7 @@ void compute_basalt_field_node(BaseNode &node)
                                           bias,
                                           pa_dx,
                                           pa_dy,
-                                          region.bbox);
+                                          region.uv_rect);
       },
       node.cfg().cm_gpu);
 

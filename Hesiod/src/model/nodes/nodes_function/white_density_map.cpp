@@ -74,12 +74,12 @@ void compute_white_density_map_node(BaseNode &node)
       {p_out},
       [seed](std::vector<const hmap::Array *> p_arrays_in,
              std::vector<hmap::Array *>       p_arrays_out,
-             const hmap::TileRegion          &region) mutable
+             const hmap::UvTile              &region) mutable
       {
         auto [pa_density] = unpack<1>(p_arrays_in);
         auto [pa_out]     = unpack<1>(p_arrays_out);
 
-        const uint tile_seed = seed + region.key.hash();
+        const std::uint32_t tile_seed = seed + region.key.hash();
 
         *pa_out = hmap::white_density_map(*pa_density, tile_seed);
       },

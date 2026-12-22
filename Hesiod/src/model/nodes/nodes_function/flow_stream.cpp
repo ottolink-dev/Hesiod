@@ -4,6 +4,7 @@
 #include "highmap/carving.hpp"
 #include "highmap/geometry/graph.hpp"
 #include "highmap/hydrology/hydrology.hpp"
+#include "highmap/terrain_tri_mesh.hpp"
 
 #include "hesiod/model/nodes/attributes.hpp"
 
@@ -133,29 +134,49 @@ void compute_flow_stream_node(BaseNode &node)
 
   // --- Flow stream paths
 
-  std::vector<hmap::Path> path_list;
-  path_list.reserve(p_cloud->size());
+  std::vector<glm::vec2> sources;
+  sources.reserve(p_cloud->size());
 
   for (const auto &p : *p_cloud)
-  {
-    hmap::Path path = hmap::va::flow_stream(
-        node.cfg().cm_cpu,
-        *p_in,
-        glm::vec2(p.x, p.y),
-        seed,
-        control_points_count,
-        elevation_ratio,
-        distance_exponent,
-        upward_penalization,
-        favor_domain_center,
-        favor_stream_merging ? path_list : std::vector<hmap::Path>{},
-        valley_radius,
-        valley_factor,
-        truncate_merging);
+    sources.emplace_back(p.x, p.y);
 
-    if (path.size() > 1)
-      path_list.push_back(std::move(path));
-  }
+  // one mesh for all the sources (it only depends on the seed), each stream
+  // being attracted by the previous ones
+  hmap::TerrainTriMesh mesh;
+
+  hmap::for_each_tile(
+      {p_in},
+      {},
+      [&](std::vector<const hmap::Array *> p_arrays_in,
+          std::vector<hmap::Array *>,
+          const hmap::UvTile  &region,
+          hmap::ICommunicator &comm)
+      {
+        auto [pa_in] = hmap::unpack<1>(p_arrays_in);
+
+        hmap::TerrainTriMesh
+            tile_mesh = hmap::generate_terrain_tri_mesh_from_heightmap_random(
+                *pa_in,
+                control_points_count,
+                seed,
+                region,
+                &comm);
+
+        if (comm.rank() == 0)
+          mesh = std::move(tile_mesh);
+      },
+      node.cfg().cm_cpu);
+
+  std::vector<hmap::Path> path_list = hmap::flow_streams(mesh,
+                                                         sources,
+                                                         elevation_ratio,
+                                                         distance_exponent,
+                                                         upward_penalization,
+                                                         favor_domain_center,
+                                                         favor_stream_merging,
+                                                         valley_radius,
+                                                         valley_factor,
+                                                         truncate_merging);
 
   // --- Stream graph
 
@@ -176,7 +197,7 @@ void compute_flow_stream_node(BaseNode &node)
       {p_out},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::TileRegion          &region)
+          const hmap::UvTile              &region)
       {
         auto [pa_in]  = unpack<1>(p_arrays_in);
         auto [pa_out] = unpack<1>(p_arrays_out);
@@ -199,7 +220,7 @@ void compute_flow_stream_node(BaseNode &node)
                           radial_profile,
                           radial_profile_parameter,
                           /* p_river_mask */ nullptr,
-                          region.bbox);
+                          region.uv_rect);
       },
       node.cfg().cm_cpu);
 
@@ -210,7 +231,7 @@ void compute_flow_stream_node(BaseNode &node)
       {p_water_depth},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::TileRegion          &region)
+          const hmap::UvTile              &region)
       {
         auto [pa_in, pa_out]  = unpack<2>(p_arrays_in);
         auto [pa_water_depth] = unpack<1>(p_arrays_out);

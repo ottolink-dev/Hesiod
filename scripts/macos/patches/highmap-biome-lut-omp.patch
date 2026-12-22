@@ -1,0 +1,27 @@
+diff --git a/HighMap/src/world/biome/biome_lut.cpp b/HighMap/src/world/biome/biome_lut.cpp
+--- a/HighMap/src/world/biome/biome_lut.cpp
++++ b/HighMap/src/world/biome/biome_lut.cpp
+@@ -183,8 +183,10 @@ BiomeField BiomeLUT::bake(const Array &field_x,
+   blend_color(out.colors.ridge, &BiomeColors::ridge);
+   blend_color(out.colors.cover, &BiomeColors::cover);
+ 
+-  for (auto &[name, arr] : out.scalars)
++  for (auto &kv : out.scalars)
+   {
++    const auto &name = kv.first;
++    auto       &arr = kv.second;
+ #pragma omp parallel for
+     for (int j = 0; j < shape.y; ++j)
+       for (int i = 0; i < shape.x; ++i)
+@@ -693,8 +695,10 @@ BiomeField BiomeLUT::bake_delaunay(const Array   &field_x,
+   blend_color(out.colors.ridge, &BiomeColors::ridge);
+   blend_color(out.colors.cover, &BiomeColors::cover);
+ 
+-  for (auto &[name, arr] : out.scalars)
++  for (auto &kv : out.scalars)
+   {
++    const auto &name = kv.first;
++    auto       &arr = kv.second;
+ #pragma omp parallel for
+     for (int j = 0; j < shape.y; ++j)
+       for (int i = 0; i < shape.x; ++i)

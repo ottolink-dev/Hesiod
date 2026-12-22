@@ -1,0 +1,2684 @@
+[
+  {
+    "terrain": "hill",
+    "size": 512,
+    "mode": "existing",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14692,
+      "process_peak_rss_kib": 365228,
+      "process_user_seconds": 0.174139,
+      "process_system_seconds": 0.37112,
+      "wall_seconds": 0.6468796389999625
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 162724,
+          "sha256": "ecc5f15ae60306d286822f8650ed12bc66e96af1c67dae5674d7eb6ed09ee520"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1178475,
+          "sha256": "8636a7e325d7da9acb8c78b15e4d73704bf065327e87e72392989756437d3b79"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 1106404,
+          "sha256": "62db943584078a50994f8b0ecbf5924c9e471c22382767b8084a0fb899bdeec2"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1178475,
+        "sha256": "8636a7e325d7da9acb8c78b15e4d73704bf065327e87e72392989756437d3b79"
+      },
+      "result..png": {
+        "bytes": 1106404,
+        "sha256": "62db943584078a50994f8b0ecbf5924c9e471c22382767b8084a0fb899bdeec2"
+      },
+      "result..glb": {
+        "bytes": 162724,
+        "sha256": "ecc5f15ae60306d286822f8650ed12bc66e96af1c67dae5674d7eb6ed09ee520"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 512,
+    "mode": "stream",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14692,
+      "process_peak_rss_kib": 349844,
+      "process_user_seconds": 0.23552399999999998,
+      "process_system_seconds": 0.243828,
+      "wall_seconds": 0.5192295699998795
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 305420,
+          "sha256": "1c51937192ac643b8fe790e6cd108c341f2d2abc4abec916275cfd59fe96b475"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1153483,
+          "sha256": "90b673097502b13102ac7ba70e42560ae11878cc32a40f029c3db63fa4f78963"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 471500,
+          "sha256": "5972f2e9ba47964a92d9ffb8f778d2342a3c3300fc0b85c3aafa24cdb5647ad6"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 6948,
+      "triangles": 13789,
+      "sample_checks": 262144,
+      "max_height_error": 0.00024994886954066153
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1153483,
+        "sha256": "90b673097502b13102ac7ba70e42560ae11878cc32a40f029c3db63fa4f78963"
+      },
+      "result..png": {
+        "bytes": 471500,
+        "sha256": "5972f2e9ba47964a92d9ffb8f778d2342a3c3300fc0b85c3aafa24cdb5647ad6"
+      },
+      "result..glb": {
+        "bytes": 305420,
+        "sha256": "1c51937192ac643b8fe790e6cd108c341f2d2abc4abec916275cfd59fe96b475"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 512,
+    "mode": "stream",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14696,
+      "process_peak_rss_kib": 349396,
+      "process_user_seconds": 0.224289,
+      "process_system_seconds": 0.249114,
+      "wall_seconds": 0.5886986360001174
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 305420,
+          "sha256": "1c51937192ac643b8fe790e6cd108c341f2d2abc4abec916275cfd59fe96b475"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1153483,
+          "sha256": "90b673097502b13102ac7ba70e42560ae11878cc32a40f029c3db63fa4f78963"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 471500,
+          "sha256": "5972f2e9ba47964a92d9ffb8f778d2342a3c3300fc0b85c3aafa24cdb5647ad6"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 6948,
+      "triangles": 13789,
+      "sample_checks": 262144,
+      "max_height_error": 0.00024994886954066153
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1153483,
+        "sha256": "90b673097502b13102ac7ba70e42560ae11878cc32a40f029c3db63fa4f78963"
+      },
+      "result..png": {
+        "bytes": 471500,
+        "sha256": "5972f2e9ba47964a92d9ffb8f778d2342a3c3300fc0b85c3aafa24cdb5647ad6"
+      },
+      "result..glb": {
+        "bytes": 305420,
+        "sha256": "1c51937192ac643b8fe790e6cd108c341f2d2abc4abec916275cfd59fe96b475"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 512,
+    "mode": "existing",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14680,
+      "process_peak_rss_kib": 365244,
+      "process_user_seconds": 0.17442,
+      "process_system_seconds": 0.2384,
+      "wall_seconds": 0.525301581000349
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 162724,
+          "sha256": "ecc5f15ae60306d286822f8650ed12bc66e96af1c67dae5674d7eb6ed09ee520"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1178475,
+          "sha256": "8636a7e325d7da9acb8c78b15e4d73704bf065327e87e72392989756437d3b79"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 1106404,
+          "sha256": "62db943584078a50994f8b0ecbf5924c9e471c22382767b8084a0fb899bdeec2"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1178475,
+        "sha256": "8636a7e325d7da9acb8c78b15e4d73704bf065327e87e72392989756437d3b79"
+      },
+      "result..png": {
+        "bytes": 1106404,
+        "sha256": "62db943584078a50994f8b0ecbf5924c9e471c22382767b8084a0fb899bdeec2"
+      },
+      "result..glb": {
+        "bytes": 162724,
+        "sha256": "ecc5f15ae60306d286822f8650ed12bc66e96af1c67dae5674d7eb6ed09ee520"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 512,
+    "mode": "existing",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14696,
+      "process_peak_rss_kib": 365060,
+      "process_user_seconds": 0.17785199999999998,
+      "process_system_seconds": 0.26914499999999997,
+      "wall_seconds": 0.5289273990001675
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 162724,
+          "sha256": "ecc5f15ae60306d286822f8650ed12bc66e96af1c67dae5674d7eb6ed09ee520"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1178475,
+          "sha256": "8636a7e325d7da9acb8c78b15e4d73704bf065327e87e72392989756437d3b79"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 1106404,
+          "sha256": "62db943584078a50994f8b0ecbf5924c9e471c22382767b8084a0fb899bdeec2"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1178475,
+        "sha256": "8636a7e325d7da9acb8c78b15e4d73704bf065327e87e72392989756437d3b79"
+      },
+      "result..png": {
+        "bytes": 1106404,
+        "sha256": "62db943584078a50994f8b0ecbf5924c9e471c22382767b8084a0fb899bdeec2"
+      },
+      "result..glb": {
+        "bytes": 162724,
+        "sha256": "ecc5f15ae60306d286822f8650ed12bc66e96af1c67dae5674d7eb6ed09ee520"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 512,
+    "mode": "stream",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14684,
+      "process_peak_rss_kib": 349780,
+      "process_user_seconds": 0.213111,
+      "process_system_seconds": 0.23541499999999999,
+      "wall_seconds": 0.5677454090000538
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 305420,
+          "sha256": "1c51937192ac643b8fe790e6cd108c341f2d2abc4abec916275cfd59fe96b475"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1153483,
+          "sha256": "90b673097502b13102ac7ba70e42560ae11878cc32a40f029c3db63fa4f78963"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 471500,
+          "sha256": "5972f2e9ba47964a92d9ffb8f778d2342a3c3300fc0b85c3aafa24cdb5647ad6"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 6948,
+      "triangles": 13789,
+      "sample_checks": 262144,
+      "max_height_error": 0.00024994886954066153
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1153483,
+        "sha256": "90b673097502b13102ac7ba70e42560ae11878cc32a40f029c3db63fa4f78963"
+      },
+      "result..png": {
+        "bytes": 471500,
+        "sha256": "5972f2e9ba47964a92d9ffb8f778d2342a3c3300fc0b85c3aafa24cdb5647ad6"
+      },
+      "result..glb": {
+        "bytes": 305420,
+        "sha256": "1c51937192ac643b8fe790e6cd108c341f2d2abc4abec916275cfd59fe96b475"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 1024,
+    "mode": "existing",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14684,
+      "process_peak_rss_kib": 417268,
+      "process_user_seconds": 0.322825,
+      "process_system_seconds": 0.299784,
+      "wall_seconds": 0.7015441020002982
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 166012,
+          "sha256": "df196dc50c02ba088f42a84ceaad7de1f785b95b7de9eb6f83a5a994b3ae5749"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 4266327,
+          "sha256": "fc5eb77967eb644aef2f3577c83ea0bb56976e9de3ee6049413be72bdf8929c7"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 4157947,
+          "sha256": "4302ca6b1a37a18219677ac66d878628db890a04f8bb618ff78b3b8c09d0764e"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 4266327,
+        "sha256": "fc5eb77967eb644aef2f3577c83ea0bb56976e9de3ee6049413be72bdf8929c7"
+      },
+      "result..png": {
+        "bytes": 4157947,
+        "sha256": "4302ca6b1a37a18219677ac66d878628db890a04f8bb618ff78b3b8c09d0764e"
+      },
+      "result..glb": {
+        "bytes": 166012,
+        "sha256": "df196dc50c02ba088f42a84ceaad7de1f785b95b7de9eb6f83a5a994b3ae5749"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 1024,
+    "mode": "stream",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14648,
+      "process_peak_rss_kib": 348864,
+      "process_user_seconds": 0.39499799999999996,
+      "process_system_seconds": 0.26497,
+      "wall_seconds": 0.7642060839998521
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 313200,
+          "sha256": "0eba3218a48f1b32c133c1b8128f0d135a5f58d992d45366ed2f2bb284eb8279"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 3460119,
+          "sha256": "dbce6bd0a2de843ce576763fd3f9ba487307ddb1552996bd9059e73ee81ed901"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 1605702,
+          "sha256": "a2a49e0759dea1feb2655463bd133e43e7b4deed95164105ad033671f81b8ea6"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 7124,
+      "triangles": 14144,
+      "sample_checks": 1048576,
+      "max_height_error": 0.0002500798952096428
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 3460119,
+        "sha256": "dbce6bd0a2de843ce576763fd3f9ba487307ddb1552996bd9059e73ee81ed901"
+      },
+      "result..png": {
+        "bytes": 1605702,
+        "sha256": "a2a49e0759dea1feb2655463bd133e43e7b4deed95164105ad033671f81b8ea6"
+      },
+      "result..glb": {
+        "bytes": 313200,
+        "sha256": "0eba3218a48f1b32c133c1b8128f0d135a5f58d992d45366ed2f2bb284eb8279"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 1024,
+    "mode": "stream",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14560,
+      "process_peak_rss_kib": 349304,
+      "process_user_seconds": 0.40077999999999997,
+      "process_system_seconds": 0.277535,
+      "wall_seconds": 0.7019650410002214
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 313200,
+          "sha256": "0eba3218a48f1b32c133c1b8128f0d135a5f58d992d45366ed2f2bb284eb8279"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 3460119,
+          "sha256": "dbce6bd0a2de843ce576763fd3f9ba487307ddb1552996bd9059e73ee81ed901"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 1605702,
+          "sha256": "a2a49e0759dea1feb2655463bd133e43e7b4deed95164105ad033671f81b8ea6"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 7124,
+      "triangles": 14144,
+      "sample_checks": 1048576,
+      "max_height_error": 0.0002500798952096428
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 3460119,
+        "sha256": "dbce6bd0a2de843ce576763fd3f9ba487307ddb1552996bd9059e73ee81ed901"
+      },
+      "result..png": {
+        "bytes": 1605702,
+        "sha256": "a2a49e0759dea1feb2655463bd133e43e7b4deed95164105ad033671f81b8ea6"
+      },
+      "result..glb": {
+        "bytes": 313200,
+        "sha256": "0eba3218a48f1b32c133c1b8128f0d135a5f58d992d45366ed2f2bb284eb8279"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 1024,
+    "mode": "existing",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14692,
+      "process_peak_rss_kib": 417788,
+      "process_user_seconds": 0.31640599999999997,
+      "process_system_seconds": 0.316349,
+      "wall_seconds": 0.7646960809997836
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 166012,
+          "sha256": "df196dc50c02ba088f42a84ceaad7de1f785b95b7de9eb6f83a5a994b3ae5749"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 4266327,
+          "sha256": "fc5eb77967eb644aef2f3577c83ea0bb56976e9de3ee6049413be72bdf8929c7"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 4157947,
+          "sha256": "4302ca6b1a37a18219677ac66d878628db890a04f8bb618ff78b3b8c09d0764e"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 4266327,
+        "sha256": "fc5eb77967eb644aef2f3577c83ea0bb56976e9de3ee6049413be72bdf8929c7"
+      },
+      "result..png": {
+        "bytes": 4157947,
+        "sha256": "4302ca6b1a37a18219677ac66d878628db890a04f8bb618ff78b3b8c09d0764e"
+      },
+      "result..glb": {
+        "bytes": 166012,
+        "sha256": "df196dc50c02ba088f42a84ceaad7de1f785b95b7de9eb6f83a5a994b3ae5749"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 1024,
+    "mode": "existing",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14692,
+      "process_peak_rss_kib": 416616,
+      "process_user_seconds": 0.3208,
+      "process_system_seconds": 0.30367,
+      "wall_seconds": 0.7039262059997782
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 166012,
+          "sha256": "df196dc50c02ba088f42a84ceaad7de1f785b95b7de9eb6f83a5a994b3ae5749"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 4266327,
+          "sha256": "fc5eb77967eb644aef2f3577c83ea0bb56976e9de3ee6049413be72bdf8929c7"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 4157947,
+          "sha256": "4302ca6b1a37a18219677ac66d878628db890a04f8bb618ff78b3b8c09d0764e"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 4266327,
+        "sha256": "fc5eb77967eb644aef2f3577c83ea0bb56976e9de3ee6049413be72bdf8929c7"
+      },
+      "result..png": {
+        "bytes": 4157947,
+        "sha256": "4302ca6b1a37a18219677ac66d878628db890a04f8bb618ff78b3b8c09d0764e"
+      },
+      "result..glb": {
+        "bytes": 166012,
+        "sha256": "df196dc50c02ba088f42a84ceaad7de1f785b95b7de9eb6f83a5a994b3ae5749"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 1024,
+    "mode": "stream",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14684,
+      "process_peak_rss_kib": 349532,
+      "process_user_seconds": 0.39497699999999997,
+      "process_system_seconds": 0.27433599999999997,
+      "wall_seconds": 0.6966358589997981
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 313200,
+          "sha256": "0eba3218a48f1b32c133c1b8128f0d135a5f58d992d45366ed2f2bb284eb8279"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 3460119,
+          "sha256": "dbce6bd0a2de843ce576763fd3f9ba487307ddb1552996bd9059e73ee81ed901"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 1605702,
+          "sha256": "a2a49e0759dea1feb2655463bd133e43e7b4deed95164105ad033671f81b8ea6"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 7124,
+      "triangles": 14144,
+      "sample_checks": 1048576,
+      "max_height_error": 0.0002500798952096428
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 3460119,
+        "sha256": "dbce6bd0a2de843ce576763fd3f9ba487307ddb1552996bd9059e73ee81ed901"
+      },
+      "result..png": {
+        "bytes": 1605702,
+        "sha256": "a2a49e0759dea1feb2655463bd133e43e7b4deed95164105ad033671f81b8ea6"
+      },
+      "result..glb": {
+        "bytes": 313200,
+        "sha256": "0eba3218a48f1b32c133c1b8128f0d135a5f58d992d45366ed2f2bb284eb8279"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 2048,
+    "mode": "existing",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14592,
+      "process_peak_rss_kib": 642340,
+      "process_user_seconds": 0.8935139999999999,
+      "process_system_seconds": 0.563557,
+      "wall_seconds": 1.5365977880001083
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 167444,
+          "sha256": "13ed062bb1983dd68ccb27e45a43c1ded208e26298ecfa1b87cb88814075afb2"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 15050100,
+          "sha256": "912650ec603d4cd42acfcafc0184903e6c7224ed85ac17c8cf5a778bc9e57dad"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 15526619,
+          "sha256": "7c378894190bc3fc443d46899d1c985893c80661db19ead608219d774ec1d3f3"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 15050100,
+        "sha256": "912650ec603d4cd42acfcafc0184903e6c7224ed85ac17c8cf5a778bc9e57dad"
+      },
+      "result..png": {
+        "bytes": 15526619,
+        "sha256": "7c378894190bc3fc443d46899d1c985893c80661db19ead608219d774ec1d3f3"
+      },
+      "result..glb": {
+        "bytes": 167444,
+        "sha256": "13ed062bb1983dd68ccb27e45a43c1ded208e26298ecfa1b87cb88814075afb2"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 2048,
+    "mode": "stream",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14536,
+      "process_peak_rss_kib": 350848,
+      "process_user_seconds": 1.016861,
+      "process_system_seconds": 0.379367,
+      "wall_seconds": 1.4800733539996145
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 319092,
+          "sha256": "d36ab7497135fe2ce0859c2716c76320caf6fb934f3171fc22e1d28c6582a0c6"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 10176184,
+          "sha256": "f52f2624672e814bdb8f3528264838354723a7ddf5b69c4622b4ab97af43b7fb"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 5175362,
+          "sha256": "02d7fa1ce7cba98d4045ed57880ca4a689eafd130b075616abc9e766dfac5d8b"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 7259,
+      "triangles": 14410,
+      "sample_checks": 4194304,
+      "max_height_error": 0.00024994873802342
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 10176184,
+        "sha256": "f52f2624672e814bdb8f3528264838354723a7ddf5b69c4622b4ab97af43b7fb"
+      },
+      "result..png": {
+        "bytes": 5175362,
+        "sha256": "02d7fa1ce7cba98d4045ed57880ca4a689eafd130b075616abc9e766dfac5d8b"
+      },
+      "result..glb": {
+        "bytes": 319092,
+        "sha256": "d36ab7497135fe2ce0859c2716c76320caf6fb934f3171fc22e1d28c6582a0c6"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 2048,
+    "mode": "stream",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14692,
+      "process_peak_rss_kib": 350804,
+      "process_user_seconds": 0.996594,
+      "process_system_seconds": 0.39853,
+      "wall_seconds": 1.464172043999497
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 319092,
+          "sha256": "d36ab7497135fe2ce0859c2716c76320caf6fb934f3171fc22e1d28c6582a0c6"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 10176184,
+          "sha256": "f52f2624672e814bdb8f3528264838354723a7ddf5b69c4622b4ab97af43b7fb"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 5175362,
+          "sha256": "02d7fa1ce7cba98d4045ed57880ca4a689eafd130b075616abc9e766dfac5d8b"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 7259,
+      "triangles": 14410,
+      "sample_checks": 4194304,
+      "max_height_error": 0.00024994873802342
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 10176184,
+        "sha256": "f52f2624672e814bdb8f3528264838354723a7ddf5b69c4622b4ab97af43b7fb"
+      },
+      "result..png": {
+        "bytes": 5175362,
+        "sha256": "02d7fa1ce7cba98d4045ed57880ca4a689eafd130b075616abc9e766dfac5d8b"
+      },
+      "result..glb": {
+        "bytes": 319092,
+        "sha256": "d36ab7497135fe2ce0859c2716c76320caf6fb934f3171fc22e1d28c6582a0c6"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 2048,
+    "mode": "existing",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14692,
+      "process_peak_rss_kib": 642788,
+      "process_user_seconds": 0.888945,
+      "process_system_seconds": 0.558896,
+      "wall_seconds": 1.532556680000198
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 167444,
+          "sha256": "13ed062bb1983dd68ccb27e45a43c1ded208e26298ecfa1b87cb88814075afb2"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 15050100,
+          "sha256": "912650ec603d4cd42acfcafc0184903e6c7224ed85ac17c8cf5a778bc9e57dad"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 15526619,
+          "sha256": "7c378894190bc3fc443d46899d1c985893c80661db19ead608219d774ec1d3f3"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 15050100,
+        "sha256": "912650ec603d4cd42acfcafc0184903e6c7224ed85ac17c8cf5a778bc9e57dad"
+      },
+      "result..png": {
+        "bytes": 15526619,
+        "sha256": "7c378894190bc3fc443d46899d1c985893c80661db19ead608219d774ec1d3f3"
+      },
+      "result..glb": {
+        "bytes": 167444,
+        "sha256": "13ed062bb1983dd68ccb27e45a43c1ded208e26298ecfa1b87cb88814075afb2"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 2048,
+    "mode": "existing",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14680,
+      "process_peak_rss_kib": 642412,
+      "process_user_seconds": 0.867099,
+      "process_system_seconds": 0.589271,
+      "wall_seconds": 1.5354153280004539
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 167444,
+          "sha256": "13ed062bb1983dd68ccb27e45a43c1ded208e26298ecfa1b87cb88814075afb2"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 15050100,
+          "sha256": "912650ec603d4cd42acfcafc0184903e6c7224ed85ac17c8cf5a778bc9e57dad"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 15526619,
+          "sha256": "7c378894190bc3fc443d46899d1c985893c80661db19ead608219d774ec1d3f3"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 15050100,
+        "sha256": "912650ec603d4cd42acfcafc0184903e6c7224ed85ac17c8cf5a778bc9e57dad"
+      },
+      "result..png": {
+        "bytes": 15526619,
+        "sha256": "7c378894190bc3fc443d46899d1c985893c80661db19ead608219d774ec1d3f3"
+      },
+      "result..glb": {
+        "bytes": 167444,
+        "sha256": "13ed062bb1983dd68ccb27e45a43c1ded208e26298ecfa1b87cb88814075afb2"
+      }
+    }
+  },
+  {
+    "terrain": "hill",
+    "size": 2048,
+    "mode": "stream",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14688,
+      "process_peak_rss_kib": 351360,
+      "process_user_seconds": 0.981908,
+      "process_system_seconds": 0.40962899999999997,
+      "wall_seconds": 1.5449800380001761
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "GaussianPulse",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 319092,
+          "sha256": "d36ab7497135fe2ce0859c2716c76320caf6fb934f3171fc22e1d28c6582a0c6"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 10176184,
+          "sha256": "f52f2624672e814bdb8f3528264838354723a7ddf5b69c4622b4ab97af43b7fb"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 5175362,
+          "sha256": "02d7fa1ce7cba98d4045ed57880ca4a689eafd130b075616abc9e766dfac5d8b"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 7259,
+      "triangles": 14410,
+      "sample_checks": 4194304,
+      "max_height_error": 0.00024994873802342
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 10176184,
+        "sha256": "f52f2624672e814bdb8f3528264838354723a7ddf5b69c4622b4ab97af43b7fb"
+      },
+      "result..png": {
+        "bytes": 5175362,
+        "sha256": "02d7fa1ce7cba98d4045ed57880ca4a689eafd130b075616abc9e766dfac5d8b"
+      },
+      "result..glb": {
+        "bytes": 319092,
+        "sha256": "d36ab7497135fe2ce0859c2716c76320caf6fb934f3171fc22e1d28c6582a0c6"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 512,
+    "mode": "existing",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14696,
+      "process_peak_rss_kib": 496444,
+      "process_user_seconds": 0.485018,
+      "process_system_seconds": 0.31460899999999997,
+      "wall_seconds": 0.8877531680000175
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 11503000,
+          "sha256": "cfdfd4e3700c5741f3c8ec58b020b93e468fa8f0ceb815cfd26d6d64f45031c7"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1672566,
+          "sha256": "bae629a74530f39d03cf6140ca821df14417a721a5258c7f8727dc3b173eb6a0"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 1692046,
+          "sha256": "d8605395ea0b6f45e190361b69904ae169bcb9a129a0b5e1f76e2fa06750b63e"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1672566,
+        "sha256": "bae629a74530f39d03cf6140ca821df14417a721a5258c7f8727dc3b173eb6a0"
+      },
+      "result..png": {
+        "bytes": 1692046,
+        "sha256": "d8605395ea0b6f45e190361b69904ae169bcb9a129a0b5e1f76e2fa06750b63e"
+      },
+      "result..glb": {
+        "bytes": 11503000,
+        "sha256": "cfdfd4e3700c5741f3c8ec58b020b93e468fa8f0ceb815cfd26d6d64f45031c7"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 512,
+    "mode": "stream",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14696,
+      "process_peak_rss_kib": 351000,
+      "process_user_seconds": 0.644033,
+      "process_system_seconds": 0.25516099999999997,
+      "wall_seconds": 1.0028247430000192
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 11505912,
+          "sha256": "c6fc915bb0e68d2d1e315652602b4b0c8fb92d08efefcaebc6ad5113dfa44fc2"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 901132,
+          "sha256": "e5f291567d9aa800cdb122e2670f8e21917052003c68742fb4723398e60136c8"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 425354,
+          "sha256": "741c9fd1d52a81b87f3b292690b671a9a23991e33f9244f1eb21ba3aa15085c7"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 262032,
+      "triangles": 522022,
+      "sample_checks": 262144,
+      "max_height_error": 0.00025030744387721793
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 901132,
+        "sha256": "e5f291567d9aa800cdb122e2670f8e21917052003c68742fb4723398e60136c8"
+      },
+      "result..png": {
+        "bytes": 425354,
+        "sha256": "741c9fd1d52a81b87f3b292690b671a9a23991e33f9244f1eb21ba3aa15085c7"
+      },
+      "result..glb": {
+        "bytes": 11505912,
+        "sha256": "c6fc915bb0e68d2d1e315652602b4b0c8fb92d08efefcaebc6ad5113dfa44fc2"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 512,
+    "mode": "stream",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14588,
+      "process_peak_rss_kib": 350948,
+      "process_user_seconds": 0.652571,
+      "process_system_seconds": 0.236751,
+      "wall_seconds": 0.9460453430001508
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 11505912,
+          "sha256": "c6fc915bb0e68d2d1e315652602b4b0c8fb92d08efefcaebc6ad5113dfa44fc2"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 901132,
+          "sha256": "e5f291567d9aa800cdb122e2670f8e21917052003c68742fb4723398e60136c8"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 425354,
+          "sha256": "741c9fd1d52a81b87f3b292690b671a9a23991e33f9244f1eb21ba3aa15085c7"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 262032,
+      "triangles": 522022,
+      "sample_checks": 262144,
+      "max_height_error": 0.00025030744387721793
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 901132,
+        "sha256": "e5f291567d9aa800cdb122e2670f8e21917052003c68742fb4723398e60136c8"
+      },
+      "result..png": {
+        "bytes": 425354,
+        "sha256": "741c9fd1d52a81b87f3b292690b671a9a23991e33f9244f1eb21ba3aa15085c7"
+      },
+      "result..glb": {
+        "bytes": 11505912,
+        "sha256": "c6fc915bb0e68d2d1e315652602b4b0c8fb92d08efefcaebc6ad5113dfa44fc2"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 512,
+    "mode": "existing",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14692,
+      "process_peak_rss_kib": 497128,
+      "process_user_seconds": 0.506267,
+      "process_system_seconds": 0.28066399999999997,
+      "wall_seconds": 0.8847693310008253
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 11503000,
+          "sha256": "cfdfd4e3700c5741f3c8ec58b020b93e468fa8f0ceb815cfd26d6d64f45031c7"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1672566,
+          "sha256": "bae629a74530f39d03cf6140ca821df14417a721a5258c7f8727dc3b173eb6a0"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 1692046,
+          "sha256": "d8605395ea0b6f45e190361b69904ae169bcb9a129a0b5e1f76e2fa06750b63e"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1672566,
+        "sha256": "bae629a74530f39d03cf6140ca821df14417a721a5258c7f8727dc3b173eb6a0"
+      },
+      "result..png": {
+        "bytes": 1692046,
+        "sha256": "d8605395ea0b6f45e190361b69904ae169bcb9a129a0b5e1f76e2fa06750b63e"
+      },
+      "result..glb": {
+        "bytes": 11503000,
+        "sha256": "cfdfd4e3700c5741f3c8ec58b020b93e468fa8f0ceb815cfd26d6d64f45031c7"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 512,
+    "mode": "existing",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14592,
+      "process_peak_rss_kib": 497028,
+      "process_user_seconds": 0.489629,
+      "process_system_seconds": 0.300029,
+      "wall_seconds": 0.8231100140001217
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 11503000,
+          "sha256": "cfdfd4e3700c5741f3c8ec58b020b93e468fa8f0ceb815cfd26d6d64f45031c7"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1672566,
+          "sha256": "bae629a74530f39d03cf6140ca821df14417a721a5258c7f8727dc3b173eb6a0"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 1692046,
+          "sha256": "d8605395ea0b6f45e190361b69904ae169bcb9a129a0b5e1f76e2fa06750b63e"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1672566,
+        "sha256": "bae629a74530f39d03cf6140ca821df14417a721a5258c7f8727dc3b173eb6a0"
+      },
+      "result..png": {
+        "bytes": 1692046,
+        "sha256": "d8605395ea0b6f45e190361b69904ae169bcb9a129a0b5e1f76e2fa06750b63e"
+      },
+      "result..glb": {
+        "bytes": 11503000,
+        "sha256": "cfdfd4e3700c5741f3c8ec58b020b93e468fa8f0ceb815cfd26d6d64f45031c7"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 512,
+    "mode": "stream",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14696,
+      "process_peak_rss_kib": 351380,
+      "process_user_seconds": 0.631876,
+      "process_system_seconds": 0.243948,
+      "wall_seconds": 0.9408176239994646
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 11505912,
+          "sha256": "c6fc915bb0e68d2d1e315652602b4b0c8fb92d08efefcaebc6ad5113dfa44fc2"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 901132,
+          "sha256": "e5f291567d9aa800cdb122e2670f8e21917052003c68742fb4723398e60136c8"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 425354,
+          "sha256": "741c9fd1d52a81b87f3b292690b671a9a23991e33f9244f1eb21ba3aa15085c7"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 262032,
+      "triangles": 522022,
+      "sample_checks": 262144,
+      "max_height_error": 0.00025030744387721793
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 901132,
+        "sha256": "e5f291567d9aa800cdb122e2670f8e21917052003c68742fb4723398e60136c8"
+      },
+      "result..png": {
+        "bytes": 425354,
+        "sha256": "741c9fd1d52a81b87f3b292690b671a9a23991e33f9244f1eb21ba3aa15085c7"
+      },
+      "result..glb": {
+        "bytes": 11505912,
+        "sha256": "c6fc915bb0e68d2d1e315652602b4b0c8fb92d08efefcaebc6ad5113dfa44fc2"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 1024,
+    "mode": "existing",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14696,
+      "process_peak_rss_kib": 941536,
+      "process_user_seconds": 2.156768,
+      "process_system_seconds": 0.548999,
+      "wall_seconds": 2.8146763849999843
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 46057508,
+          "sha256": "f41986b0414cfaee016776c13b75b0c0761f91716dbb4be2d15120d915af1941"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 6474842,
+          "sha256": "846b1f1a1e0181815bd5c52ff693f199b9f67fd4bb2c16e73fad8be2bda9a510"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 6715109,
+          "sha256": "7e55810bc7c4b85cd8d20cf44f0a3e8279d90aba5cc96dbd97dd78a20cb46a84"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 6474842,
+        "sha256": "846b1f1a1e0181815bd5c52ff693f199b9f67fd4bb2c16e73fad8be2bda9a510"
+      },
+      "result..png": {
+        "bytes": 6715109,
+        "sha256": "7e55810bc7c4b85cd8d20cf44f0a3e8279d90aba5cc96dbd97dd78a20cb46a84"
+      },
+      "result..glb": {
+        "bytes": 46057508,
+        "sha256": "f41986b0414cfaee016776c13b75b0c0761f91716dbb4be2d15120d915af1941"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 1024,
+    "mode": "stream",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14684,
+      "process_peak_rss_kib": 351020,
+      "process_user_seconds": 2.087189,
+      "process_system_seconds": 0.30233699999999997,
+      "wall_seconds": 2.471732564999911
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 46071552,
+          "sha256": "d889e8ace571601bd3eaea39facc9650bf239228fa0ae976477c21e811f3d561"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1816111,
+          "sha256": "bdac6772440a960e15238b21b9f5c884d0be52eefc22d07a484d444a74d5f655"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 916555,
+          "sha256": "ebc7a39ad68aa91631a9645f52fb78d5432d5ae8d4c36972ed1a88c20d504c8e"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 1048172,
+      "triangles": 2092258,
+      "sample_checks": 1048576,
+      "max_height_error": 0.0002604028939782177
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1816111,
+        "sha256": "bdac6772440a960e15238b21b9f5c884d0be52eefc22d07a484d444a74d5f655"
+      },
+      "result..png": {
+        "bytes": 916555,
+        "sha256": "ebc7a39ad68aa91631a9645f52fb78d5432d5ae8d4c36972ed1a88c20d504c8e"
+      },
+      "result..glb": {
+        "bytes": 46071552,
+        "sha256": "d889e8ace571601bd3eaea39facc9650bf239228fa0ae976477c21e811f3d561"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 1024,
+    "mode": "stream",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14696,
+      "process_peak_rss_kib": 350724,
+      "process_user_seconds": 2.086991,
+      "process_system_seconds": 0.302475,
+      "wall_seconds": 2.4717630229997667
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 46071552,
+          "sha256": "d889e8ace571601bd3eaea39facc9650bf239228fa0ae976477c21e811f3d561"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1816111,
+          "sha256": "bdac6772440a960e15238b21b9f5c884d0be52eefc22d07a484d444a74d5f655"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 916555,
+          "sha256": "ebc7a39ad68aa91631a9645f52fb78d5432d5ae8d4c36972ed1a88c20d504c8e"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 1048172,
+      "triangles": 2092258,
+      "sample_checks": 1048576,
+      "max_height_error": 0.0002604028939782177
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1816111,
+        "sha256": "bdac6772440a960e15238b21b9f5c884d0be52eefc22d07a484d444a74d5f655"
+      },
+      "result..png": {
+        "bytes": 916555,
+        "sha256": "ebc7a39ad68aa91631a9645f52fb78d5432d5ae8d4c36972ed1a88c20d504c8e"
+      },
+      "result..glb": {
+        "bytes": 46071552,
+        "sha256": "d889e8ace571601bd3eaea39facc9650bf239228fa0ae976477c21e811f3d561"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 1024,
+    "mode": "existing",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14688,
+      "process_peak_rss_kib": 941444,
+      "process_user_seconds": 2.1152509999999998,
+      "process_system_seconds": 0.538057,
+      "wall_seconds": 2.8002291069997227
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 46057508,
+          "sha256": "f41986b0414cfaee016776c13b75b0c0761f91716dbb4be2d15120d915af1941"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 6474842,
+          "sha256": "846b1f1a1e0181815bd5c52ff693f199b9f67fd4bb2c16e73fad8be2bda9a510"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 6715109,
+          "sha256": "7e55810bc7c4b85cd8d20cf44f0a3e8279d90aba5cc96dbd97dd78a20cb46a84"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 6474842,
+        "sha256": "846b1f1a1e0181815bd5c52ff693f199b9f67fd4bb2c16e73fad8be2bda9a510"
+      },
+      "result..png": {
+        "bytes": 6715109,
+        "sha256": "7e55810bc7c4b85cd8d20cf44f0a3e8279d90aba5cc96dbd97dd78a20cb46a84"
+      },
+      "result..glb": {
+        "bytes": 46057508,
+        "sha256": "f41986b0414cfaee016776c13b75b0c0761f91716dbb4be2d15120d915af1941"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 1024,
+    "mode": "existing",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14696,
+      "process_peak_rss_kib": 941044,
+      "process_user_seconds": 2.109247,
+      "process_system_seconds": 0.552801,
+      "wall_seconds": 2.7581417709998277
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 46057508,
+          "sha256": "f41986b0414cfaee016776c13b75b0c0761f91716dbb4be2d15120d915af1941"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 6474842,
+          "sha256": "846b1f1a1e0181815bd5c52ff693f199b9f67fd4bb2c16e73fad8be2bda9a510"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 6715109,
+          "sha256": "7e55810bc7c4b85cd8d20cf44f0a3e8279d90aba5cc96dbd97dd78a20cb46a84"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 6474842,
+        "sha256": "846b1f1a1e0181815bd5c52ff693f199b9f67fd4bb2c16e73fad8be2bda9a510"
+      },
+      "result..png": {
+        "bytes": 6715109,
+        "sha256": "7e55810bc7c4b85cd8d20cf44f0a3e8279d90aba5cc96dbd97dd78a20cb46a84"
+      },
+      "result..glb": {
+        "bytes": 46057508,
+        "sha256": "f41986b0414cfaee016776c13b75b0c0761f91716dbb4be2d15120d915af1941"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 1024,
+    "mode": "stream",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14680,
+      "process_peak_rss_kib": 351288,
+      "process_user_seconds": 2.095044,
+      "process_system_seconds": 0.312058,
+      "wall_seconds": 2.4962569879999137
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 46071552,
+          "sha256": "d889e8ace571601bd3eaea39facc9650bf239228fa0ae976477c21e811f3d561"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 1816111,
+          "sha256": "bdac6772440a960e15238b21b9f5c884d0be52eefc22d07a484d444a74d5f655"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 916555,
+          "sha256": "ebc7a39ad68aa91631a9645f52fb78d5432d5ae8d4c36972ed1a88c20d504c8e"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 1048172,
+      "triangles": 2092258,
+      "sample_checks": 1048576,
+      "max_height_error": 0.0002604028939782177
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 1816111,
+        "sha256": "bdac6772440a960e15238b21b9f5c884d0be52eefc22d07a484d444a74d5f655"
+      },
+      "result..png": {
+        "bytes": 916555,
+        "sha256": "ebc7a39ad68aa91631a9645f52fb78d5432d5ae8d4c36972ed1a88c20d504c8e"
+      },
+      "result..glb": {
+        "bytes": 46071552,
+        "sha256": "d889e8ace571601bd3eaea39facc9650bf239228fa0ae976477c21e811f3d561"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 2048,
+    "mode": "existing",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14688,
+      "process_peak_rss_kib": 2916308,
+      "process_user_seconds": 11.282091,
+      "process_system_seconds": 1.816295,
+      "wall_seconds": 13.248872691000543
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 184317772,
+          "sha256": "f2e9ecd4725fc6f54f70be1a12b4e6cf45f6a2ffc2064b624766bb3f9b8280c4"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 25285875,
+          "sha256": "2fa00d3695a782984280a9611a95dc5c09ae6ffd2855df0cd83ff4c21f709038"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 26575263,
+          "sha256": "ab3e5d287b07fdb97048e56ff2645bc5c13d34b465c9431b588882607e8b003b"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 25285875,
+        "sha256": "2fa00d3695a782984280a9611a95dc5c09ae6ffd2855df0cd83ff4c21f709038"
+      },
+      "result..png": {
+        "bytes": 26575263,
+        "sha256": "ab3e5d287b07fdb97048e56ff2645bc5c13d34b465c9431b588882607e8b003b"
+      },
+      "result..glb": {
+        "bytes": 184317772,
+        "sha256": "f2e9ecd4725fc6f54f70be1a12b4e6cf45f6a2ffc2064b624766bb3f9b8280c4"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 2048,
+    "mode": "stream",
+    "repeat": 1,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14568,
+      "process_peak_rss_kib": 351404,
+      "process_user_seconds": 7.840159,
+      "process_system_seconds": 0.5664049999999999,
+      "wall_seconds": 8.536739724000654
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 184381360,
+          "sha256": "4d6b76491951546129df3ce4622b5a407040f88920a5af4c887dfbf66252ff0c"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 3750701,
+          "sha256": "2703aaa82cc09421d767e7340c4cc76ea130d742e7f0053f208cb9738edafac8"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 2042502,
+          "sha256": "cfd43f01d94da43bb317cc7646a89721f47db98d7e081f4b08152b850e0f6e32"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 4192691,
+      "triangles": 8377210,
+      "sample_checks": 4194304,
+      "max_height_error": 0.00027469523812828633
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 3750701,
+        "sha256": "2703aaa82cc09421d767e7340c4cc76ea130d742e7f0053f208cb9738edafac8"
+      },
+      "result..png": {
+        "bytes": 2042502,
+        "sha256": "cfd43f01d94da43bb317cc7646a89721f47db98d7e081f4b08152b850e0f6e32"
+      },
+      "result..glb": {
+        "bytes": 184381360,
+        "sha256": "4d6b76491951546129df3ce4622b5a407040f88920a5af4c887dfbf66252ff0c"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 2048,
+    "mode": "stream",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14540,
+      "process_peak_rss_kib": 350816,
+      "process_user_seconds": 7.859917,
+      "process_system_seconds": 0.541732,
+      "wall_seconds": 8.534328762000769
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 184381360,
+          "sha256": "4d6b76491951546129df3ce4622b5a407040f88920a5af4c887dfbf66252ff0c"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 3750701,
+          "sha256": "2703aaa82cc09421d767e7340c4cc76ea130d742e7f0053f208cb9738edafac8"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 2042502,
+          "sha256": "cfd43f01d94da43bb317cc7646a89721f47db98d7e081f4b08152b850e0f6e32"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 4192691,
+      "triangles": 8377210,
+      "sample_checks": 4194304,
+      "max_height_error": 0.00027469523812828633
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 3750701,
+        "sha256": "2703aaa82cc09421d767e7340c4cc76ea130d742e7f0053f208cb9738edafac8"
+      },
+      "result..png": {
+        "bytes": 2042502,
+        "sha256": "cfd43f01d94da43bb317cc7646a89721f47db98d7e081f4b08152b850e0f6e32"
+      },
+      "result..glb": {
+        "bytes": 184381360,
+        "sha256": "4d6b76491951546129df3ce4622b5a407040f88920a5af4c887dfbf66252ff0c"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 2048,
+    "mode": "existing",
+    "repeat": 2,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14528,
+      "process_peak_rss_kib": 2916796,
+      "process_user_seconds": 11.327984,
+      "process_system_seconds": 1.696965,
+      "wall_seconds": 13.166371587999492
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 184317772,
+          "sha256": "f2e9ecd4725fc6f54f70be1a12b4e6cf45f6a2ffc2064b624766bb3f9b8280c4"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 25285875,
+          "sha256": "2fa00d3695a782984280a9611a95dc5c09ae6ffd2855df0cd83ff4c21f709038"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 26575263,
+          "sha256": "ab3e5d287b07fdb97048e56ff2645bc5c13d34b465c9431b588882607e8b003b"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 25285875,
+        "sha256": "2fa00d3695a782984280a9611a95dc5c09ae6ffd2855df0cd83ff4c21f709038"
+      },
+      "result..png": {
+        "bytes": 26575263,
+        "sha256": "ab3e5d287b07fdb97048e56ff2645bc5c13d34b465c9431b588882607e8b003b"
+      },
+      "result..glb": {
+        "bytes": 184317772,
+        "sha256": "f2e9ecd4725fc6f54f70be1a12b4e6cf45f6a2ffc2064b624766bb3f9b8280c4"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 2048,
+    "mode": "existing",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14692,
+      "process_peak_rss_kib": 2916544,
+      "process_user_seconds": 11.183248,
+      "process_system_seconds": 1.734815,
+      "wall_seconds": 13.068858096999975
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 184317772,
+          "sha256": "f2e9ecd4725fc6f54f70be1a12b4e6cf45f6a2ffc2064b624766bb3f9b8280c4"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 25285875,
+          "sha256": "2fa00d3695a782984280a9611a95dc5c09ae6ffd2855df0cd83ff4c21f709038"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 26575263,
+          "sha256": "ab3e5d287b07fdb97048e56ff2645bc5c13d34b465c9431b588882607e8b003b"
+        }
+      ]
+    },
+    "surface": null,
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 25285875,
+        "sha256": "2fa00d3695a782984280a9611a95dc5c09ae6ffd2855df0cd83ff4c21f709038"
+      },
+      "result..png": {
+        "bytes": 26575263,
+        "sha256": "ab3e5d287b07fdb97048e56ff2645bc5c13d34b465c9431b588882607e8b003b"
+      },
+      "result..glb": {
+        "bytes": 184317772,
+        "sha256": "f2e9ecd4725fc6f54f70be1a12b4e6cf45f6a2ffc2064b624766bb3f9b8280c4"
+      }
+    }
+  },
+  {
+    "terrain": "noise",
+    "size": 2048,
+    "mode": "stream",
+    "repeat": 3,
+    "measurement": {
+      "app_exit": 0,
+      "failure_kind": null,
+      "supervisor_rss_before_spawn_kib": 14692,
+      "process_peak_rss_kib": 351076,
+      "process_user_seconds": 7.902166,
+      "process_system_seconds": 0.532882,
+      "wall_seconds": 8.544998553000369
+    },
+    "validation": {
+      "validation": "fresh fixture and positive completed batch runtime for exactly the expected node set, error-free logs, effective configuration; GLB structure and PNG dimensions",
+      "compute_start_log_occurrences": [
+        {
+          "graph": "graph",
+          "id": "1",
+          "type": "White",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "2",
+          "type": "ColorizeGradient",
+          "occurrences": 1
+        },
+        {
+          "graph": "graph",
+          "id": "3",
+          "type": "ExportAsset",
+          "occurrences": 1
+        }
+      ],
+      "compiled_setting_defaults_used": 67,
+      "known_single_tile_noop_warnings": 0,
+      "artifacts": [
+        {
+          "path": "exports/result..glb",
+          "bytes": 184381360,
+          "sha256": "4d6b76491951546129df3ce4622b5a407040f88920a5af4c887dfbf66252ff0c"
+        },
+        {
+          "path": "exports/result._nmap.png",
+          "bytes": 3750701,
+          "sha256": "2703aaa82cc09421d767e7340c4cc76ea130d742e7f0053f208cb9738edafac8"
+        },
+        {
+          "path": "exports/result..png",
+          "bytes": 2042502,
+          "sha256": "cfd43f01d94da43bb317cc7646a89721f47db98d7e081f4b08152b850e0f6e32"
+        }
+      ]
+    },
+    "surface": {
+      "vertices": 4192691,
+      "triangles": 8377210,
+      "sample_checks": 4194304,
+      "max_height_error": 0.00027469523812828633
+    },
+    "exports": {
+      "result._nmap.png": {
+        "bytes": 3750701,
+        "sha256": "2703aaa82cc09421d767e7340c4cc76ea130d742e7f0053f208cb9738edafac8"
+      },
+      "result..png": {
+        "bytes": 2042502,
+        "sha256": "cfd43f01d94da43bb317cc7646a89721f47db98d7e081f4b08152b850e0f6e32"
+      },
+      "result..glb": {
+        "bytes": 184381360,
+        "sha256": "4d6b76491951546129df3ce4622b5a407040f88920a5af4c887dfbf66252ff0c"
+      }
+    }
+  }
+]

@@ -25,6 +25,7 @@
 #include "meta_qt/ui/theme.hpp"
 
 #include "hesiod/app/hesiod_application.hpp"
+#include "hesiod/gui/motion/motion.hpp"
 #include "hesiod/gui/widgets/utils/gui_utils.hpp"
 #include "hesiod/gui/widgets/viewers/viewport/panel_model.hpp"
 #include "hesiod/gui/widgets/viewers/viewport/sun_dome.hpp"
@@ -273,7 +274,7 @@ public:
     this->move(this->home + this->slide_from);
     this->show();
     this->raise();
-    this->run(1.0, 190);
+    this->run(1.0, motion::popup_in);
     this->follow->start();
 
     // Rows only report their real height once shown, and sections animate
@@ -343,7 +344,7 @@ public:
       return;
     }
     this->closing = true;
-    this->run(0.0, 140);
+    this->run(0.0, motion::popup_out);
   }
 
 protected:

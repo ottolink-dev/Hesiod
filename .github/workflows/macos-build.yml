@@ -10,6 +10,10 @@ on:
       artifact-name:
         type: string
         default: hesiod-macos-arm64
+      channel:
+        description: Updates this build follows (stable or dev)
+        type: string
+        default: dev
   workflow_dispatch:
   push:
     branches: [main, dev]
@@ -45,11 +49,11 @@ jobs:
           persist-credentials: false
       - name: Install native dependencies
         run: >-
-          brew install cmake ninja qt spdlog nlohmann-json glm assimp opencv
+          brew install cmake ninja qt spdlog nlohmann-json glm assimp opencv libpng
           fftw gsl libomp openexr libtiff zstd glfw opencl-headers
           opencl-clhpp-headers
       - name: Build ARM64 application
-        run: bash scripts/build-macos.sh
+        run: bash scripts/build-macos.sh -DHESIOD_RELEASE_CHANNEL=${{ inputs.channel || 'dev' }}
       - name: Test the dependency audit
         run: python3 -m unittest discover -s tests/ci -p 'test_macos*.py' -v
       - name: Verify executable architecture

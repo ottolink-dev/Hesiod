@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/tmp/hesiod-599-streaming/build/bin/hesiod",
+    "--batch=/tmp/599-memory-primary/hill-512-stream-2/fixture.hsd",
+    "--shape=512,512",
+    "--tiling=2,2",
+    "--overlap=0",
+    "--min-memory"
+  ],
+  "timeout": 600,
+  "max_rss_mib": 24000
+}

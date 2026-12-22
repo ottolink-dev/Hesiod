@@ -1,0 +1,12 @@
+{
+  "command": [
+    "/tmp/hesiod-599-streaming/build/bin/hesiod",
+    "--batch=/tmp/599-memory-primary/noise-1024-existing-3/fixture.hsd",
+    "--shape=1024,1024",
+    "--tiling=4,4",
+    "--overlap=0",
+    "--min-memory"
+  ],
+  "timeout": 600,
+  "max_rss_mib": 24000
+}

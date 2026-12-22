@@ -22,17 +22,19 @@ constexpr const char *P_DY     = "dy";
 constexpr const char *P_MASK   = "mask";
 constexpr const char *P_OUTPUT = "output";
 
-constexpr const char *A_AMP          = "amp";
-constexpr const char *A_ANGLE        = "angle";
-constexpr const char *A_GAMMA        = "gamma";
-constexpr const char *A_JITTER_X     = "jitter.x";
-constexpr const char *A_JITTER_Y     = "jitter.y";
-constexpr const char *A_KW           = "kw";
-constexpr const char *A_LACUNARITY   = "lacunarity";
-constexpr const char *A_OCTAVES      = "octaves";
-constexpr const char *A_PERSISTENCE  = "persistence";
-constexpr const char *A_SEED         = "seed";
-constexpr const char *A_SWITCH_KX_KY = "switch_kx_ky";
+constexpr const char *A_AMP           = "amp";
+constexpr const char *A_ANGLE         = "angle";
+constexpr const char *A_GAMMA         = "gamma";
+constexpr const char *A_JITTER_X      = "jitter.x";
+constexpr const char *A_JITTER_Y      = "jitter.y";
+constexpr const char *A_KW            = "kw";
+constexpr const char *A_LACUNARITY    = "lacunarity";
+constexpr const char *A_OCTAVES       = "octaves";
+constexpr const char *A_PERSISTENCE   = "persistence";
+constexpr const char *A_SEED          = "seed";
+constexpr const char *A_STRETCH       = "stretch";
+constexpr const char *A_STRETCH_DECAY = "stretch_decay";
+constexpr const char *A_SWITCH_KX_KY  = "switch_kx_ky";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -57,6 +59,7 @@ void setup_jagged_node(BaseNode &node)
   add_wavenumber(node, A_KW, "Spatial Frequency", glm::vec2(4.f, 4.f), 0.f, FLT_MAX, true);
   add_seed(node, A_SEED, "Seed");
   add_angle(node, A_ANGLE, "Angle", 0.f, -180.f, 180.f);
+  add_float(node, A_STRETCH, "Stretch Factor", 1.f, 1.f, 10.f);
   add_float(node, A_AMP, "Amplitude", 0.15f, 0.001f, 0.2f);
   add_float(node, A_GAMMA, "Gamma", 0.5f, 0.05f, 2.f);
   add_float(node, A_JITTER_X, "jitter.x", 1.f, 0.f, 1.f);
@@ -66,6 +69,7 @@ void setup_jagged_node(BaseNode &node)
   add_int(node, A_OCTAVES, "Octaves", 8, 1, 32);
   add_float(node, A_PERSISTENCE, "Persistence", 0.5f, 0.f, 1.f);
   add_float(node, A_LACUNARITY, "Lacunarity", 2.f, 0.01f, 4.f);
+  add_float(node, A_STRETCH_DECAY, "Stretch Decay", 0.f, 0.f, 1.f);
   add_bool(node, A_SWITCH_KX_KY, "switch_kx_ky", true);
   // clang-format on
 
@@ -100,10 +104,12 @@ void compute_jagged_node(BaseNode &node)
   const auto jitter = glm::vec2(node.val<float>(A_JITTER_X), node.val<float>(A_JITTER_Y));
   const auto gamma  = node.val<float>(A_GAMMA);
   const auto angle  = node.val<float>(A_ANGLE);
-  const auto octaves      = node.val<int>(A_OCTAVES);
-  const auto persistence  = node.val<float>(A_PERSISTENCE);
-  const auto lacunarity   = node.val<float>(A_LACUNARITY);
-  const auto switch_kx_ky = node.val<bool>(A_SWITCH_KX_KY);
+  const auto stretch       = node.val<float>(A_STRETCH);
+  const auto octaves       = node.val<int>(A_OCTAVES);
+  const auto persistence   = node.val<float>(A_PERSISTENCE);
+  const auto lacunarity    = node.val<float>(A_LACUNARITY);
+  const auto stretch_decay = node.val<float>(A_STRETCH_DECAY);
+  const auto switch_kx_ky  = node.val<bool>(A_SWITCH_KX_KY);
 
   // --- Prepare mask
 
@@ -115,7 +121,7 @@ void compute_jagged_node(BaseNode &node)
 
   hmap::VirtualArray noise_default_x(CONFIG(node));
   hmap::VirtualArray noise_default_y(CONFIG(node));
-  uint               seed_increment = 0;
+  std::uint32_t      seed_increment = 0;
   generate_noise(node, p_dx, noise_default_x, ++seed_increment);
   generate_noise(node, p_dy, noise_default_y, ++seed_increment);
 
@@ -133,9 +139,11 @@ void compute_jagged_node(BaseNode &node)
        switch_kx_ky,
        jitter,
        gamma,
-       angle](std::vector<const hmap::Array *> p_arrays_in,
-              std::vector<hmap::Array *>       p_arrays_out,
-              const hmap::TileRegion          &region)
+       angle,
+       stretch,
+       stretch_decay](std::vector<const hmap::Array *> p_arrays_in,
+                      std::vector<hmap::Array *>       p_arrays_out,
+                      const hmap::UvTile              &region)
       {
         const auto [pa_in, pa_dx, pa_dy, pa_mask] = unpack<4>(p_arrays_in);
         auto [pa_out]                             = unpack<1>(p_arrays_out);
@@ -151,10 +159,12 @@ void compute_jagged_node(BaseNode &node)
                                         jitter,
                                         gamma,
                                         angle,
+                                        stretch,
+                                        stretch_decay,
                                         pa_mask,
                                         pa_dx,
                                         pa_dy,
-                                        region.bbox);
+                                        region.uv_rect);
       },
       node.cfg().cm_gpu);
 

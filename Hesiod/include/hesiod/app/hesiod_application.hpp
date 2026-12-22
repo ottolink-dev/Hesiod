@@ -9,6 +9,7 @@
 #include <QPointer>
 #include <QProgressBar>
 #include <QStandardPaths>
+#include <QTimer>
 
 #include "nlohmann/json.hpp"
 
@@ -28,7 +29,11 @@ namespace hesiod
 {
 
 // forward
+class CrashReports;
 class ProjectUI;
+class TitleAction;
+class UpdateDialog;
+class UpdateService;
 
 // =====================================
 // HesiodApplication
@@ -74,19 +79,30 @@ public:
   ProjectUI        *get_project_ui_ref();
   AutosaveManager  *get_autosave_manager_ref(); // null in headless/test modes
 
+  // the folder relative export paths start from: the project's, Documents/Hesiod
+  // exports while it is not saved, the launch folder on the command line
+  std::filesystem::path export_base_dir() const;
+
   // 2D viewer or 3D renderer (qtr::RenderType) for every graph viewer; the
   // switch itself is on each viewport's toolbar
   void set_viewer_render_type(int new_type);
   int  get_viewer_render_type() const { return this->viewer_render_type; }
 
+  // the settings of AppSettings::Online changed
+  void apply_online_settings();
+
+public slots:
+  void on_export_batch();
+
 private slots:
   // --- User actions
   void on_application_settings_action();
-  void on_export_batch();
+  void on_check_for_updates();
   void on_load();
   void on_load_ready_made();
   void on_new();
   void on_online_help();
+  void on_open_discord();
   void on_project_settings();
   void on_quit();
   void on_open_recent(const std::string &fname);
@@ -113,8 +129,15 @@ private:
   bool restore_snapshot(const AutosaveManager::Entry &entry);
   void rebuild_recent_files_menu();
   void setup_menu_bar();
+  void setup_online();
   void setup_title_bar();
   void show_project_menu(const QPoint &global_pos);
+
+  // --- Updates and crash reports (GUI mode only)
+  void offer_crash_reports();
+  void report_last_update();
+  void show_update_dialog();
+  void refresh_update_action();
 
   // --- Members (respect order for deletion)
   AppContext                       context;
@@ -127,6 +150,15 @@ private:
   QPointer<QAction> show_node_library_pan_action; // owned by the menu bar
 
   BlenderStreamer blender_streamer;
+
+  UpdateService         *updates = nullptr;       // child of this
+  CrashReports          *crash_reports = nullptr; // child of this
+  QPointer<TitleAction>  update_action;           // owned by the title bar
+  QPointer<TitleAction>  discord_action;          // owned by the title bar
+  QPointer<UpdateDialog> active_update_dialog;
+  QTimer                 update_timer;
+  std::string            announced_version;
+  bool                   update_check_asked = false; // from the menu: answer even "no"
 
   // name given to a project that has no file yet: shown in the title bar and
   // proposed as the file name by the first Save As

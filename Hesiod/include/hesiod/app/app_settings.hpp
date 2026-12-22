@@ -156,6 +156,7 @@ struct AppSettings
     float       auto_layout_dx = 256.f;
     float       auto_layout_dy = 384.f;
     bool        show_node_library_pan = true;
+    bool        node_library_compact = false; // folded to its glyphs
     bool        show_node_settings_pan = true;
     int         node_settings_panel_width = 500;
     bool        show_node_toolbar_in_settings_pan = true;
@@ -180,6 +181,23 @@ struct AppSettings
     int  mesh_resolution = 1024; // 3D view mesh, vertices per side at most (0: full)
     int  toolbar_scale = 100;    // viewport toolbar size, percent
   } viewer;
+
+  // Everything that talks to the website, see UpdateService and CrashReports
+  struct Online
+  {
+    bool check_for_updates = true;
+
+    // "Automatic" follows the kind of build this is; "Stable" or "Dev"
+    std::string update_channel = "Automatic";
+
+    // "Don't show this message again for this version": the version it was said of
+    std::string skipped_version;
+
+    // "Ask" after a crash, "Always" send or "Never"
+    std::string crash_reports = "Ask";
+
+    bool show_discord_button = true; // in the title bar
+  } online;
 
   struct Window // main window
   {

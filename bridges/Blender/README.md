@@ -57,13 +57,22 @@ For older Blender versions or manual installation from source:
 To stream terrain data to Blender:
 
 - Add a BlenderBridge node to your graph.
-- Connect a heightmap and/or texture to the node inputs.
+- Connect a heightmap (`elevation`), and optionally a `texture`, `forest`, and/or `rock_field` to the node inputs.
 - Optional: update the graph.
 
 The bridge automatically creates:
 
 - A mesh generated from the heightmap
 - A default material using the streamed texture
+- Point-cloud objects (`HesiodForest_<id>` and `HesiodRocks_<id>`) for connected `forest` and `rock_field` inputs, with per-point scale driven by each object's radius
+
+### Instancing Scattered Objects (Forest & Rocks)
+
+In the **Hesiod** sidebar tab under **Scatter**:
+
+- Assign a Blender **Collection** to **Forest Collection** and/or **Rocks Collection** to instance your own tree, flora, or rock assets onto the streamed points via Geometry Nodes.
+- Adjust **Forest Scale** and **Rocks Scale** to tune the global instance scale.
+- When no collection is assigned, the raw points remain visible in the viewport.
 
 Once created, the Blender object can be manipulated normally.
 

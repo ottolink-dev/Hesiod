@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <cmath>
 #include <fstream>
+#include <functional>
 #include <iostream>
 #include <limits>
 #include <set>
@@ -13,6 +14,7 @@
 #include <QCompleter>
 #include <QDir>
 #include <QEnterEvent>
+#include <QMenu>
 #include <QPainter>
 #include <QPaintEvent>
 #include <QScreen>
@@ -27,12 +29,24 @@
 #include <QFormLayout>
 #include <QHBoxLayout>
 #include <QLabel>
+#include <QGridLayout>
 #include <QPushButton>
 
 #include "hesiod/app/ui_scale.hpp"
+#include "hesiod/gui/widgets/controls/control_tones.hpp"
+#include "hesiod/gui/widgets/dialogs/start_screen/brand_mark.hpp"
+#include "hesiod/gui/widgets/shell/focus_navigator.hpp"
+#include "hesiod/gui/widgets/viewers/viewport/sun_dome.hpp"
+#include "hesiod/gui/widgets/viewers/viewport/viewport_style.hpp"
 #include "hesiod/gui/widgets/utils/fractional_repaint_filter.hpp"
+#include "hesiod/gui/widgets/utils/gui_utils.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_icons.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_palette/category_glyph.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_palette/palette_flyout_card.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_palette/palette_tree_node.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp"
 #include "hesiod/gui/widgets/dialogs/scrollable_dialog.hpp"
+#include "hesiod/model/nodes/node_factory.hpp"
 
 using namespace hesiod;
 
@@ -97,35 +111,19 @@ std::map<std::string, QColor> sample_colors()
           {"Primitive", QColor(42, 161, 152)}};
 }
 
-QAction *find_action(QMenu *menu, const QString &text)
+bool find_leaf(const PaletteTreeNode *node, const QString &text)
 {
-  for (QAction *action : menu->actions())
-  {
-    if (action->menu())
-    {
-      if (QAction *hit = find_action(action->menu(), text))
-        return hit;
-    }
-    else if (action->text() == text)
-    {
-      return action;
-    }
-  }
-  return nullptr;
+  if (!node)
+    return false;
+  if (std::find(node->leaves.begin(), node->leaves.end(), text) != node->leaves.end())
+    return true;
+  for (const auto &child : node->children)
+    if (find_leaf(child.get(), text))
+      return true;
+  return false;
 }
 
-int count_leaf_actions(QMenu *menu)
-{
-  int n = 0;
-  for (QAction *action : menu->actions())
-  {
-    if (action->menu())
-      n += count_leaf_actions(action->menu());
-    else if (!action->isSeparator())
-      ++n;
-  }
-  return n;
-}
+int count_leaves(const PaletteTreeNode *node) { return node ? node->total_leaves() : 0; }
 
 void write_config(const QString &path, const std::string &body)
 {
@@ -509,26 +507,21 @@ void test_category_completeness()
                           reachable.end();
   check(every_node_present, "no node type is missing from the flyouts");
 
-  // and the menus themselves hold those nodes, not just the bookkeeping vectors
-  int leaf_actions = 0;
+  // and the cards' trees hold those nodes, not just the bookkeeping vectors
+  int leaves = 0;
   for (int i = 0; i < sidebar.category_count(); ++i)
-    leaf_actions += count_leaf_actions(sidebar.menu_at(i));
-  check(leaf_actions == static_cast<int>(inventory.size()),
-        "the flyout menus contain exactly the inventory's nodes");
+    leaves += count_leaves(sidebar.tree_at(i));
+  check(leaves == static_cast<int>(inventory.size()),
+        "the flyout cards list exactly the inventory's nodes");
 
   // a deep path becomes nested submenus, not a flattened list
   const int erosion = names.indexOf("Erosion");
   check(erosion >= 0, "the Erosion category exists");
   if (erosion >= 0)
   {
-    QMenu *menu = sidebar.menu_at(erosion);
-    int    submenus = 0;
-    for (QAction *action : menu->actions())
-      if (action->menu())
-        ++submenus;
-    check(submenus == 3, "Erosion has one submenu per subcategory");
-    check(find_action(menu, "Thermal") != nullptr,
-          "a node two levels deep is present in the flyout tree");
+    const PaletteTreeNode *tree = sidebar.tree_at(erosion);
+    check(tree && tree->children.size() == 3, "Erosion has one sub-list per subcategory");
+    check(find_leaf(tree, "Thermal"), "a node two levels deep is present in the flyout tree");
   }
 
   // a category the colour map does not name still gets a usable, stable accent
@@ -542,9 +535,9 @@ void test_category_completeness()
   const int bridges = names.indexOf("Bridges");
   if (bridges >= 0)
   {
-    QMenu *menu = sidebar.menu_at(bridges);
-    check(menu->actions().size() == 1 && menu->actions().front()->text() ==
-                                             "BlenderBridge",
+    const PaletteTreeNode *tree = sidebar.tree_at(bridges);
+    check(tree && tree->children.empty() && tree->leaves.size() == 1 &&
+              tree->leaves.front() == "BlenderBridge",
           "a node on a category root is a direct flyout entry");
   }
 }
@@ -558,17 +551,19 @@ void test_node_creation_signal()
   QSignalSpy spy(&sidebar, &NodePaletteSidebar::node_type_selected);
 
   const int erosion = sidebar.category_names().indexOf("Erosion");
-  QAction  *thermal = find_action(sidebar.menu_at(erosion), "Thermal");
-  check(thermal != nullptr, "the Thermal action exists");
+  check(find_leaf(sidebar.tree_at(erosion), "Thermal"), "the Thermal node is listed");
 
-  // Open the flyout first, then trigger action to simulate user click
+  // open the flyout first, then pick from it as a click on its row does
   sidebar.open_category(erosion);
   check(sidebar.open_category_index() == erosion, "erosion category is open");
   check(sidebar.button_at(erosion)->is_open(), "erosion button is open before selection");
 
-  if (thermal)
+  PaletteFlyoutCard *card = sidebar.flyout_card();
+  check(card != nullptr && card->is_open(), "opening a category shows its card");
+
+  if (card)
   {
-    thermal->trigger();
+    card->pick("Thermal");
     check(spy.count() == 1, "triggering a flyout entry requests one node");
     if (spy.count() == 1)
       check(spy.front().front().value<std::string>() == "Thermal",
@@ -578,12 +573,13 @@ void test_node_creation_signal()
           "selecting a node unmarks the rail button as open");
   }
 
-  // a submenu entry must work without the menu ever having been popped up along
-  // its parent chain, which is how the flyouts are actually driven
-  QAction *deep = find_action(sidebar.menu_at(erosion), "HydraulicParticle");
-  if (deep)
+  // a node in a sub-list works the same once its category is open again
+  check(find_leaf(sidebar.tree_at(erosion), "HydraulicParticle"),
+        "the nested HydraulicParticle node is listed");
+  sidebar.open_category(erosion);
+  if (card)
   {
-    deep->trigger();
+    card->pick("HydraulicParticle");
     check(spy.count() == 2, "a nested entry requests a node too");
   }
 }
@@ -639,10 +635,12 @@ void test_flyout_geometry()
   style.icon_size = 44;
   style.rail_padding = 18;
 
-  // an inventory big enough that one category cannot fit on the test screen
+  // an inventory big enough that one category cannot fit on the test screen,
+  // its nodes directly on the category: under a sub-category the first card
+  // would hold a single row
   std::map<std::string, std::string> inventory;
   for (int i = 0; i < 120; ++i)
-    inventory["Node" + std::to_string(i)] = "Primitive/Coherent";
+    inventory["Node" + std::to_string(i)] = "Primitive";
 
   NodePaletteSidebar sidebar(inventory, sample_colors(), style);
   sidebar.resize(240, 300); // a short, narrow panel
@@ -654,12 +652,16 @@ void test_flyout_geometry()
   sidebar.open_category(0);
   QApplication::processEvents();
 
-  QMenu *menu = sidebar.menu_at(0);
-  check(menu->isVisible(), "the flyout opened");
+  PaletteFlyoutCard *card = sidebar.flyout_card();
+  check(card != nullptr && card->isVisible(), "the flyout opened");
   check(sidebar.open_category_index() == 0, "the rail knows which flyout is open");
   check(sidebar.button_at(0)->is_open(), "the open category is marked on the rail");
+  if (!card)
+    return;
 
-  const QRect geom = menu->geometry();
+  check(card->scrolls(), "a category taller than its card scrolls");
+
+  const QRect geom = card->geometry();
   check(available.contains(geom, /*proper*/ false) ||
             (geom.top() >= available.top() && geom.bottom() <= available.bottom() &&
              geom.left() >= available.left() && geom.right() <= available.right()),
@@ -669,7 +671,7 @@ void test_flyout_geometry()
 
   sidebar.close_flyout();
   QApplication::processEvents();
-  check(!menu->isVisible(), "closing the flyout hides it");
+  check(!card->is_open(), "closing the flyout closes its card");
   check(sidebar.open_category_index() == -1, "the rail forgets the closed flyout");
   check(!sidebar.button_at(0)->is_open(), "the rail button returns to its resting state");
 
@@ -684,6 +686,60 @@ void test_flyout_geometry()
               scroll->widget()->height() <= scroll->viewport()->height(),
           "categories that do not fit can be scrolled to");
   }
+
+  sidebar.hide();
+}
+
+void test_flyout_close_paths()
+{
+  section("sidebar: every way the flyout closes clears the rail");
+
+  NodePalettePalette style;
+  style.animations = false;
+
+  NodePaletteSidebar sidebar(sample_inventory(), sample_colors(), style);
+  sidebar.resize(240, 600);
+  sidebar.show();
+  QApplication::processEvents();
+
+  sidebar.open_category(0);
+  QApplication::processEvents();
+
+  PaletteFlyoutCard  *card = sidebar.flyout_card();
+  CategoryRailButton *button = sidebar.button_at(0);
+  check(card != nullptr && card->is_open(), "the flyout opened");
+  if (!card || !button)
+    return;
+
+  QTest::mouseClick(card, Qt::RightButton, Qt::NoModifier, card->rect().center());
+  QApplication::processEvents();
+  check(card->is_open(), "a right-click inside the card keeps it open");
+  check(sidebar.open_category_index() == 0 && button->is_open(),
+        "after a right-click inside the card the rail still marks its category");
+
+  // the card closing on its own, not through the library
+  card->dismiss();
+  QApplication::processEvents();
+  check(sidebar.open_category_index() == -1,
+        "the card closing on its own clears the open category");
+  check(!button->is_open(), "the card closing on its own lets the rail button rest");
+
+  sidebar.open_category(0);
+  QApplication::processEvents();
+  QTest::keyClick(&sidebar, Qt::Key_Escape);
+  QApplication::processEvents();
+  check(!card->is_open() && !button->is_open() && sidebar.open_category_index() == -1,
+        "Escape closes the card and clears the rail");
+
+  sidebar.open_category(0);
+  QApplication::processEvents();
+  const std::vector<std::string> types = sidebar.node_types_at(0);
+  if (!types.empty())
+    card->pick(QString::fromStdString(types.front()));
+  QApplication::processEvents();
+  check(!types.empty() && !card->is_open() && !button->is_open() &&
+            sidebar.open_category_index() == -1,
+        "picking a node closes the card and clears the rail");
 
   sidebar.hide();
 }
@@ -911,8 +967,12 @@ void test_real_dpi()
     sidebar.open_category(i);
     QApplication::processEvents();
 
-    QMenu      *menu = sidebar.menu_at(i);
-    const QRect geom = menu->geometry();
+    PaletteFlyoutCard *card = sidebar.flyout_card();
+    if (!card)
+      continue;
+    QApplication::processEvents();
+    QTest::qWait(250); // a card moving to the next category lands first
+    const QRect geom = card->geometry();
 
     const bool inside = geom.left() >= available.left() &&
                         geom.right() <= available.right() &&
@@ -929,7 +989,7 @@ void test_real_dpi()
     all_on_screen &= inside;
     none_too_tall &= geom.height() <= available.height();
 
-    if (menu->sizeHint().height() > available.height())
+    if (card->scrolls())
       ++scrolled;
   }
 
@@ -938,12 +998,257 @@ void test_real_dpi()
   check(all_on_screen, "every category flyout opens inside the available screen area");
   check(none_too_tall, "no flyout is taller than the screen");
   std::cout << "  ..   " << scrolled << " of " << sidebar.category_count()
-            << " flyouts wanted more height than the screen has\n";
+            << " flyouts scroll\n";
   check(scrolled > 0,
-        "the 160-node category really does overflow the screen, so the clamp above "
-        "was exercised rather than trivially true");
+        "the 160-node category really does overflow its card, so the bounds above "
+        "were exercised rather than trivially true");
 
   sidebar.hide();
+}
+
+// The head of the start screen, drawn at this process's device pixel ratio:
+// the mark is paths and the name is type, so both must come out with
+// antialiased edges and in pure grays on a gray rail.
+void render_brand()
+{
+  section("start screen: the mark and the name");
+
+  ControlTones t;
+  t.content = QColor(0x2B, 0x2B, 0x2B);
+  t.ink = QColor(0xEB, 0xEB, 0xEB);
+  t.ink_faint = QColor(0x8C, 0x8C, 0x8C);
+
+  const qreal dpr = QApplication::primaryScreen()->devicePixelRatio();
+  const QSize logical(240, 72);
+  QImage      image(logical * dpr, QImage::Format_ARGB32_Premultiplied);
+  image.setDevicePixelRatio(dpr);
+  image.fill(t.content);
+  {
+    QPainter p(&image);
+    p.setRenderHint(QPainter::Antialiasing);
+    p.setRenderHint(QPainter::TextAntialiasing);
+    draw_brand(p, QPointF(12.0, 10.0), 216.0, t);
+  }
+
+  bool gray = true;
+  int  edge = 0; // pixels between the rail and the ink: the edges are smooth
+  for (int y = 0; y < image.height(); ++y)
+    for (int x = 0; x < image.width(); ++x)
+    {
+      const QColor c = image.pixelColor(x, y);
+      gray = gray && c.red() == c.green() && c.green() == c.blue();
+      if (c.red() > 0x30 && c.red() < 0xE0)
+        ++edge;
+    }
+  check(gray, "the mark and the name are pure gray");
+  check(edge > 50, "the mark and the name have antialiased edges");
+
+  const QString fname = "start-screen-brand-dpr" + dpr_tag() + ".png";
+  check(image.save(fname), ("rendered " + fname).toStdString());
+}
+
+// The sun dome of the Lighting panel, drawn at this process's device pixel
+// ratio for a high and a low sun: a high sun is white light, so the dial stays
+// pure gray; a low sun is the orange of qtr::sun_light(). Also the arrow keys.
+void test_node_icons()
+{
+  section("node icons");
+
+  // every node and every category path of the real inventory has a glyph, so
+  // the graph, the node picker and the library never fall back for them
+  const std::map<std::string, std::string> inventory = get_node_inventory();
+  std::set<QString>                        categories;
+  std::vector<QString>                     missing;
+  for (const auto &[type, path] : inventory)
+  {
+    if (!has_node_icon(QString::fromStdString(type)))
+      missing.push_back(QString::fromStdString(type));
+
+    const QStringList parts = QString::fromStdString(path).split('/');
+    categories.insert(parts.front() + "/");
+    for (int i = 2; i <= parts.size(); ++i)
+      categories.insert(parts.mid(0, i).join('/'));
+  }
+  for (const QString &category : categories)
+    if (!has_node_icon(category))
+      missing.push_back(category);
+
+  for (const QString &name : missing)
+    std::cout << "  ..   no icon for " << name.toStdString() << "\n";
+  check(!inventory.empty() && missing.empty(),
+        "every node type and category path has an icon");
+
+  // a top-level category and a node of the same name keep their own glyphs
+  check(has_node_icon("Debug") && has_node_icon("Debug/"),
+        "a category is told from a node of the same name by its slash");
+
+  const QRectF box(4, 4, 16, 16);
+  const QColor gray(200, 200, 200);
+
+  auto drawn = [&](const std::function<bool(QPainter &)> &paint, bool &returned)
+  {
+    QImage image(24, 24, QImage::Format_ARGB32_Premultiplied);
+    image.fill(Qt::transparent);
+    QPainter painter(&image);
+    returned = paint(painter);
+    painter.end();
+    return image;
+  };
+
+  bool         returned = true;
+  const QImage none = drawn([&](QPainter &p)
+                            { return paint_node_icon(p, box, gray, "NoSuchNode"); },
+                            returned);
+  bool         blank = true;
+  for (int y = 0; y < none.height(); ++y)
+    for (int x = 0; x < none.width(); ++x)
+      blank &= qAlpha(none.pixel(x, y)) == 0;
+  check(!returned && blank, "an unknown name returns false and draws nothing");
+
+  // the ink is the color asked for: gray stays gray, and nothing leaves the box
+  int  inked = 0;
+  bool neutral = true, inside = true;
+  for (const char *name : {"Thermal", "Erosion/", "Graph IO/", "SetBorders", "WaterMask"})
+  {
+    const QImage image = drawn([&](QPainter &p)
+                               { return paint_node_icon(p, box, gray, name); },
+                               returned);
+    check(returned, std::string("the icon of ") + name + " is drawn");
+    for (int y = 0; y < image.height(); ++y)
+      for (int x = 0; x < image.width(); ++x)
+      {
+        const QRgb px = image.pixel(x, y);
+        if (qAlpha(px) == 0)
+          continue;
+        ++inked;
+        neutral &= qRed(px) == qGreen(px) && qGreen(px) == qBlue(px);
+        inside &= box.adjusted(-1, -1, 1, 1).contains(QPointF(x + 0.5, y + 0.5));
+      }
+  }
+  check(inked > 0 && neutral, "a gray icon is drawn in gray only");
+  check(inside, "an icon stays inside its box");
+
+  // the library: a node without an icon of its own wears its category's, and
+  // a category the set does not know still gets a mark
+  const QImage own = drawn(
+      [&](QPainter &p)
+      {
+        draw_node_glyph(p, box, gray, "NoSuchNode", "Erosion");
+        return true;
+      },
+      returned);
+  const QImage category = drawn([&](QPainter &p)
+                                { return paint_node_icon(p, box, gray, "Erosion/"); },
+                                returned);
+  check(own == category, "a node without an icon wears its category's glyph");
+
+  const QImage dot = drawn(
+      [&](QPainter &p)
+      {
+        draw_category_glyph(p, box, gray, "NoSuchCategory");
+        return true;
+      },
+      returned);
+  check(qAlpha(dot.pixel(12, 12)) > 0, "an unknown category still gets a mark");
+}
+
+void render_sun_dome()
+{
+  section("viewport: the sun dome");
+
+  ControlTones t; // the default Dark theme's grays
+  t.sidebar = QColor(0x19, 0x19, 0x19);
+  t.card = QColor(0x2B, 0x2B, 0x2B);
+  t.field = mix_colors(t.sidebar, t.card, 0.55);
+  t.border = QColor(0x3D, 0x3D, 0x3D);
+  t.ink = QColor(0xEB, 0xEB, 0xEB);
+  t.ink_dim = mix_colors(t.card, t.ink, 0.62);
+
+  const qreal  dpr = QApplication::primaryScreen()->devicePixelRatio();
+  const qreal  side = viewport::sun_dome_size;
+  const QRectF high_box(0.0, 0.0, side, side);
+  const QRectF low_box(side, 0.0, side, side);
+  QImage       image(QSize(int(side) * 2, int(side)) * dpr,
+               QImage::Format_ARGB32_Premultiplied);
+  image.setDevicePixelRatio(dpr);
+  image.fill(t.card);
+  {
+    QPainter p(&image);
+    viewport::draw_sun_dome(p, high_box, 135.f, 70.f, true, 0.0, t);
+  }
+
+  bool gray = true;
+  for (int y = 0; y < image.height(); ++y)
+    for (int x = 0; x < image.width() / 2; ++x)
+    {
+      const QColor c = image.pixelColor(x, y);
+      gray = gray && c.red() == c.green() && c.green() == c.blue();
+    }
+  check(gray, "under a high sun the dome is pure gray");
+
+  {
+    QPainter p(&image);
+    viewport::draw_sun_dome(p, low_box, -60.f, 3.f, true, 1.0, t);
+  }
+  const QPointF sun = viewport::sun_dome_position(low_box, -60.f, 3.f);
+  const QColor  low = image.pixelColor((sun * dpr).toPoint());
+  check(low.red() > low.blue() + 60, "a sun on the horizon is drawn orange");
+
+  const QString fname = "sun-dome-dpr" + dpr_tag() + ".png";
+  check(image.save(fname), ("rendered " + fname).toStdString());
+
+  // the arrows push the sun; outward at the rim they are left unused. The
+  // widget is never shown, so it does not paint (and needs no app context).
+  meta::Attribute<float> azimuth("azimuth", -60.f);
+  meta::Attribute<float> elevation("elevation", 3.f);
+  viewport::SunDome      dome(&azimuth, &elevation, nullptr);
+
+  QKeyEvent up(QEvent::KeyPress, Qt::Key_Up, Qt::NoModifier);
+  QApplication::sendEvent(&dome, &up);
+  check(up.isAccepted() && elevation.value() > 3.f, "Up pushes the sun across the dial");
+
+  azimuth.set_value(-90.f);
+  elevation.set_value(0.f);
+  QKeyEvent left(QEvent::KeyPress, Qt::Key_Left, Qt::NoModifier);
+  QApplication::sendEvent(&dome, &left);
+  check(!left.isAccepted() && elevation.value() == 0.f,
+        "Left at the west rim is left to the focus navigator");
+}
+
+// Arrows the focused control has no use for move the focus to the control in
+// that direction, by place on screen.
+void test_focus_navigator()
+{
+  section("focus navigator: arrows between buttons");
+
+  FocusNavigator::install(*qApp);
+
+  QWidget      window;
+  QGridLayout *grid = new QGridLayout(&window);
+  QPushButton *b[2][2];
+  for (int r = 0; r < 2; ++r)
+    for (int c = 0; c < 2; ++c)
+    {
+      b[r][c] = new QPushButton(QString("%1%2").arg(r).arg(c), &window);
+      grid->addWidget(b[r][c], r, c);
+    }
+  window.resize(240, 120);
+  window.show();
+  window.activateWindow();
+  check(QTest::qWaitForWindowActive(&window), "the test window becomes active");
+  QApplication::processEvents();
+
+  b[0][0]->setFocus(Qt::OtherFocusReason);
+  QApplication::processEvents();
+
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Right);
+  check(b[0][1]->hasFocus(), "Right moves to the button on the right");
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Down);
+  check(b[1][1]->hasFocus(), "Down moves to the button below");
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Left);
+  check(b[1][0]->hasFocus(), "Left moves to the button on the left");
+  QTest::keyClick(QApplication::focusWidget(), Qt::Key_Left);
+  check(b[1][0]->hasFocus(), "an arrow with nothing beyond leaves the focus");
 }
 
 void render_reference_images()
@@ -991,28 +1296,26 @@ void render_reference_images()
     sidebar.open_category(erosion);
     QApplication::processEvents();
 
-    QMenu *menu = sidebar.menu_at(erosion);
-    QTest::qWait(120);
-    std::cout << "  ..   flyout logical size " << menu->width() << "x" << menu->height()
-              << "\n";
-    check(menu->grab().save("ui-palette-flyout-dpr" + tag + ".png"),
-          "rendered ui-palette-flyout");
-
-    QMenu *sub = nullptr;
-    for (QAction *action : menu->actions())
-      if (action->menu())
-      {
-        sub = action->menu();
-        break;
-      }
-
-    if (sub)
+    PaletteFlyoutCard *card = sidebar.flyout_card();
+    if (card)
     {
-      sub->popup(menu->mapToGlobal(QPoint(menu->width(), 0)));
-      QTest::qWait(120);
-      check(sub->grab().save("ui-palette-flyout-nodes-dpr" + tag + ".png"),
-            "rendered ui-palette-flyout-nodes");
-      sub->close();
+      QTest::qWait(250);
+      std::cout << "  ..   flyout logical size " << card->width() << "x" << card->height()
+                << "\n";
+      check(card->grab().save("ui-palette-flyout-dpr" + tag + ".png"),
+            "rendered ui-palette-flyout");
+
+      // the last row is a sub-list: Up from nothing lands on it, Right opens it
+      card->key(Qt::Key_Up);
+      card->key(Qt::Key_Right);
+      PaletteFlyoutCard *sub = card->child_card();
+      check(sub != nullptr && sub->is_open(), "Right on a sub-list's row opens its card");
+      if (sub)
+      {
+        QTest::qWait(250);
+        check(sub->grab().save("ui-palette-flyout-nodes-dpr" + tag + ".png"),
+              "rendered ui-palette-flyout-nodes");
+      }
     }
 
     sidebar.close_flyout();
@@ -1184,11 +1487,16 @@ int main(int argc, char *argv[])
   test_node_creation_signal();
   test_search();
   test_flyout_geometry();
+  test_flyout_close_paths();
   test_animation_toggle();
   test_hover_quick_leave();
   test_restyle();
   test_real_dpi();
   render_reference_images();
+  render_brand();
+  render_sun_dome();
+  test_focus_navigator();
+  test_node_icons();
 
   std::cout << "\n" << (g_failures == 0 ? "ALL PASSED" : "FAILURES") << ": "
             << g_failures << " failing check(s)\n";

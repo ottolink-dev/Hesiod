@@ -1,0 +1,138 @@
+[
+  {
+    "terrain": "hill",
+    "size": 512,
+    "repeats_per_mode": 3,
+    "existing_median_mib": 356.66796875,
+    "stream_median_mib": 341.58203125,
+    "reduction_percent": 4.22968666148269,
+    "existing_range_mib": [
+      356.50390625,
+      356.68359375
+    ],
+    "stream_range_mib": [
+      341.20703125,
+      341.64453125
+    ],
+    "max_stream_height_error": 0.00024994886954066153
+  },
+  {
+    "terrain": "hill",
+    "size": 1024,
+    "repeats_per_mode": 3,
+    "existing_median_mib": 407.48828125,
+    "stream_median_mib": 341.1171875,
+    "reduction_percent": 16.287853370016393,
+    "existing_range_mib": [
+      406.8515625,
+      407.99609375
+    ],
+    "stream_range_mib": [
+      340.6875,
+      341.33984375
+    ],
+    "max_stream_height_error": 0.0002500798952096428
+  },
+  {
+    "terrain": "hill",
+    "size": 2048,
+    "repeats_per_mode": 3,
+    "existing_median_mib": 627.35546875,
+    "stream_median_mib": 342.625,
+    "reduction_percent": 45.385827163876144,
+    "existing_range_mib": [
+      627.28515625,
+      627.72265625
+    ],
+    "stream_range_mib": [
+      342.58203125,
+      343.125
+    ],
+    "max_stream_height_error": 0.00024994873802342
+  },
+  {
+    "terrain": "noise",
+    "size": 512,
+    "repeats_per_mode": 3,
+    "existing_median_mib": 485.37890625,
+    "stream_median_mib": 342.7734375,
+    "reduction_percent": 29.380236123518188,
+    "existing_range_mib": [
+      484.80859375,
+      485.4765625
+    ],
+    "stream_range_mib": [
+      342.72265625,
+      343.14453125
+    ],
+    "max_stream_height_error": 0.00025030744387721793
+  },
+  {
+    "terrain": "noise",
+    "size": 1024,
+    "repeats_per_mode": 3,
+    "existing_median_mib": 919.37890625,
+    "stream_median_mib": 342.79296875,
+    "reduction_percent": 62.71472333989063,
+    "existing_range_mib": [
+      918.98828125,
+      919.46875
+    ],
+    "stream_range_mib": [
+      342.50390625,
+      343.0546875
+    ],
+    "max_stream_height_error": 0.0002604028939782177
+  },
+  {
+    "terrain": "noise",
+    "size": 2048,
+    "repeats_per_mode": 3,
+    "existing_median_mib": 2848.1875,
+    "stream_median_mib": 342.84765625,
+    "reduction_percent": 87.96260231287441,
+    "existing_range_mib": [
+      2847.95703125,
+      2848.43359375
+    ],
+    "stream_range_mib": [
+      342.59375,
+      343.16796875
+    ],
+    "max_stream_height_error": 0.00027469523812828633
+  },
+  {
+    "terrain": "hill",
+    "size": 4096,
+    "repeats_per_mode": 1,
+    "existing_median_mib": 1429.8828125,
+    "stream_median_mib": 347.39453125,
+    "reduction_percent": 75.7046851523016,
+    "existing_range_mib": [
+      1429.8828125,
+      1429.8828125
+    ],
+    "stream_range_mib": [
+      347.39453125,
+      347.39453125
+    ],
+    "max_stream_height_error": 0.0002499434792591071
+  },
+  {
+    "terrain": "noise",
+    "size": 4096,
+    "repeats_per_mode": 1,
+    "existing_median_mib": 10189.41796875,
+    "stream_median_mib": 346.0625,
+    "reduction_percent": 96.60370689413918,
+    "existing_range_mib": [
+      10189.41796875,
+      10189.41796875
+    ],
+    "stream_range_mib": [
+      346.0625,
+      346.0625
+    ],
+    "max_stream_height_error": 0.0003126469121373654
+  }
+]

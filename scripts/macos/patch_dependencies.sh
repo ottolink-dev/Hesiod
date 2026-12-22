@@ -22,8 +22,22 @@ else
 fi
 # Newer HighMap revisions already supply this helper; retain compatibility
 # with the older dependency pinned by main as well as the current dev branch.
-if ! grep -Eq 'float[[:space:]]+hash13f[[:space:]]*\(' \
-    "$source_dir/external/HighMap/HighMap/src/gpu_opencl/kernels/common/_common_rand.cl"; then
-  apply_patch_once HighMap "$source_dir/scripts/macos/patches/highmap-hash13.patch"
+for rand_cl in \
+    "$source_dir/external/HighMap/HighMap/src/opencl/kernels/common/_common_rand.cl" \
+    "$source_dir/external/HighMap/HighMap/src/gpu_opencl/kernels/common/_common_rand.cl"; do
+  if [[ -f "$rand_cl" ]]; then
+    if ! grep -Eq 'float[[:space:]]+hash13f[[:space:]]*\(' "$rand_cl"; then
+      apply_patch_once HighMap "$source_dir/scripts/macos/patches/highmap-hash13.patch"
+    fi
+    break
+  fi
+done
+# Apple Clang does not yet support capturing structured bindings in OpenMP.
+biome_lut_cpp="$source_dir/external/HighMap/HighMap/src/world/biome/biome_lut.cpp"
+if [[ -f "$biome_lut_cpp" ]] && grep -Fq 'for (auto &[name, arr] : out.scalars)' "$biome_lut_cpp"; then
+  apply_patch_once HighMap "$source_dir/scripts/macos/patches/highmap-biome-lut-omp.patch"
 fi
-apply_patch_once Meta "$source_dir/scripts/macos/patches/meta-sstream.patch"
+# Newer Meta revisions already include <sstream>; retain compatibility with older pins.
+if ! grep -Fq '#include <sstream>' "$source_dir/external/Meta/Meta/include/meta/type/attribute_traits_std.inl"; then
+  apply_patch_once Meta "$source_dir/scripts/macos/patches/meta-sstream.patch"
+fi

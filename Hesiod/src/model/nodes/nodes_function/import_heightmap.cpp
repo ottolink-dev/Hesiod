@@ -130,7 +130,7 @@ void compute_import_heightmap_node(BaseNode &node)
         {p_out},
         [&](std::vector<const hmap::Array *>,
             std::vector<hmap::Array *> p_arrays_out,
-            const hmap::TileRegion &)
+            const hmap::UvTile &)
         {
           auto [pa_out] = unpack<1>(p_arrays_out);
 
@@ -146,12 +146,12 @@ void compute_import_heightmap_node(BaseNode &node)
         {p_out},
         [&](std::vector<const hmap::Array *>,
             std::vector<hmap::Array *> p_arrays_out,
-            const hmap::TileRegion    &region)
+            const hmap::UvTile        &region)
         {
           auto [pa_out] = unpack<1>(p_arrays_out);
 
-          const uint      tile_seed        = region.key.hash();
-          constexpr float dither_amplitude = 0.01f;
+          const std::uint32_t tile_seed        = region.key.hash();
+          constexpr float     dither_amplitude = 0.01f;
 
           *pa_out = hmap::dequantize(*pa_out, tile_seed, dither_amplitude, iterations);
         },

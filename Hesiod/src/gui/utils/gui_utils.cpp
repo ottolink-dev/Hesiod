@@ -14,8 +14,15 @@
 
 #include <QApplication>
 
+#include "gnodegui/fade.hpp"
+#include "meta_qt/ui/glide.hpp"
+
 #include "hesiod/app/hesiod_application.hpp"
+#include "hesiod/gui/motion/motion.hpp"
+#include "hesiod/gui/theme/oklch.hpp"
+#include "hesiod/gui/widgets/controls/control_tones.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp"
+#include "hesiod/gui/widgets/rail/rail_style.hpp"
 #include "hesiod/gui/widgets/utils/gui_utils.hpp"
 #include "hesiod/logger.hpp"
 #include "hesiod/model/utils.hpp"
@@ -32,26 +39,55 @@ QColor mix_colors(const QColor &from, const QColor &to, qreal amount)
                           from.alphaF() + (to.alphaF() - from.alphaF()) * amount);
 }
 
+QColor with_alpha(QColor color, qreal alpha)
+{
+  color.setAlphaF(std::clamp(alpha, 0.0, 1.0));
+  return color;
+}
+
 QColor panel_border_color()
 {
   const auto &colors = HSD_CTX.app_settings.colors;
   return mix_colors(colors.bg_primary, colors.border, 0.38);
 }
 
+QColor on_accent_color()
+{
+  const auto &colors = HSD_CTX.app_settings.colors;
+
+  // near-black in the ground's own hue, never more tinted than the ground: on
+  // a neutral theme the ink is a neutral gray
+  const oklch::Lch ground = oklch::to_lch(colors.bg_primary);
+  const QColor     dark = oklch::from_lch({0.16, std::min(0.008, ground.C), ground.h});
+  const QColor     light(255, 255, 255);
+  return oklch::contrast(dark, colors.accent) >= oklch::contrast(light, colors.accent)
+             ? dark
+             : light;
+}
+
 void apply_animation_settings(bool enabled)
 {
   Logger::log()->trace("apply_animation_settings: {}", enabled);
 
-  // menus are animated by MenuAnimator (menu_chrome.hpp); Qt's own menu
-  // effects animate a grabbed screenshot of the menu and would run on top of it
-  QApplication::setEffectEnabled(Qt::UI_AnimateMenu, false);
-  QApplication::setEffectEnabled(Qt::UI_FadeMenu, false);
-
-  for (const Qt::UIEffect effect : {Qt::UI_AnimateCombo,
+  // Menus, combo lists and tooltips get their entrance from MenuAnimator
+  // (menu_animator.hpp). Qt's own effects animate a grabbed screenshot and
+  // would run on top of it, so they stay off whatever the setting says.
+  for (const Qt::UIEffect effect : {Qt::UI_AnimateMenu,
+                                    Qt::UI_FadeMenu,
+                                    Qt::UI_AnimateCombo,
                                     Qt::UI_AnimateTooltip,
-                                    Qt::UI_FadeTooltip,
-                                    Qt::UI_AnimateToolBox})
-    QApplication::setEffectEnabled(effect, enabled);
+                                    Qt::UI_FadeTooltip})
+    QApplication::setEffectEnabled(effect, false);
+  QApplication::setEffectEnabled(Qt::UI_AnimateToolBox, enabled);
+
+  // the shared animation clock (motion.hpp): with motion off, everything
+  // that is driven by it lands on its end state at once
+  motion::set_enabled(enabled);
+
+  // same for the fades in the node graph and the property panel, they
+  // have their own switch
+  gngui::Fade::set_enabled(enabled);
+  meta::qt::Glide::set_enabled(enabled);
 
   // reach the sidebars that already exist: a motion setting that only applies
   // to widgets created later looks like it did nothing
@@ -64,6 +100,29 @@ NodePalettePalette current_node_palette_palette()
 {
   NodePalettePalette style = HSD_CTX.app_settings.node_palette;
   style.animations = HSD_CTX.app_settings.interface.enable_ui_animations;
+
+  // The library floats in the graph editor like the toolbar beside it, so it
+  // takes the toolbar's surface, outline and plates: its rows are that surface
+  // at rest and lift under the pointer as a tool does, the search is a well,
+  // a flyout is a popup.
+  const auto        &colors = HSD_CTX.app_settings.colors;
+  const ControlTones tones = control_tones();
+  const QColor       card = rail::surface_color();
+  style.canvas_bg = colors.bg_primary;
+  style.rail_bg = card;
+  style.surface = card;
+  style.surface_hover = mix_colors(card, colors.text_primary, rail::hover_plate_tone);
+  style.surface_selected = mix_colors(card,
+                                      colors.text_primary,
+                                      rail::hover_plate_tone + rail::held_plate_tone);
+  style.seam = rail::border_color();
+  style.field_bg = tones.field;
+  style.focus = colors.accent;
+  style.flyout_bg = popup_color();
+  style.flyout_border = seam_color();
+  style.flyout_hover = menu_hover_color();
+  style.text = colors.text_secondary;
+  style.text_active = colors.text_primary;
   return style;
 }
 

@@ -1181,6 +1181,52 @@ void AppSettingsWindow::setup_pages()
     page->addWidget(config_widget);
   }
 
+  // --- Updates and privacy
+  {
+    QVBoxLayout *page = this->add_page("Updates and privacy",
+                                       "What Hesiod looks up and sends online.");
+
+    QVBoxLayout *updates = this->add_card(page, "Updates");
+    this->add_row(updates,
+                  "Check for updates",
+                  "Ask hesiodengine.com at startup whether there is a newer version. "
+                  "Nothing is downloaded or installed without asking.",
+                  this->make_toggle(HSD_SETTING(bool, online.check_for_updates), Online),
+                  false,
+                  "new version upgrade internet online");
+    this->add_row(
+        updates,
+        "Versions",
+        "Stable releases, or the weekly development builds with the newest "
+        "nodes. Automatic stays with the kind installed now.",
+        this->make_string_choice(HSD_SETTING(std::string, online.update_channel),
+                                 {"Automatic", "Stable", "Dev"},
+                                 Online),
+        false,
+        "channel beta nightly weekly dev stable release");
+
+    QVBoxLayout *privacy = this->add_card(page, "Crash reports");
+    this->add_row(privacy,
+                  "Send crash reports",
+                  "The kind of crash, where it happened, the node, the version, the "
+                  "system and graphics card, and the last messages. No project data, "
+                  "file paths or account name.",
+                  this->make_string_choice(HSD_SETTING(std::string, online.crash_reports),
+                                           {"Ask", "Always", "Never"},
+                                           Online),
+                  false,
+                  "telemetry privacy data bug error diagnostics");
+
+    QVBoxLayout *community = this->add_card(page, "Community");
+    this->add_row(
+        community,
+        "Discord button",
+        "Show the way to the Discord server in the title bar.",
+        this->make_toggle(HSD_SETTING(bool, online.show_discord_button), Online),
+        false,
+        "chat community help support");
+  }
+
   // pages end with a stretch so short pages stay top-aligned
   for (int i = 0; i < this->pages->count(); ++i)
     if (auto *scroll = qobject_cast<QScrollArea *>(this->pages->widget(i)))
@@ -1314,6 +1360,9 @@ QString AppSettingsWindow::apply_effects(unsigned effects)
 
   if (effects & ViewportToolbar)
     ViewportControls::relayout_all();
+
+  if (effects & Online)
+    HSD_APP->apply_online_settings();
 
   // persist now rather than on quit: a crash after applying should not lose it
   ctx.save_settings();
@@ -1586,7 +1635,8 @@ void AppSettingsWindow::apply_stylesheet()
 
   const QColor                        warn("#d9a441");
   const std::map<std::string, QColor> color_tokens = {
-      {"ACCENT_HOVER", t.accent.lighter(112)},
+      {"ACCENT_HOVER", t.accent.lighter(108)},
+      {"ON_ACCENT", on_accent_color()},
       {"ACCENT_SOFT", t.accent_soft},
       {"ACCENT_TEXT", t.accent.lighter(135)},
       {"ACCENT", t.accent},

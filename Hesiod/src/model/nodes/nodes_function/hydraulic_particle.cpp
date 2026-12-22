@@ -86,6 +86,7 @@ static void setup_common_particle_attributes(BaseNode &node)
   add_float(node, A_RIDGE_ELEVATION_AMPLITUDE, "Ridge Height", 0.1f, 0.f, 1.f);
   // clang-format on
 
+  setup_normalize_during_processing_attribute(node);
   setup_pre_process_mask_attributes(node);
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});
@@ -150,12 +151,17 @@ void compute_hydraulic_particle_node(BaseNode &node)
   if (!p_in)
     return;
 
+  const auto *p_in_raw = p_in;
+
+  NormalizeDuringProcessingContext norm_ctx;
+  p_in = norm_ctx.begin(node, p_in);
+
   const std::string current_group = node.get_meta_group()
                                         .current_container_name()
                                         .value_or(G_SINGLE_SCALE);
 
-  const uint  seed             = uint(node.val<int>(A_SEED));
-  const float particle_density = node.val<float>(A_PARTICLE_DENSITY);
+  const std::uint32_t seed = static_cast<std::uint32_t>(node.val<int>(A_SEED));
+  const float         particle_density = node.val<float>(A_PARTICLE_DENSITY);
 
   const float c_capacity    = node.val<float>(A_C_CAPACITY);
   const float c_erosion     = node.val<float>(A_C_EROSION);
@@ -207,7 +213,7 @@ void compute_hydraulic_particle_node(BaseNode &node)
       {p_out, p_erosion, p_deposition},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::TileRegion          &region)
+          const hmap::UvTile              &region)
       {
         auto [pa_in, pa_bedrock, pa_erodibility, pa_moisture, pa_mask] = unpack<5>(
             p_arrays_in);
@@ -239,7 +245,7 @@ void compute_hydraulic_particle_node(BaseNode &node)
                                                          nullptr,
                                                          nullptr,
                                                          nullptr,
-                                                         region.bbox);
+                                                         region.uv_rect);
 
           ridges = 0.5f * ridges - 0.5f; // in [-1..0]
 
@@ -337,7 +343,8 @@ void compute_hydraulic_particle_node(BaseNode &node)
   p_deposition->sync_overlap_buffers();
   p_deposition->remap(0.f, 1.f, node.cfg().cm_cpu);
 
-  post_process_heightmap(node, *p_out, p_in);
+  norm_ctx.end(node, *p_out);
+  post_process_heightmap(node, *p_out, p_in_raw);
 }
 
 } // namespace hesiod

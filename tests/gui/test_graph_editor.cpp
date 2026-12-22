@@ -24,7 +24,7 @@
 #include "hesiod/gui/hesiod_node_proxy.hpp"
 #include "hesiod/gui/widgets/dialogs/node_inspector_widget.hpp"
 #include "hesiod/gui/widgets/graph/graph_node_widget.hpp"
-#include "hesiod/model/graph/graph_manager.hpp"
+#include "hesiod/model/graph_manager/graph_manager.hpp"
 #include "hesiod/model/graph/graph_node.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
 #include "hesiod/model/nodes/node_factory.hpp"
@@ -191,8 +191,8 @@ private Q_SLOTS:
     QCOMPARE(proxy->get_port_id(1), std::string("output"));
     QCOMPARE(proxy->get_port_caption(0), std::string("input"));
     QCOMPARE(proxy->get_port_caption(1), std::string("output"));
-    QCOMPARE(proxy->get_port_type(0), gngui::PortType::IN);
-    QCOMPARE(proxy->get_port_type(1), gngui::PortType::OUT);
+    QCOMPARE(proxy->get_port_type(0), gngui::PortType::Input);
+    QCOMPARE(proxy->get_port_type(1), gngui::PortType::Output);
     QCOMPARE(proxy->get_data_type(1), std::string(typeid(hmap::VirtualArray).name()));
     QCOMPARE(proxy->get_data_ref(1), node->get_value_ref_void(1));
     node->set_comment("Updated comment");
@@ -222,7 +222,7 @@ private Q_SLOTS:
     QVERIFY(proxy->get_port_id(0).empty());
     QVERIFY(proxy->get_port_caption(0).empty());
     QVERIFY(proxy->get_data_type(0).empty());
-    QCOMPARE(proxy->get_port_type(0), gngui::PortType::IN);
+    QCOMPARE(proxy->get_port_type(0), gngui::PortType::Input);
     QVERIFY(proxy->get_data_ref(0) == nullptr);
   }
 
@@ -274,6 +274,50 @@ private Q_SLOTS:
     const auto array = value->to_array(f.config->cm_cpu);
     QCOMPARE(array(0, 0), 0.75f);
     QCOMPARE(f.computed[id], 1);
+  }
+
+  void export_now_reports_the_files_it_wrote()
+  {
+    QTemporaryDir               tmp_dir;
+    const std::filesystem::path dir = tmp_dir.path().toStdString();
+
+    Fixture    f;
+    const auto in = f.add("Constant");
+    const auto png = f.add("ExportHeightmap");
+    const auto tiles = f.add("ExportTiled");
+
+    auto *p_png = f.graph->get_node_ref_by_id<BaseNode>(png);
+    auto *p_tiles = f.graph->get_node_ref_by_id<BaseNode>(tiles);
+
+    for (auto *p_node : {p_png, p_tiles})
+    {
+      p_node->set_value<bool>("auto_export", false);
+      p_node->set_value<std::filesystem::path>("fname", dir / "out.png");
+    }
+    p_tiles->set_value<int>("tiling.x", 2);
+    p_tiles->set_value<int>("tiling.y", 2);
+
+    // not connected
+    ExportResult result = p_png->export_now();
+    QVERIFY(result.files.empty());
+    QVERIFY(!result.failed);
+
+    QVERIFY(f.editor.connect({in, "output", png, "input"}));
+    QVERIFY(f.editor.connect({in, "output", tiles, "input"}));
+    QVERIFY(std::filesystem::is_empty(dir));
+
+    result = p_png->export_now();
+    QVERIFY(!result.failed);
+    QCOMPARE(result.files.size(), size_t(1));
+    QVERIFY(std::filesystem::exists(result.files.front()));
+
+    result = p_tiles->export_now();
+    QVERIFY(!result.failed);
+    QCOMPARE(result.files.size(), size_t(4));
+
+    // a one-off: auto export stays off
+    QVERIFY(!p_png->val<bool>("auto_export"));
+    QVERIFY(!p_png->is_export_forced());
   }
 
   void rejected_connection_preserves_input_data_and_scene_data()

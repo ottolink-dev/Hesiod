@@ -2,11 +2,13 @@
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <format>
 #include <fstream>
 #include <iostream>
 #include <sstream>
+#include <utility>
 
 #include <QClipboard>
 #include <QCoreApplication>
@@ -19,7 +21,9 @@
 #include <QLabel>
 #include <QMenuBar>
 #include <QMessageBox>
+#include <QNetworkAccessManager>
 #include <QPainter>
+#include <QPointer>
 #include <QProcess>
 #include <QProgressDialog>
 #include <QPushButton>
@@ -35,14 +39,22 @@
 
 #include "meta_qt/designs/stock/stock.hpp"
 
+#include "highmap/adapters/opencv.hpp"
 #include "highmap/opencl/gpu_opencl.hpp"
 #include "highmap/openmp.hpp"
 
 #include "gnode/graph_worker.hpp"
 #include "hesiod/app/bundle_runtime.hpp"
 #include "hesiod/app/hesiod_application.hpp"
+#include "hesiod/app/online/build_info.hpp"
+#include "hesiod/app/online/crash_handler.hpp"
+#include "hesiod/app/online/crash_report.hpp"
+#include "hesiod/app/online/links.hpp"
+#include "hesiod/app/online/update_apply.hpp"
+#include "hesiod/app/online/update_service.hpp"
 #include "hesiod/app/ui_scale.hpp"
 #include "hesiod/cli/batch_mode.hpp"
+#include "hesiod/gui/motion/motion.hpp"
 #include "hesiod/gui/project_ui.hpp"
 #include "hesiod/gui/undo/undo_manager.hpp"
 #include "hesiod/gui/widgets/containers/graph_manager_widget.hpp"
@@ -50,6 +62,7 @@
 #include "hesiod/gui/widgets/dialogs/about_dialog.hpp"
 #include "hesiod/gui/widgets/dialogs/batch_export_progress_dialog.hpp"
 #include "hesiod/gui/widgets/dialogs/color_picker_dialog.hpp"
+#include "hesiod/gui/widgets/dialogs/crash_report_dialog.hpp"
 #include "hesiod/gui/widgets/dialogs/documentation_popup.hpp"
 #include "hesiod/gui/widgets/dialogs/error_dialog.hpp"
 #include "hesiod/gui/widgets/dialogs/example_selector_dialog.hpp"
@@ -57,8 +70,12 @@
 #include "hesiod/gui/widgets/dialogs/node_inspector_widget.hpp"
 #include "hesiod/gui/widgets/dialogs/project_settings_dialog.hpp"
 #include "hesiod/gui/widgets/dialogs/splash_screen.hpp"
+#include "hesiod/gui/widgets/dialogs/update_dialog.hpp"
 #include "hesiod/gui/widgets/graph_config_widgets/bake_config_dialog.hpp"
+#include "hesiod/gui/widgets/shell/focus_navigator.hpp"
+#include "hesiod/gui/widgets/shell/menu_animator.hpp"
 #include "hesiod/gui/widgets/shell/menu_chrome.hpp"
+#include "hesiod/gui/widgets/shell/title_action.hpp"
 #include "hesiod/gui/widgets/shell/window_chrome.hpp"
 #include "hesiod/gui/widgets/utils/fractional_repaint_filter.hpp"
 #include "hesiod/gui/widgets/utils/gui_utils.hpp"
@@ -102,12 +119,24 @@ HesiodApplication::HesiodApplication(int &argc, char **argv, StartupMode mode)
 
   // force icons visibility in the menu bar
   this->setAttribute(Qt::AA_DontShowIconsInMenus, false);
+#ifdef Q_OS_MACOS
+  // the stylesheets are written against Fusion/Windows: the native mac style
+  // hides spin box text, opens native combo popups and leaves focus/hover seams
+  QApplication::setStyle("Fusion");
+#endif
   QStyle *style = QApplication::style();
   style->setProperty("iconInMenu", true);
   QApplication::setStyle(style);
 
+  // what a crash report says about this build and this computer
+  crash::set_info("commit", BuildInfo::current().commit);
+  crash::set_info("channel", BuildInfo::current().channel);
+  crash::set_info("platform", service_platform());
+  crash::set_info("system", QSysInfo::prettyProductName().toStdString());
+
   // start OpenCL
   hmap::gpu::init_opencl();
+  crash::set_info("gpu", clwrapper::DeviceManager::get_instance().get_device_name());
 
   // init OpenMP
   hmap::init_openmp(this->context.app_settings.global.omp_num_threads);
@@ -150,14 +179,20 @@ HesiodApplication::HesiodApplication(int &argc, char **argv, StartupMode mode)
   QCoreApplication::setAttribute(Qt::AA_EnableHighDpiScaling);
   QCoreApplication::setAttribute(Qt::AA_UseHighDpiPixmaps);
 
-  // launch splash
-  SplashScreen *splash = new SplashScreen();
+  // launch splash. It deletes itself once its closing fade has run, so it is
+  // held through a guarded pointer: the start screen below closes it early,
+  // and everything after that must not assume it is still there.
+  QPointer<SplashScreen> splash = new SplashScreen();
 
   // apply style
+#ifndef Q_OS_MACOS // it would replace the bundle's icon in the Dock
   this->setWindowIcon(QIcon(this->context.app_settings.global.icon_path.c_str()));
+#endif
   apply_global_style(this->get_qapp());
   apply_animation_settings(this->context.app_settings.interface.enable_ui_animations);
   MenuAnimator::install(this->get_qapp());
+  FocusNavigator::install(this->get_qapp()); // the arrow keys, and the focus ring
+  motion::drive_qt_animations();             // Qt's own animations on the display's clock
   install_native_dialog_polish(this->get_qapp());
   install_color_picker();
 
@@ -174,7 +209,8 @@ HesiodApplication::HesiodApplication(int &argc, char **argv, StartupMode mode)
       std::chrono::seconds(this->context.app_settings.global.autosave_interval_s));
 
   // (after MainWindow creation)
-  splash->show_message("Loading project...");
+  if (splash)
+    splash->show_message("Loading project...");
 
   // a pending recovery snapshot wins over the command-line file and the
   // example selector: the user has unsaved work to decide about first
@@ -202,6 +238,11 @@ HesiodApplication::HesiodApplication(int &argc, char **argv, StartupMode mode)
     if (fname.empty() &&
         this->context.app_settings.interface.enable_example_selector_at_startup)
     {
+      // the splash gives way to the start screen rather than lingering
+      // behind it
+      if (splash)
+        splash->close();
+
       std::string           path = this->context.app_settings.global.ready_made_path;
       ExampleSelectorDialog ex_dialog(QString::fromStdString(path));
       ex_dialog.exec();
@@ -211,8 +252,8 @@ HesiodApplication::HesiodApplication(int &argc, char **argv, StartupMode mode)
       // Project falls through with an empty filename, which is what starts one.
       if (ex_dialog.outcome() == ExampleSelectorDialog::Outcome::Closed)
       {
-        splash->close();
-        delete splash;
+        if (splash)
+          delete splash.data();
         ::exit(0);
       }
 
@@ -230,15 +271,25 @@ HesiodApplication::HesiodApplication(int &argc, char **argv, StartupMode mode)
   }
 
   // others
-  splash->show_message("Opening UI...");
+  // The splash's message pumps the event loop here, and the window relies on
+  // that: the layout of the freshly shown main window settles before the title
+  // bar is set up, so the viewport's toolbar is placed for the size the
+  // viewport really has. With the splash already gone (the start screen closes
+  // it), the pump has to be asked for.
+  if (splash)
+    splash->show_message("Opening UI...");
+  else
+    QApplication::processEvents();
 
   this->setup_menu_bar();
   this->setup_title_bar();
+  this->setup_online();
   this->installEventFilter(new ToolTipBlocker);
 
   this->notify("Ready");
 
-  splash->close();
+  if (splash)
+    splash->close();
 }
 
 HesiodApplication::~HesiodApplication() = default;
@@ -315,6 +366,24 @@ void HesiodApplication::cleanup()
     this->context.project_model->cleanup();
 }
 
+fs::path HesiodApplication::export_base_dir() const
+{
+  if (this->context.project_model)
+  {
+    const fs::path project_path = this->context.project_model->get_path();
+    if (!project_path.empty())
+      return project_path.parent_path();
+  }
+
+  // command line (no project UI): where the command was run from
+  if (!this->project_ui)
+    return fs::path(resolve_launch_path("."));
+
+  const QString docs = QStandardPaths::writableLocation(
+      QStandardPaths::DocumentsLocation);
+  return fs::path(docs.toStdWString()) / "Hesiod exports";
+}
+
 fs::path HesiodApplication::default_bake_dir() const
 {
   // next to the project file: <project>.hsd_export
@@ -331,10 +400,7 @@ fs::path HesiodApplication::default_bake_dir() const
 
   // a project without a file: a named folder in Documents rather than one
   // relative to wherever Hesiod happened to be started from
-  const QString docs = QStandardPaths::writableLocation(
-      QStandardPaths::DocumentsLocation);
-  return fs::path(docs.toStdWString()) / "Hesiod exports" /
-         this->project_display_name().toStdWString();
+  return this->export_base_dir() / this->project_display_name().toStdWString();
 }
 
 void HesiodApplication::step_ui_scale(int direction)
@@ -1312,6 +1378,277 @@ void HesiodApplication::setup_title_bar()
   // the 2D/3D switch lives on each viewport's toolbar (ViewportControls)
 }
 
+void HesiodApplication::setup_online()
+{
+  Logger::log()->trace("HesiodApplication::setup_online");
+
+  auto *network = new QNetworkAccessManager(this);
+  this->updates = new UpdateService(network, this);
+  this->crash_reports = new CrashReports(crash::default_directory(), network, this);
+
+  TitleBar *bar = this->main_window->get_title_bar();
+
+  this->update_action = new TitleAction("", "Update available", bar);
+  this->update_action->set_emphasized(true);
+  this->update_action->hide();
+  bar->add_trailing_widget(this->update_action);
+  this->connect(this->update_action,
+                &QAbstractButton::clicked,
+                this,
+                &HesiodApplication::show_update_dialog);
+
+  this->discord_action = new TitleAction("discord", "Discord", bar);
+  this->discord_action->set_tint_provider(discord_tint);
+  this->discord_action->setToolTip("Join the Hesiod community on Discord");
+  this->discord_action->setVisible(this->context.app_settings.online.show_discord_button);
+  bar->add_trailing_widget(this->discord_action);
+  this->connect(this->discord_action,
+                &QAbstractButton::clicked,
+                this,
+                &HesiodApplication::on_open_discord);
+
+  this->connect(this->updates,
+                &UpdateService::changed,
+                this,
+                &HesiodApplication::refresh_update_action);
+  this->connect(
+      this->updates,
+      &UpdateService::check_finished,
+      this,
+      [this]()
+      {
+        if (!std::exchange(this->update_check_asked, false))
+          return;
+        if (this->updates->info())
+        {
+          this->show_update_dialog();
+          return;
+        }
+        const QString error = this->updates->error();
+        MessageDialog box(
+            this->main_window,
+            error.isEmpty() ? MessageDialog::Kind::Info : MessageDialog::Kind::Warning,
+            error.isEmpty() ? "Hesiod is up to date" : "The update check did not work",
+            error.isEmpty()
+                ? QString("You have the newest version, v%1.")
+                      .arg(QString::fromStdString(BuildInfo::current().version))
+                : error);
+        box.add_button("OK", MessageDialog::Role::Primary, true, true);
+        box.exec();
+      });
+
+  this->connect(this->crash_reports,
+                &CrashReports::sent,
+                this,
+                [this](int) { this->notify("Crash report sent, thank you", 8000); });
+  this->connect(this->crash_reports,
+                &CrashReports::send_failed,
+                this,
+                [this](const QString &)
+                {
+                  this->notify("The crash report could not be sent now, Hesiod tries "
+                               "again at the next start",
+                               8000);
+                });
+
+  // for sessions that stay open for days
+  this->update_timer.setInterval(std::chrono::hours(12));
+  this->connect(&this->update_timer,
+                &QTimer::timeout,
+                this,
+                [this]() { this->updates->check(); });
+}
+
+void HesiodApplication::apply_online_settings()
+{
+  if (!this->updates)
+    return;
+  const auto &online = this->context.app_settings.online;
+
+  if (this->discord_action)
+    this->discord_action->setVisible(online.show_discord_button);
+
+  const bool channel_changed = this->updates->set_channel(online.update_channel);
+  if (online.check_for_updates)
+  {
+    const bool was_active = this->update_timer.isActive();
+    if (!was_active || channel_changed)
+    {
+      this->update_timer.start();
+      this->updates->check();
+    }
+  }
+  else
+    this->update_timer.stop();
+}
+
+void HesiodApplication::refresh_update_action()
+{
+  using State = UpdateService::State;
+  const State state = this->updates->state();
+
+  if (!this->update_action || state == State::Checking)
+    return;
+
+  // "don't show again" holds until there is a newer version, or until this one is
+  // fetched after all (File, Check for Updates still finds it)
+  const auto &info = this->updates->info();
+  const bool  skipped = info &&
+                       info->version == this->context.app_settings.online.skipped_version;
+  const bool show = info && (!skipped || state != State::Available);
+
+  this->update_action->setVisible(show);
+  this->update_action->setText(state == State::Downloading || state == State::Unpacking
+                                   ? "Downloading update"
+                               : state == State::Ready ? "Restart to update"
+                                                       : "Update available");
+
+  if (show && std::exchange(this->announced_version, info->version) != info->version)
+    this->notify("A new version of Hesiod is available: " + info->label, 10000);
+}
+
+void HesiodApplication::on_check_for_updates()
+{
+  using State = UpdateService::State;
+  const State state = this->updates->state();
+
+  this->update_check_asked = true;
+  if (state == State::Idle || state == State::Available)
+    this->updates->check();
+  else if (state != State::Checking) // already on its way
+  {
+    this->update_check_asked = false;
+    this->show_update_dialog();
+  }
+}
+
+void HesiodApplication::show_update_dialog()
+{
+  if (this->active_update_dialog)
+  {
+    this->active_update_dialog->raise();
+    this->active_update_dialog->activateWindow();
+    return;
+  }
+
+  if (!this->updates->info())
+    return;
+
+  const std::string initial_version = this->updates->info()->version;
+  std::string      &skipped = this->context.app_settings.online.skipped_version;
+
+  UpdateDialog dialog(this->updates, skipped == initial_version, this->main_window);
+  this->active_update_dialog = &dialog;
+  dialog.exec();
+  this->active_update_dialog.clear();
+
+  // use the version currently held by the service (may have updated on a re-check)
+  if (const auto &current = this->updates->info())
+  {
+    const std::string &version = current->version;
+    if (dialog.skip_requested() != (skipped == version))
+    {
+      skipped = dialog.skip_requested() ? version : "";
+      this->context.save_settings();
+      this->refresh_update_action();
+    }
+  }
+  if (!dialog.restart_requested())
+    return;
+
+  // asks about unsaved work; a "Cancel" there calls the update off as well
+  if (!this->main_window->close())
+    return;
+
+  if (!this->updates->start_install())
+  {
+    MessageDialog box(nullptr,
+                      MessageDialog::Kind::Warning,
+                      "The update could not be started",
+                      "Nothing was changed. Start Hesiod again to go on with the "
+                      "version you have.");
+    box.add_button("OK", MessageDialog::Role::Primary, true, true);
+    box.exec();
+  }
+  QApplication::quit();
+}
+
+void HesiodApplication::report_last_update()
+{
+  const auto result = update::take_last_result(
+      fs::path(QCoreApplication::applicationDirPath().toStdWString()));
+  if (!result)
+  {
+    // downloaded some day and never installed: hundreds of megabytes
+    UpdateService::clean_staging(std::chrono::hours(48));
+    return;
+  }
+  UpdateService::clean_staging();
+
+  if (result->ok)
+  {
+    // dev builds share a version number: their day tells them apart
+    const BuildInfo &build = BuildInfo::current();
+    this->notify("Hesiod was updated to " + (build.channel == "dev"
+                                                 ? "the dev build of " + build.date
+                                                 : "v" + build.version),
+                 10000);
+    return;
+  }
+
+  MessageDialog box(this->main_window,
+                    MessageDialog::Kind::Warning,
+                    "The update was not installed",
+                    "The previous version was put back, so you can keep working. You "
+                    "can try again with File, Check for Updates.");
+  box.add_detail("Reason", QString::fromStdString(result->error));
+  box.add_button("OK", MessageDialog::Role::Primary, true, true);
+  box.exec();
+}
+
+void HesiodApplication::offer_crash_reports()
+{
+  std::string &mode = this->context.app_settings.online.crash_reports;
+
+  const std::vector<CrashReport> reports = this->crash_reports->pending();
+  if (!reports.empty())
+  {
+    using Choice = CrashReportDialog::Choice;
+    Choice      choice = mode == "Always" ? Choice::Send : Choice::DontSend;
+    std::string comment;
+
+    if (mode != "Always" && mode != "Never")
+    {
+      CrashReportDialog dialog(reports, this->main_window);
+      dialog.exec();
+      choice = dialog.choice();
+      comment = dialog.comment();
+      if (choice == Choice::Send && dialog.always_send())
+      {
+        mode = "Always";
+        this->context.save_settings();
+      }
+    }
+
+    for (size_t i = 0; i < reports.size(); ++i)
+    {
+      if (choice == Choice::Send)
+        this->crash_reports->approve(reports[i], i == 0 ? comment : "");
+      else if (choice == Choice::DontSend)
+        this->crash_reports->discard(reports[i]);
+    }
+  }
+
+  // also the ones approved earlier that could not go out then
+  if (mode != "Never")
+    this->crash_reports->send_approved();
+}
+
+void HesiodApplication::on_open_discord()
+{
+  QDesktopServices::openUrl(QUrl(links::discord));
+}
+
 void HesiodApplication::show_project_menu(const QPoint &global_pos)
 {
   if (!this->main_window || !this->context.project_model)
@@ -1325,10 +1662,11 @@ void HesiodApplication::show_project_menu(const QPoint &global_pos)
   // where the project lives, as a heading
   {
     const QFontMetrics fm(menu.font());
-    QAction           *where = menu.addAction(
-        saved ? fm.elidedText(QString::fromStdString(path.string()), Qt::ElideMiddle, 360)
-              : QString("Not saved yet"));
-    where->setEnabled(false);
+    menu.add_header(saved ? fm.elidedText(QDir::toNativeSeparators(
+                                              QString::fromStdString(path.string())),
+                                          Qt::ElideMiddle,
+                                          360)
+                          : QString("Not saved yet"));
   }
   menu.addSeparator();
 
@@ -1409,6 +1747,8 @@ void HesiodApplication::on_save()
     {
       this->context.project_model->set_path(path);
       this->add_recent_file(path.string());
+      if (this->main_window)
+        this->main_window->get_title_bar()->flash_saved();
     }
   }
 }
@@ -1448,6 +1788,8 @@ void HesiodApplication::on_save_as()
     {
       this->context.project_model->set_path(clean_path.string());
       this->add_recent_file(clean_path.string());
+      if (this->main_window)
+        this->main_window->get_title_bar()->flash_saved();
     }
   }
 }
@@ -1610,6 +1952,10 @@ void HesiodApplication::setup_menu_bar()
   online_help->setIcon(HSD_ICON("menu_online_help"));
   help->addAction(online_help);
 
+  auto *discord = new QAction("Join us on Discord", this);
+  discord->setIcon(HSD_ICON("discord"));
+  help->addAction(discord);
+
   help->addSeparator();
 
   auto *about = new QAction("&About", this);
@@ -1663,6 +2009,9 @@ void HesiodApplication::setup_menu_bar()
   settings_action->setIcon(HSD_ICON("menu_settings"));
   settings_action->setShortcut(tr("Ctrl+,"));
   file_menu->addAction(settings_action);
+
+  auto *check_updates = new QAction("Check for Updates…", this);
+  file_menu->addAction(check_updates);
 
   file_menu->addSeparator();
 
@@ -1952,6 +2301,11 @@ void HesiodApplication::setup_menu_bar()
                 &QAction::triggered,
                 this,
                 &HesiodApplication::on_online_help);
+  this->connect(discord, &QAction::triggered, this, &HesiodApplication::on_open_discord);
+  this->connect(check_updates,
+                &QAction::triggered,
+                this,
+                &HesiodApplication::on_check_for_updates);
   this->connect(about, &QAction::triggered, this, &HesiodApplication::show_about);
 
   // quit
@@ -2105,6 +2459,16 @@ void HesiodApplication::show()
                        if (this->project_ui &&
                            this->project_ui->get_graph_tabs_widget_ref())
                          this->project_ui->get_graph_tabs_widget_ref()->zoom_to_content();
+                     });
+
+  // once the window is there and settled: none of this may delay the start
+  QTimer::singleShot(1500,
+                     this,
+                     [this]()
+                     {
+                       this->report_last_update();
+                       this->offer_crash_reports();
+                       this->apply_online_settings();
                      });
 }
 

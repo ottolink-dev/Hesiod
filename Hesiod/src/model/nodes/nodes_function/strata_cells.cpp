@@ -103,25 +103,25 @@ void compute_strata_cells_node(BaseNode &node)
   {
     struct P
     {
-      glm::vec2 kw;
-      float     amp;
-      uint      seed;
-      float     gamma;
-      float     gamma_lateral;
-      float     angle;
-      bool      enable_default_noise;
-      float     noise_amp;
-      bool      absolute_displacement;
-      float     occurence_probability;
-      int       octaves;
-      float     persistence;
-      float     lacunarity;
+      glm::vec2     kw;
+      float         amp;
+      std::uint32_t seed;
+      float         gamma;
+      float         gamma_lateral;
+      float         angle;
+      bool          enable_default_noise;
+      float         noise_amp;
+      bool          absolute_displacement;
+      float         occurence_probability;
+      int           octaves;
+      float         persistence;
+      float         lacunarity;
     };
 
     return P{
         .kw                    = node.val_wavenumber(A_KW),
         .amp                   = node.val<float>(A_AMP),
-        .seed                  = uint(node.val<int>(A_SEED)),
+        .seed                  = static_cast<std::uint32_t>(node.val<int>(A_SEED)),
         .gamma                 = node.val<float>(A_GAMMA),
         .gamma_lateral         = node.val<float>(A_GAMMA_LATERAL),
         .angle                 = node.val<float>(A_ANGLE),
@@ -151,7 +151,7 @@ void compute_strata_cells_node(BaseNode &node)
       {p_out},
       [&node, &params](std::vector<const hmap::Array *> p_arrays_in,
                        std::vector<hmap::Array *>       p_arrays_out,
-                       const hmap::TileRegion          &region)
+                       const hmap::UvTile              &region)
       {
         const auto [pa_in, pa_dx, pa_dy, pa_mask] = unpack<4>(p_arrays_in);
         auto [pa_out]                             = unpack<1>(p_arrays_out);
@@ -175,7 +175,7 @@ void compute_strata_cells_node(BaseNode &node)
                                     params.lacunarity,
                                     pa_dx,
                                     pa_dy,
-                                    region.bbox);
+                                    region.uv_rect);
       },
       node.cfg().cm_gpu);
 

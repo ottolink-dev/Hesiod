@@ -72,6 +72,7 @@ void setup_hydraulic_schott_node(BaseNode &node)
   add_bool(node, A_SCALE_TALUS, "Scale Talus with Elevation", false);
   // clang-format on
 
+  setup_normalize_during_processing_attribute(node);
   setup_pre_process_mask_attributes(node);
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});
@@ -87,14 +88,19 @@ void compute_hydraulic_schott_node(BaseNode &node)
 
   // --- Inputs / Outputs
 
-  auto *p_z         = node.get_value_ref<hmap::VirtualArray>(P_ELEVATION);
-  auto *p_talus_map = node.get_value_ref<hmap::VirtualArray>(P_TALUS_MAP);
-  auto *p_mask      = node.get_value_ref<hmap::VirtualArray>(P_MASK);
-  auto *p_out       = node.get_value_ref<hmap::VirtualArray>(P_OUT);
-  auto *p_flow_map  = node.get_value_ref<hmap::VirtualArray>(P_FLOW_MAP);
+  const auto *p_z         = node.get_value_ref<hmap::VirtualArray>(P_ELEVATION);
+  auto       *p_talus_map = node.get_value_ref<hmap::VirtualArray>(P_TALUS_MAP);
+  auto       *p_mask      = node.get_value_ref<hmap::VirtualArray>(P_MASK);
+  auto       *p_out       = node.get_value_ref<hmap::VirtualArray>(P_OUT);
+  auto       *p_flow_map  = node.get_value_ref<hmap::VirtualArray>(P_FLOW_MAP);
 
   if (!p_z)
     return;
+
+  const auto *p_z_raw = p_z;
+
+  NormalizeDuringProcessingContext norm_ctx;
+  p_z = norm_ctx.begin(node, p_z);
 
   // --- Prepare mask
 
@@ -144,7 +150,7 @@ void compute_hydraulic_schott_node(BaseNode &node)
       {p_out, p_flow_map},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::TileRegion &)
+          const hmap::UvTile &)
       {
         auto [pa_z, pa_talus, pa_mask] = unpack<3>(p_arrays_in);
         auto [pa_out, pa_flow_map]     = unpack<2>(p_arrays_out);
@@ -177,7 +183,8 @@ void compute_hydraulic_schott_node(BaseNode &node)
     p_flow_map->remap(0.f, 1.f, node.cfg().cm_cpu);
   }
 
-  post_process_heightmap(node, *p_out, p_z);
+  norm_ctx.end(node, *p_out);
+  post_process_heightmap(node, *p_out, p_z_raw);
 }
 
 } // namespace hesiod

@@ -146,6 +146,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"Badlands", "Primitive/Geological"},
       {"Band", "Primitive/Function"},
       {"BasaltField", "Primitive/Geological"},
+      {"BasinUplift", "Erosion/Stratify"},
       {"Blend", "Operator/Blend"},
       {"Blend3", "Operator/Blend"},
       {"BlenderBridge", "Bridges"},
@@ -159,6 +160,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"Clamp", "Filter/Range"},
       {"ClampOblique", "Filter/Range"},
       {"Circus", "Primitive/Geological"},
+      {"ClimateSimulation", "Biomes"},
       {"Cloud", "Geometry/Cloud"},
       {"CloudFromCsv", "Geometry/Cloud"},
       {"CloudMerge", "Geometry/Cloud"},
@@ -186,6 +188,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"ColorAdjust", "Texture"},
       {"ColorizeBivariate", "Texture"},
       {"ColorizeGradient", "Texture"},
+      {"ColorizeLIC", "Texture"},
       {"ColorizeSolid", "Texture"},
       {"CombineMask", "Terrain Features/Mask Operations"},
       {"Compare", "Debug"},
@@ -220,6 +223,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"ExportTextureStreamed", "Export"},
       {"ExportTiled", "Export"},
       {"Falloff", "Boundaries"},
+      {"FillMaskedHoles", "Operator/Resynthesis"},
       {"FillTalus", "Filter/Advanced Filters"},
       {"FindCutPath", "Geometry/Path"},
       {"FlatbedCarve", "Hydrology"},
@@ -229,7 +233,8 @@ std::map<std::string, std::string> get_node_inventory()
       {"FloodingFromPoint", "Hydrology"},
       {"FloodingLakeSystem", "Hydrology"},
       {"FloodingUniformLevel", "Hydrology"},
-      {"FlowFixingMST", "WIP"}, // "Hydrology"},
+      {"FlowFixingMST", "WIP"},           // "Hydrology"},
+      {"FlowFixingPriorityFlood", "WIP"}, // "Hydrology"},
       {"FlowSimulation", "Hydrology"},
       {"FlowSimulationViscous", "WIP"}, // , "Hydrology"},
       {"FlowStream", "WIP"},            // Hydrology
@@ -256,8 +261,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"HydraulicMise", "Erosion/Hydraulic"},
       {"HydraulicParticle", "Erosion/Hydraulic"},
       {"HydraulicProcedural", "WIP"}, // "Erosion/Hydraulic"},
-      {"HydraulicSaleve", "Erosion/Hydraulic"},
-      {"HydraulicSchott", "WIP"}, // "Erosion/Hydraulic"
+      {"HydraulicSchott", "WIP"},     // "Erosion/Hydraulic"
       {"HydraulicStreamLog", "Erosion/Hydraulic"},
       {"HydraulicVpipes", "WIP"}, // "Erosion/Hydraulic"
       {"ImportHeightmap", "Export"},
@@ -326,7 +330,6 @@ std::map<std::string, std::string> get_node_inventory()
       {"QuiltingShuffle", "Operator/Resynthesis"},
       {"RadialDisplacementToXy", "Math"},
       {"RecastCliff", "Filter/Recast"},
-
       {"Recurve", "Filter/Recurve"},
       {"RecurveKura", "Filter/Recurve"},
       {"RelativeDistanceFromSkeleton", "Terrain Features/Morphology"},
@@ -366,6 +369,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"Smoothstep", "Math/Base"},
       {"SnowMeltingMap", "Hydrology"},
       {"SnowSimulation", "WIP"}, // , "Hydrology"},
+      {"Snowpack", "Hydrology"},
       {"SpectralEqualizer", "Filter"},
       {"Stamping", "Primitive/Authoring"},
       {"Step", "Primitive/Function"},
@@ -397,6 +401,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"WaterDepthFromMask", "Hydrology"},
       {"WaterElevationFromDepth", "Hydrology"},
       {"WaterMask", "Hydrology"},
+      {"WatershedRidge", "Erosion/Water"},
       {"WaveDune", "Primitive/Function"},
       {"WaveletNoise", "Primitive/Coherent"},
       {"WaveSine", "Primitive/Function"},
@@ -405,6 +410,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"White", "Primitive/Random"},
       {"WhiteDensityMap", "Primitive/Random"},
       {"WhiteSparse", "Primitive/Random"},
+      {"WindSimulation", "Biomes"},
       {"Zoom", "Operator/Transform"},
   };
 
@@ -468,6 +474,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(Badlands, badlands);
     SETUP_NODE(Band, band);
     SETUP_NODE(BasaltField, basalt_field);
+    SETUP_NODE(BasinUplift, basin_uplift);
     SETUP_NODE(Blend, blend);
     SETUP_NODE(Blend3, blend3);
     SETUP_NODE(BlendPoissonBf, blend_poisson_bf);
@@ -478,6 +485,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(ClampOblique, clamp_oblique);
     SETUP_NODE(Circus, circus);
     SETUP_NODE(CellularNoise, cellular_noise);
+    SETUP_NODE(ClimateSimulation, climate_simulation);
     SETUP_NODE(Cloud, cloud);
     SETUP_NODE(CloudFromCsv, cloud_from_csv);
     SETUP_NODE(CloudMerge, cloud_merge);
@@ -503,6 +511,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(ColorAdjust, color_adjust)
     SETUP_NODE(ColorizeBivariate, colorize_bivariate);
     SETUP_NODE(ColorizeGradient, colorize_gradient);
+    SETUP_NODE(ColorizeLIC, colorize_lic);
     SETUP_NODE(ColorizeSolid, colorize_solid);
     SETUP_NODE(CombineMask, combine_mask);
     SETUP_NODE(Compare, compare);
@@ -535,6 +544,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(ExportTextureStreamed, export_texture_streamed);
     SETUP_NODE(ExportTiled, export_tiled);
     SETUP_NODE(Falloff, falloff);
+    SETUP_NODE(FillMaskedHoles, fill_masked_holes);
     SETUP_NODE(FillTalus, fill_talus);
     SETUP_NODE(FindCutPath, find_cut_path);
     SETUP_NODE(FlatbedCarve, flatbed_carve);
@@ -544,6 +554,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(FloodingFromPoint, flooding_from_point);
     SETUP_NODE(FloodingLakeSystem, flooding_lake_system);
     SETUP_NODE(FlowFixingMST, flow_fixing_mst);
+    SETUP_NODE(FlowFixingPriorityFlood, flow_fixing_priority_flood);
     SETUP_NODE(FlowSimulation, flow_simulation);
     SETUP_NODE(FlowSimulationViscous, flow_simulation_viscous);
     SETUP_NODE(FlowStream, flow_stream);
@@ -568,7 +579,6 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(HydraulicMise, hydraulic_mise);
     SETUP_NODE(HydraulicParticle, hydraulic_particle);
     SETUP_NODE(HydraulicProcedural, hydraulic_procedural);
-    SETUP_NODE(HydraulicSaleve, hydraulic_saleve);
     SETUP_NODE(HydraulicSchott, hydraulic_schott);
     SETUP_NODE(HydraulicVpipes, hydraulic_vpipes);
     SETUP_NODE(ImportHeightmap, import_heightmap);
@@ -674,6 +684,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(Smoothstep, smoothstep);
     SETUP_NODE(SnowMeltingMap, snow_melting_map);
     SETUP_NODE(SnowSimulation, snow_simulation);
+    SETUP_NODE(Snowpack, snowpack);
     SETUP_NODE(SpectralEqualizer, spectral_equalizer);
     SETUP_NODE(Stamping, stamping);
     SETUP_NODE(Step, step);
@@ -703,6 +714,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(WaterDepthFromMask, water_depth_from_mask);
     SETUP_NODE(WaterElevationFromDepth, water_elevation_from_depth);
     SETUP_NODE(WaterMask, water_mask);
+    SETUP_NODE(WatershedRidge, watershed_ridge);
     SETUP_NODE(WaveDune, wave_dune);
     SETUP_NODE(WaveletNoise, wavelet_noise);
     SETUP_NODE(WaveSine, wave_sine);
@@ -711,6 +723,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(White, white);
     SETUP_NODE(WhiteDensityMap, white_density_map);
     SETUP_NODE(WhiteSparse, white_sparse);
+    SETUP_NODE(WindSimulation, wind_simulation);
     SETUP_NODE(Zoom, zoom);
 #endif
   default:

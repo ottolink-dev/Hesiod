@@ -119,8 +119,8 @@ void compute_texture_advection_particle_node(BaseNode &node)
                                         .current_container_name()
                                         .value_or(G_SINGLE_SCALE);
 
-  const uint  seed             = uint(node.val<int>(A_SEED));
-  const float particle_density = node.val<float>(A_PARTICLE_DENSITY);
+  const std::uint32_t seed = static_cast<std::uint32_t>(node.val<int>(A_SEED));
+  const float         particle_density = node.val<float>(A_PARTICLE_DENSITY);
 
   const float advection_length     = node.val<float>(A_ADVECTION_LENGTH);
   const float value_persistence    = node.val<float>(A_VALUE_PERSISTENCE);
@@ -144,7 +144,7 @@ void compute_texture_advection_particle_node(BaseNode &node)
 
   auto lambda = [&](std::vector<const hmap::Array *> p_arrays_in,
                     std::vector<hmap::Array *>       p_arrays_out,
-                    const hmap::TileRegion          &region)
+                    const hmap::UvTile              &region)
   {
     // 3 scalars + 4 channels
     auto [pa_z, pa_advection_mask, pa_mask, pa_r, pa_g, pa_b, pa_a] = unpack<7>(

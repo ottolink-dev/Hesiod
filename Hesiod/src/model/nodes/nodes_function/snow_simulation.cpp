@@ -1,8 +1,13 @@
 /* Copyright (c) 2023 Otto Link. Distributed under the terms of the GNU General
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
+#include <map>
+#include <string>
+#include <vector>
+
 #include "highmap/hydrology/hydrology.hpp"
 #include "highmap/range.hpp"
+#include "highmap/virtual_array/virtual_texture.hpp"
 
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/attributes.hpp"
@@ -22,6 +27,7 @@ constexpr const char *P_SNOW_DEPTH_IN  = "snow_depth_in";
 constexpr const char *P_MELTING_MAP    = "melting_map";
 constexpr const char *P_ELEVATION_OUT  = "elevation";
 constexpr const char *P_SNOW_DEPTH_OUT = "snow_depth";
+constexpr const char *P_TEXTURE        = "texture";
 
 constexpr const char *A_SNOW_DEPTH          = "snow_depth";
 constexpr const char *A_TALUS_GLOBAL        = "talus_global";
@@ -38,6 +44,30 @@ constexpr const char *A_K_DEPTH_RATIO       = "k_depth_ratio";
 constexpr const char *A_K_DEPTH_SLOPE_RATIO = "k_depth_slope_ratio";
 constexpr const char *A_CLAMP_MIN_RATIO     = "clamp_min_ratio";
 constexpr const char *A_SHIFT_TO_ZERO       = "shift_to_zero";
+constexpr const char *A_MELT_RANGE          = "melt_range";
+constexpr const char *A_ELEVATION_EXP       = "elevation_exp";
+constexpr const char *A_ELEVATION_STRENGTH  = "elevation_strength";
+constexpr const char *A_SUN_AZIMUTH         = "sun_azimuth";
+constexpr const char *A_SUN_ZENITH          = "sun_zenith";
+constexpr const char *A_ASPECT_STRENGTH     = "aspect_strength";
+constexpr const char *A_SLOPE_EXP           = "slope_exp";
+constexpr const char *A_SLOPE_STRENGTH      = "slope_strength";
+
+// Color view
+constexpr const char *A_COLORING           = "coloring";
+constexpr const char *A_SNOW_COLOR         = "snow_color";
+constexpr const char *A_GROUND_COLOR       = "ground_color";
+constexpr const char *A_COVERAGE_DEPTH     = "coverage_depth";
+constexpr const char *A_TRANSPARENT_GROUND = "transparent_ground";
+
+namespace
+{
+
+const std::map<std::string, int> coloring_map = {
+    {"Snow Cover", hmap::SnowpackColoring::SPC_COVER},
+    {"Snow Depth", hmap::SnowpackColoring::SPC_DEPTH}};
+
+} // namespace
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -54,6 +84,7 @@ void setup_snow_simulation_node(BaseNode &node)
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_MELTING_MAP);
   node.add_port<hmap::VirtualArray>(gnode::PortType::OUT, P_ELEVATION_OUT, CONFIG(node));
   node.add_port<hmap::VirtualArray>(gnode::PortType::OUT, P_SNOW_DEPTH_OUT, CONFIG(node));
+  node.add_port<hmap::VirtualTexture>(gnode::PortType::OUT, P_TEXTURE, CONFIG_TEX(node));
 
   // attribute(s)
   // clang-format off
@@ -70,15 +101,32 @@ void setup_snow_simulation_node(BaseNode &node)
   add_float(node, A_K_SNOW, "Avalanche Strength", 0.5f, 0.f, 1.f);
   add_float(node, A_K_VISC, "Viscosity Strength", 0.2f, 0.f, 0.5f);
   add_float(node, A_K_CREEP, "Creep Strength", 0.1f, 0.f, 0.5f);
-  add_float(node, A_K_MELT_FACTOR, "Melting Strength", 0.8f, 0.f, 1.f);
   add_float(node, A_K_DEPTH_RATIO, "Depth Stiffening", 0.8f, 0.f, 1.5f);
   add_float(node, A_K_DEPTH_SLOPE_RATIO, "Depth Repose Boost", 1.5f, 0.f, 4.f);
   add_float(node, A_THERMAL_TALUS_RATIO, "Thermal Repose Ratio", 0.8f, 0.01f, 1.f);
+
+  node.set_current_category("Melting");
+  add_float(node, A_K_MELT_FACTOR, "Melting Strength", 0.8f, 0.f, 1.f);
+  add_range(node, A_MELT_RANGE, "Melt Elevation Range", glm::vec2(0.f, 0.3f), -1.f, 2.f);
+  add_float(node, A_ELEVATION_EXP, "Elevation Exponent", 1.f, 0.01f, 4.f);
+  add_float(node, A_ELEVATION_STRENGTH, "Elevation Strength", 1.f, 0.f, 1.f);
+  add_float(node, A_SUN_AZIMUTH, "Sun Azimuth", 0.f, -180.f, 180.f, "{:.0f}°");
+  add_float(node, A_SUN_ZENITH, "Sun Zenith", 60.f, 0.f, 90.f, "{:.0f}°");
+  add_float(node, A_ASPECT_STRENGTH, "Aspect Strength", 0.f, 0.f, 1.f);
+  add_float(node, A_SLOPE_EXP, "Slope Exponent", 1.f, 0.01f, 4.f);
+  add_float(node, A_SLOPE_STRENGTH, "Slope Strength", 0.f, 0.f, 1.f);
 
   node.set_current_category("Post-Filter");
   add_bool(node, A_POST_FILTER, "Enable Thermal Relaxation", false);
   add_float(node, A_CLAMP_MIN_RATIO, "Lower Threshold Ratio", 0.f, 0.f, 0.5f, "{:.2f}");
   add_bool(node, A_SHIFT_TO_ZERO, "Rebase Snow to Zero", true);
+
+  node.set_current_category("Color View");
+  add_enum(node, A_COLORING, "Coloring", coloring_map, "Snow Cover");
+  add_color(node, A_SNOW_COLOR, "Snow Color", {0.95f, 0.96f, 0.98f, 1.f});
+  add_color(node, A_GROUND_COLOR, "Ground Color", {0.36f, 0.33f, 0.30f, 1.f});
+  add_float(node, A_COVERAGE_DEPTH, "Full Cover Depth", 0.002f, 0.0001f, 0.2f, "{:.2e}", /* log */ true);
+  add_bool(node, A_TRANSPARENT_GROUND, "Transparent Ground", false);
   // clang-format on
 }
 
@@ -99,6 +147,7 @@ void compute_snow_simulation_node(BaseNode &node)
   auto *p_snow_depth    = node.get_value_ref<hmap::VirtualArray>(P_SNOW_DEPTH_OUT);
   auto *p_melting_map   = node.get_value_ref<hmap::VirtualArray>(P_MELTING_MAP);
   auto *p_z_out         = node.get_value_ref<hmap::VirtualArray>(P_ELEVATION_OUT);
+  auto *p_tex           = node.get_value_ref<hmap::VirtualTexture>(P_TEXTURE);
 
   // --- Params
 
@@ -117,7 +166,21 @@ void compute_snow_simulation_node(BaseNode &node)
   const auto k_depth_slope_ratio= node.val<float>(A_K_DEPTH_SLOPE_RATIO);
   const auto clamp_min_ratio    = node.val<float>(A_CLAMP_MIN_RATIO);
   const auto shift_to_zero      = node.val<bool>(A_SHIFT_TO_ZERO);
+  const auto melt_range         = node.val<glm::vec2>(A_MELT_RANGE);
+  const auto elevation_exp      = node.val<float>(A_ELEVATION_EXP);
+  const auto elevation_strength = node.val<float>(A_ELEVATION_STRENGTH);
+  const auto sun_azimuth        = node.val<float>(A_SUN_AZIMUTH);
+  const auto sun_zenith         = node.val<float>(A_SUN_ZENITH);
+  const auto aspect_strength    = node.val<float>(A_ASPECT_STRENGTH);
+  const auto slope_exp          = node.val<float>(A_SLOPE_EXP);
+  const auto slope_strength     = node.val<float>(A_SLOPE_STRENGTH);
+  const auto coverage_depth     = node.val<float>(A_COVERAGE_DEPTH);
   // clang-format on
+
+  const auto      coloring           = node.val_enum<hmap::SnowpackColoring>(A_COLORING);
+  const glm::vec4 snow_color         = node.val<glm::vec4>(A_SNOW_COLOR);
+  const glm::vec4 ground_color       = node.val<glm::vec4>(A_GROUND_COLOR);
+  const bool      transparent_ground = node.val<bool>(A_TRANSPARENT_GROUND);
 
   // --- Compute mode
 
@@ -140,7 +203,29 @@ void compute_snow_simulation_node(BaseNode &node)
   if (!p_melting_map)
   {
     p_melting_map = &melting_map;
-    melting_map.fill(0.f, node.cfg().cm_cpu);
+
+    hmap::for_each_tile(
+        {p_z},
+        {p_melting_map},
+        [&](std::vector<const hmap::Array *> p_arrays_in,
+            std::vector<hmap::Array *>       p_arrays_out,
+            const hmap::UvTile &)
+        {
+          const auto [pa_z]     = unpack<1>(p_arrays_in);
+          auto [pa_melting_map] = unpack<1>(p_arrays_out);
+
+          *pa_melting_map = hmap::snow_melting_map(*pa_z,
+                                                   melt_range.x,
+                                                   melt_range.y,
+                                                   elevation_exp,
+                                                   elevation_strength,
+                                                   sun_azimuth,
+                                                   sun_zenith,
+                                                   aspect_strength,
+                                                   slope_exp,
+                                                   slope_strength);
+        },
+        node.cfg().cm_cpu);
   }
 
   // --- Resolve depth map source
@@ -179,16 +264,21 @@ void compute_snow_simulation_node(BaseNode &node)
   }
 
   // compute
+  std::vector<hmap::VirtualArray *> outputs = p_tex->channels_ptr();
+  outputs.insert(outputs.begin(), p_snow_depth);
+  outputs.insert(outputs.begin(), p_z_out);
+
   hmap::for_each_tile(
       {p_z, p_depth_map, p_melting_map, &talus_map},
-      {p_z_out, p_snow_depth},
+      outputs,
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::TileRegion          &region,
+          const hmap::UvTile              &region,
           hmap::ICommunicator             &comm)
       {
         auto [pa_z, pa_depth_map, pa_melting_map, pa_talus_map] = unpack<4>(p_arrays_in);
-        auto [pa_z_out, pa_snow_depth]                          = unpack<2>(p_arrays_out);
+        hmap::Array *pa_z_out                                   = p_arrays_out[0];
+        hmap::Array *pa_snow_depth                              = p_arrays_out[1];
 
         hmap::Array depth_map_scaled = *pa_depth_map;
         hmap::remap(depth_map_scaled, 0.f, 1.f, dmin, dmax);
@@ -217,8 +307,31 @@ void compute_snow_simulation_node(BaseNode &node)
                                                     comm);
 
         *pa_z_out = *pa_z + *pa_snow_depth;
+
+        hmap::Array coverage = *pa_snow_depth / std::max(coverage_depth, 1e-6f);
+        hmap::clamp(coverage, 0.f, 1.f);
+
+        hmap::Texture tex = hmap::snow_colorize(
+            *pa_z,
+            *pa_snow_depth,
+            coverage,
+            snow_depth_updated,
+            talus,
+            coloring,
+            nullptr,
+            nullptr,
+            nullptr,
+            {snow_color.r, snow_color.g, snow_color.b},
+            {ground_color.r, ground_color.g, ground_color.b},
+            region,
+            transparent_ground);
+
+        for (size_t ch = 2; ch < p_arrays_out.size(); ++ch)
+          *p_arrays_out[ch] = std::move(tex.channels[ch - 2]);
       },
       node.cfg().cm_gpu);
+
+  p_tex->sync_overlap_buffers();
 }
 
 } // namespace hesiod

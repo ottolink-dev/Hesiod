@@ -1,0 +1,368 @@
+{
+  "version": "2.0.0-dev.3.10",
+  "files": 4,
+  "errors": 4,
+  "warnings": 4,
+  "results": [
+    {
+      "file": "/tmp/599-memory-smoke-native/noise-512-existing-1/exports/result..glb",
+      "result": {
+        "uri": "result..glb",
+        "mimeType": "model/gltf-binary",
+        "validatorVersion": "2.0.0-dev.3.10",
+        "validatedAt": "2026-12-16T12:59:24.273Z",
+        "issues": {
+          "numErrors": 2,
+          "numWarnings": 1,
+          "numInfos": 3,
+          "numHints": 0,
+          "messages": [
+            {
+              "code": "UNSUPPORTED_EXTENSION",
+              "message": "Cannot validate an extension as it is not supported by the validator: 'FB_ngon_encoding'.",
+              "severity": 2,
+              "pointer": "/extensionsUsed/1"
+            },
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/0/uri"
+            },
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/1/uri"
+            },
+            {
+              "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+              "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+              "severity": 1,
+              "pointer": "/meshes/0/primitives/0/material"
+            },
+            {
+              "code": "IO_ERROR",
+              "message": "Node Exception: Error: ENOENT: no such file or directory, open '/tmp/599-memory-smoke-native/noise-512-existing-1/exports/exports/result..png'",
+              "severity": 0,
+              "pointer": "/images/0/uri"
+            },
+            {
+              "code": "IO_ERROR",
+              "message": "Node Exception: Error: ENOENT: no such file or directory, open '/tmp/599-memory-smoke-native/noise-512-existing-1/exports/exports/result._nmap.png'",
+              "severity": 0,
+              "pointer": "/images/1/uri"
+            }
+          ],
+          "truncated": false
+        },
+        "info": {
+          "version": "2.0",
+          "generator": "Open Asset Import Library (assimp v6.0.0)",
+          "extensionsUsed": [
+            "KHR_materials_volume",
+            "FB_ngon_encoding"
+          ],
+          "resources": [
+            {
+              "pointer": "/buffers/0",
+              "mimeType": "application/gltf-buffer",
+              "storage": "glb",
+              "byteLength": 11501736
+            },
+            {
+              "pointer": "/images/0",
+              "storage": "external",
+              "uri": "exports/result..png"
+            },
+            {
+              "pointer": "/images/1",
+              "storage": "external",
+              "uri": "exports/result._nmap.png"
+            }
+          ],
+          "animationCount": 0,
+          "materialCount": 1,
+          "hasMorphTargets": false,
+          "hasSkins": false,
+          "hasTextures": true,
+          "hasDefaultScene": true,
+          "drawCallCount": 1,
+          "totalVertexCount": 261960,
+          "totalTriangleCount": 521878,
+          "maxUVs": 1,
+          "maxInfluences": 0,
+          "maxAttributes": 2
+        }
+      }
+    },
+    {
+      "file": "/tmp/599-memory-smoke-native/hill-512-stream-1/exports/result..glb",
+      "result": {
+        "uri": "result..glb",
+        "mimeType": "model/gltf-binary",
+        "validatorVersion": "2.0.0-dev.3.10",
+        "validatedAt": "2026-12-16T12:59:24.282Z",
+        "issues": {
+          "numErrors": 0,
+          "numWarnings": 1,
+          "numInfos": 2,
+          "numHints": 0,
+          "messages": [
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/0/uri"
+            },
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/1/uri"
+            },
+            {
+              "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+              "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+              "severity": 1,
+              "pointer": "/meshes/0/primitives/0/material"
+            }
+          ],
+          "truncated": false
+        },
+        "info": {
+          "version": "2.0",
+          "generator": "HighMap streaming export",
+          "resources": [
+            {
+              "pointer": "/buffers/0",
+              "mimeType": "application/gltf-buffer",
+              "storage": "glb",
+              "byteLength": 304428
+            },
+            {
+              "pointer": "/images/0",
+              "mimeType": "image/png",
+              "storage": "external",
+              "uri": "result..png",
+              "image": {
+                "width": 512,
+                "height": 512,
+                "format": "rgba",
+                "primaries": "srgb",
+                "transfer": "srgb",
+                "bits": 16
+              }
+            },
+            {
+              "pointer": "/images/1",
+              "mimeType": "image/png",
+              "storage": "external",
+              "uri": "result._nmap.png",
+              "image": {
+                "width": 512,
+                "height": 512,
+                "format": "rgba",
+                "primaries": "srgb",
+                "transfer": "srgb",
+                "bits": 16
+              }
+            }
+          ],
+          "animationCount": 0,
+          "materialCount": 1,
+          "hasMorphTargets": false,
+          "hasSkins": false,
+          "hasTextures": true,
+          "hasDefaultScene": true,
+          "drawCallCount": 1,
+          "totalVertexCount": 6948,
+          "totalTriangleCount": 13789,
+          "maxUVs": 1,
+          "maxInfluences": 0,
+          "maxAttributes": 2
+        }
+      }
+    },
+    {
+      "file": "/tmp/599-memory-smoke-native/hill-512-existing-1/exports/result..glb",
+      "result": {
+        "uri": "result..glb",
+        "mimeType": "model/gltf-binary",
+        "validatorVersion": "2.0.0-dev.3.10",
+        "validatedAt": "2026-12-16T12:59:24.285Z",
+        "issues": {
+          "numErrors": 2,
+          "numWarnings": 1,
+          "numInfos": 3,
+          "numHints": 0,
+          "messages": [
+            {
+              "code": "UNSUPPORTED_EXTENSION",
+              "message": "Cannot validate an extension as it is not supported by the validator: 'FB_ngon_encoding'.",
+              "severity": 2,
+              "pointer": "/extensionsUsed/1"
+            },
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/0/uri"
+            },
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/1/uri"
+            },
+            {
+              "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+              "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+              "severity": 1,
+              "pointer": "/meshes/0/primitives/0/material"
+            },
+            {
+              "code": "IO_ERROR",
+              "message": "Node Exception: Error: ENOENT: no such file or directory, open '/tmp/599-memory-smoke-native/hill-512-existing-1/exports/exports/result..png'",
+              "severity": 0,
+              "pointer": "/images/0/uri"
+            },
+            {
+              "code": "IO_ERROR",
+              "message": "Node Exception: Error: ENOENT: no such file or directory, open '/tmp/599-memory-smoke-native/hill-512-existing-1/exports/exports/result._nmap.png'",
+              "severity": 0,
+              "pointer": "/images/1/uri"
+            }
+          ],
+          "truncated": false
+        },
+        "info": {
+          "version": "2.0",
+          "generator": "Open Asset Import Library (assimp v6.0.0)",
+          "extensionsUsed": [
+            "KHR_materials_volume",
+            "FB_ngon_encoding"
+          ],
+          "resources": [
+            {
+              "pointer": "/buffers/0",
+              "mimeType": "application/gltf-buffer",
+              "storage": "glb",
+              "byteLength": 161480
+            },
+            {
+              "pointer": "/images/0",
+              "storage": "external",
+              "uri": "exports/result..png"
+            },
+            {
+              "pointer": "/images/1",
+              "storage": "external",
+              "uri": "exports/result._nmap.png"
+            }
+          ],
+          "animationCount": 0,
+          "materialCount": 1,
+          "hasMorphTargets": false,
+          "hasSkins": false,
+          "hasTextures": true,
+          "hasDefaultScene": true,
+          "drawCallCount": 1,
+          "totalVertexCount": 3691,
+          "totalTriangleCount": 7305,
+          "maxUVs": 1,
+          "maxInfluences": 0,
+          "maxAttributes": 2
+        }
+      }
+    },
+    {
+      "file": "/tmp/599-memory-smoke-native/noise-512-stream-1/exports/result..glb",
+      "result": {
+        "uri": "result..glb",
+        "mimeType": "model/gltf-binary",
+        "validatorVersion": "2.0.0-dev.3.10",
+        "validatedAt": "2026-12-16T12:59:24.373Z",
+        "issues": {
+          "numErrors": 0,
+          "numWarnings": 1,
+          "numInfos": 2,
+          "numHints": 0,
+          "messages": [
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/0/uri"
+            },
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/1/uri"
+            },
+            {
+              "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+              "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+              "severity": 1,
+              "pointer": "/meshes/0/primitives/0/material"
+            }
+          ],
+          "truncated": false
+        },
+        "info": {
+          "version": "2.0",
+          "generator": "HighMap streaming export",
+          "resources": [
+            {
+              "pointer": "/buffers/0",
+              "mimeType": "application/gltf-buffer",
+              "storage": "glb",
+              "byteLength": 11504904
+            },
+            {
+              "pointer": "/images/0",
+              "mimeType": "image/png",
+              "storage": "external",
+              "uri": "result..png",
+              "image": {
+                "width": 512,
+                "height": 512,
+                "format": "rgba",
+                "primaries": "srgb",
+                "transfer": "srgb",
+                "bits": 16
+              }
+            },
+            {
+              "pointer": "/images/1",
+              "mimeType": "image/png",
+              "storage": "external",
+              "uri": "result._nmap.png",
+              "image": {
+                "width": 512,
+                "height": 512,
+                "format": "rgba",
+                "primaries": "srgb",
+                "transfer": "srgb",
+                "bits": 16
+              }
+            }
+          ],
+          "animationCount": 0,
+          "materialCount": 1,
+          "hasMorphTargets": false,
+          "hasSkins": false,
+          "hasTextures": true,
+          "hasDefaultScene": true,
+          "drawCallCount": 1,
+          "totalVertexCount": 262032,
+          "totalTriangleCount": 522022,
+          "maxUVs": 1,
+          "maxInfluences": 0,
+          "maxAttributes": 2
+        }
+      }
+    }
+  ]
+}

@@ -162,6 +162,7 @@
             {
                 "keys": [
                     "abrasion_rate",
+                    "max_abrasion_depth",
                     "repose_rate",
                     "post_mix_method",
                     "post_mix",
@@ -173,6 +174,16 @@
                     "post_saturate"
                 ],
                 "name": "Abrasion & Repose"
+            },
+            {
+                "keys": [
+                    "coloring",
+                    "sand_color",
+                    "ground_color",
+                    "coverage_depth",
+                    "transparent_ground"
+                ],
+                "name": "Color View"
             }
         ],
         "parameters": {
@@ -188,6 +199,24 @@
                 "label": "Coarse Fraction",
                 "type": "Float"
             },
+            "coloring": {
+                "description": "Color view mode for the output texture: Sand Cover, Sand Depth, or Processes.",
+                "key": "coloring",
+                "label": "Coloring",
+                "type": "Enumeration"
+            },
+            "coverage_depth": {
+                "description": "Sand thickness at which the sand cover mask reaches full opacity.",
+                "key": "coverage_depth",
+                "label": "Full Cover Depth",
+                "type": "Float"
+            },
+            "ground_color": {
+                "description": "Color used for bare bedrock in the color view texture.",
+                "key": "ground_color",
+                "label": "Ground Color",
+                "type": "Color"
+            },
             "levels": {
                 "description": "Number of resolution levels (1 = single-scale). Each level halves the resolution.",
                 "key": "levels",
@@ -198,6 +227,12 @@
                 "description": "Volume/height of sand grain packet displaced per hop.",
                 "key": "matter_to_move",
                 "label": "Matter to Move",
+                "type": "Float"
+            },
+            "max_abrasion_depth": {
+                "description": "Maximum total bedrock depth that can be abraded below the initial bedrock elevation (in height units). 0 disables bedrock abrasion.",
+                "key": "max_abrasion_depth",
+                "label": "Max Abrasion Depth",
                 "type": "Float"
             },
             "max_shadow_dist": {
@@ -266,6 +301,12 @@
                 "label": "Sand Height",
                 "type": "Float"
             },
+            "sand_color": {
+                "description": "Color used for sand in the color view texture.",
+                "key": "sand_color",
+                "label": "Sand Color",
+                "type": "Color"
+            },
             "sand_repose_angle": {
                 "description": "Angle of repose for loose sediment (in degrees, typically ~33 deg).",
                 "key": "sand_repose_angle",
@@ -295,6 +336,12 @@
                 "key": "steps",
                 "label": "Steps",
                 "type": "Integer"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare bedrock is transparent (alpha driven by coverage) and RGB contains only the sand layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
             },
             "wind_angle": {
                 "description": "Wind direction angle in degrees.",
@@ -344,6 +391,12 @@
                 "caption": "sediment",
                 "data_type": "VirtualArray",
                 "description": "Output final sand thickness map.",
+                "type": "output"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
+                "description": "Color view RGBA texture of the aeolian simulation generated using sand_colorize.",
                 "type": "output"
             },
             "vegetation": {
@@ -918,6 +971,267 @@
                 "caption": "output",
                 "data_type": "VirtualArray",
                 "description": "The generated heightmap from brush strokes.",
+                "type": "output"
+            }
+        }
+    },
+    "BasinUplift": {
+        "category": "Erosion/Stratify",
+        "description": "Applies terrain-driven fault-block uplift and subsidence using drainage basin segmentation. Segments the heightmap (or its inverted counterpart) into macro-basins via a flow graph seeded at interior and border sinks, assigns each basin a deterministic signed vertical offset and optional planar tilt, and blends across basin boundaries with finite-width scarp smoothing and optional domain warping.",
+        "label": "BasinUplift",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "amplitude",
+                    "tilt_amplitude",
+                    "seed",
+                    "prefilter_radius",
+                    "scarp_radius",
+                    "min_area_fraction",
+                    "invert_terrain",
+                    "fast_approx",
+                    "dn_add_default_noise",
+                    "dn_noise_type",
+                    "dn_seed",
+                    "dn_noise_amp",
+                    "dn_kw",
+                    "dn_smoothness",
+                    "mask_clamp",
+                    "mask_normalize",
+                    "mask_inverse",
+                    "mask_activate",
+                    "mask_type",
+                    "mask_radius",
+                    "mask_gain",
+                    "post_mix_method",
+                    "post_mix",
+                    "post_inverse",
+                    "post_gamma",
+                    "post_gain",
+                    "post_smoothing_radius",
+                    "post_remap",
+                    "post_saturate"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "amplitude": {
+                "description": "Maximum vertical uplift/subsidence magnitude applied per drainage basin.",
+                "key": "amplitude",
+                "label": "Amplitude",
+                "type": "Float"
+            },
+            "dn_add_default_noise": {
+                "description": "Enables or disables the built-in drainage noise. If an external noise input is provided, it overrides this default noise.",
+                "key": "dn_add_default_noise",
+                "label": "Activate",
+                "type": "Bool"
+            },
+            "dn_kw": {
+                "description": "Base spatial frequencies in the X and Y directions.",
+                "key": "dn_kw",
+                "label": "Spatial Frequency",
+                "type": "Float"
+            },
+            "dn_noise_amp": {
+                "description": "Noise amplitude.",
+                "key": "dn_noise_amp",
+                "label": "Amplitude",
+                "type": "Float"
+            },
+            "dn_noise_type": {
+                "description": "Noise type.",
+                "key": "dn_noise_type",
+                "label": "Type",
+                "type": "Enumeration"
+            },
+            "dn_seed": {
+                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
+                "key": "dn_seed",
+                "label": "Seed",
+                "type": "Random seed number"
+            },
+            "dn_smoothness": {
+                "description": "Controls the resulting smoothness of the fractal layering process.",
+                "key": "dn_smoothness",
+                "label": "Smoothness",
+                "type": "Float"
+            },
+            "fast_approx": {
+                "description": "When enabled, uses faster approximate bucket-queue flooding during flow-graph basin segmentation.",
+                "key": "fast_approx",
+                "label": "Fast Approximation",
+                "type": "Bool"
+            },
+            "invert_terrain": {
+                "description": "When enabled, segments the inverted heightmap (-z) so basins center on peaks and fault scarps follow valley floors instead of watershed ridges.",
+                "key": "invert_terrain",
+                "label": "Invert Terrain",
+                "type": "Bool"
+            },
+            "mask_activate": {
+                "description": "Enables or disables the internal mask. If the node's 'mask' input is connected, this setting is bypassed and the input mask is used instead.",
+                "key": "mask_activate",
+                "label": "Activate Default Mask",
+                "type": "Bool"
+            },
+            "mask_clamp": {
+                "description": "Clamps the mask values to the range [0, 1].",
+                "key": "mask_clamp",
+                "label": "Clamp to [0, 1]",
+                "type": "Bool"
+            },
+            "mask_gain": {
+                "description": "Controls the intensity or influence of the internal mask. Bypassed if the 'mask' input is connected.",
+                "key": "mask_gain",
+                "label": "Mask Gain",
+                "type": "Float"
+            },
+            "mask_inverse": {
+                "description": "Inverts the internal mask, applying the operator where the mask is low. Ignored if a 'mask' input is provided.",
+                "key": "mask_inverse",
+                "label": "Inverse Mask",
+                "type": "Bool"
+            },
+            "mask_normalize": {
+                "description": "Normalizes the mask values to the range [0, 1] using standard deviation clipping.",
+                "key": "mask_normalize",
+                "label": "Normalize",
+                "type": "Bool"
+            },
+            "mask_radius": {
+                "description": "Defines the smoothing radius for the internal mask. A value of 0 disables smoothing. This is bypassed if the 'mask' input is used.",
+                "key": "mask_radius",
+                "label": "Mask Radius",
+                "type": "Float"
+            },
+            "mask_type": {
+                "description": "Specifies how the internal mask is computed: 'Elevation' uses height, 'Gradient Norm' uses slope, and 'Elevation mid-range' selects the middle portion of the height range. This parameter is ignored when a 'mask' input is connected.",
+                "key": "mask_type",
+                "label": "Mask Type",
+                "type": "Choice"
+            },
+            "min_area_fraction": {
+                "description": "Smooth uplift attenuation threshold expressed as a fraction of the mean basin area, suppressing uplift on tiny sliver basins.",
+                "key": "min_area_fraction",
+                "label": "Min Area Fraction",
+                "type": "Float"
+            },
+            "post_gain": {
+                "description": "Mid-centered gain transformation applied to the elevation values. This is a non-linear recurve operator centered around the mid elevation (typically 0.5). Increasing the gain pushes values toward the minimum and maximum elevations, creating flatter low/high regions with a steeper transition around the midpoint.",
+                "key": "post_gain",
+                "label": "Gain",
+                "type": "Float"
+            },
+            "post_gamma": {
+                "description": "Standard gamma correction applied to the elevation values. This is a monotonic power-law remapping that shifts emphasis toward low or high elevations, making the overall shape sharper or bulkier without changing its ordering.",
+                "key": "post_gamma",
+                "label": "Gamma",
+                "type": "Float"
+            },
+            "post_inverse": {
+                "description": "Inverts the output values after processing, flipping low and high values across the midrange.",
+                "key": "post_inverse",
+                "label": "Invert Output",
+                "type": "Bool"
+            },
+            "post_mix": {
+                "description": "Mixing factor for blending input and output values. A value of 0 uses only the input, 1 uses only the output, and intermediate values perform a linear interpolation.",
+                "key": "post_mix",
+                "label": "Mix Factor",
+                "type": "Float"
+            },
+            "post_mix_method": {
+                "description": "Method used to combine input and output values. Options include linear interpolation (default), min, max, smooth min, smooth max, add, and subtract.",
+                "key": "post_mix_method",
+                "label": "Mix Method",
+                "type": "Enumeration"
+            },
+            "post_remap": {
+                "description": "Linearly remaps the output values to a specified target range (default is [0, 1]).",
+                "key": "post_remap",
+                "label": "Remap Range",
+                "type": "Value range"
+            },
+            "post_saturate": {
+                "description": "Modifies the amplitude of elevations by first clamping them to a given interval and then scaling them so that the restricted interval matches the original input range. This enhances contrast in elevation variations while maintaining overall structure.",
+                "key": "post_saturate",
+                "label": "Saturation Range",
+                "type": "Value range"
+            },
+            "post_smoothing_radius": {
+                "description": "Defines the radius for post-processing smoothing, determining the size of the neighborhood used to average local values and reduce high-frequency detail. A radius of 0 disables smoothing.",
+                "key": "post_smoothing_radius",
+                "label": "Smoothing Radius",
+                "type": "Float"
+            },
+            "prefilter_radius": {
+                "description": "Normalized pre-smoothing radius applied to the guiding elevation surface to control basin/block scale. A value of 0 disables pre-smoothing.",
+                "key": "prefilter_radius",
+                "label": "Prefilter Radius",
+                "type": "Float"
+            },
+            "scarp_radius": {
+                "description": "Normalized smoothing radius applied to the uplift field, controlling the width of fault scarps across basin boundaries. A value of 0 disables scarp smoothing.",
+                "key": "scarp_radius",
+                "label": "Scarp Radius",
+                "type": "Float"
+            },
+            "seed": {
+                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Random seed number"
+            },
+            "tilt_amplitude": {
+                "description": "Maximum per-basin planar tilt amplitude across each fault block (0 disables tilting).",
+                "key": "tilt_amplitude",
+                "label": "Tilt Amplitude",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "basin_id_map": {
+                "caption": "basin_id_map",
+                "data_type": "VirtualArray",
+                "description": "Integer drainage basin identifier assigned to each cell.",
+                "type": "output"
+            },
+            "dx": {
+                "caption": "dx",
+                "data_type": "VirtualArray",
+                "description": "Displacement with respect to the domain size (x-direction).",
+                "type": "input"
+            },
+            "dy": {
+                "caption": "dy",
+                "data_type": "VirtualArray",
+                "description": "Displacement with respect to the domain size (y-direction).",
+                "type": "input"
+            },
+            "input": {
+                "caption": "input",
+                "data_type": "VirtualArray",
+                "description": "Input heightmap used for basin segmentation and uplifted in the output.",
+                "type": "input"
+            },
+            "mask": {
+                "caption": "mask",
+                "data_type": "VirtualArray",
+                "description": "Optional blending mask controlling the spatial intensity of the uplift.",
+                "type": "input"
+            },
+            "output": {
+                "caption": "output",
+                "data_type": "VirtualArray",
+                "description": "Heightmap with basin fault-block uplift and subsidence applied.",
+                "type": "output"
+            },
+            "uplift_map": {
+                "caption": "uplift_map",
+                "data_type": "VirtualArray",
+                "description": "Signed uplift/subsidence elevation delta field applied to the input heightmap.",
                 "type": "output"
             }
         }
@@ -2383,6 +2697,134 @@
                 "data_type": "VirtualArray",
                 "description": "Resulting heightmap after applying the oblique clamping operation.",
                 "type": "output"
+            }
+        }
+    },
+    "ClimateSimulation": {
+        "category": "Biomes",
+        "description": "Simulates surface temperature and atmospheric moisture/precipitation fields from terrain elevation using 3D wind advection-condensation.",
+        "parameter_groups": [
+            {
+                "name": "Wind",
+                "parameters": [
+                    "angle",
+                    "speed",
+                    "channeling"
+                ]
+            },
+            {
+                "name": "Moisture",
+                "parameters": [
+                    "sat_scale",
+                    "evap_rate",
+                    "precip_rate",
+                    "uplift_scale"
+                ]
+            },
+            {
+                "name": "Advanced",
+                "parameters": [
+                    "n_iter",
+                    "dt",
+                    "normalize"
+                ]
+            }
+        ],
+        "parameters": {
+            "angle": {
+                "default": 0.0,
+                "description": "Prevailing wind direction in degrees.",
+                "max": 180.0,
+                "min": -180.0,
+                "type": "float"
+            },
+            "channeling": {
+                "default": 0.75,
+                "description": "Terrain-following wind deflection strength in [0, 1].",
+                "max": 1.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "dt": {
+                "default": 1.0,
+                "description": "Advection time step in grid cells per unit wind.",
+                "max": 5.0,
+                "min": 0.1,
+                "type": "float"
+            },
+            "evap_rate": {
+                "default": 0.25,
+                "description": "Evaporation rate in [0, 1].",
+                "max": 1.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "n_iter": {
+                "default": 64,
+                "description": "Number of advection-condensation iterations.",
+                "max": 512,
+                "min": 1,
+                "type": "int"
+            },
+            "normalize": {
+                "default": true,
+                "description": "Normalize moisture and precipitation outputs to [0, 1].",
+                "type": "bool"
+            },
+            "precip_rate": {
+                "default": 0.5,
+                "description": "Condensation and precipitation rate in [0, 1].",
+                "max": 1.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "sat_scale": {
+                "default": 2.0,
+                "description": "Exponential saturation capacity parameter with temperature.",
+                "max": 10.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "speed": {
+                "default": 1.0,
+                "description": "Reference ambient wind speed.",
+                "max": 5.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "uplift_scale": {
+                "default": 1.0,
+                "description": "Strength of orographic uplift cooling from wind uplift.",
+                "max": 5.0,
+                "min": 0.0,
+                "type": "float"
+            }
+        },
+        "ports": {
+            "elevation": {
+                "description": "Input terrain elevation.",
+                "direction": "in",
+                "type": "VirtualArray"
+            },
+            "moisture": {
+                "description": "Simulated atmospheric moisture in [0, 1].",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "precipitation": {
+                "description": "Accumulated precipitation.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "temperature": {
+                "description": "Surface temperature in [0, 1] derived from elevation.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "water_mask": {
+                "description": "Optional ocean/water mask acting as a moisture evaporation source.",
+                "direction": "in",
+                "type": "VirtualArray"
             }
         }
     },
@@ -4229,6 +4671,93 @@
             }
         }
     },
+    "ColorizeLIC": {
+        "category": "Texture",
+        "description": "ColorizeLIC visualizes a 2D vector field (u, v) using Line Integral Convolution (LIC) and maps the vector magnitude to a colormap.",
+        "label": "ColorizeLIC",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "kernel_length",
+                    "step_size",
+                    "contrast",
+                    "seed"
+                ],
+                "name": "LIC"
+            },
+            {
+                "keys": [
+                    "cmap",
+                    "reverse"
+                ],
+                "name": "Colormap"
+            }
+        ],
+        "parameters": {
+            "cmap": {
+                "description": "Colormap applied to the vector magnitude.",
+                "key": "cmap",
+                "label": "Colormap",
+                "type": "Enumeration"
+            },
+            "contrast": {
+                "description": "Strength of LIC streak modulation in [0, 1].",
+                "key": "contrast",
+                "label": "Contrast",
+                "type": "Float"
+            },
+            "kernel_length": {
+                "description": "Half-length of streamline integration in pixels.",
+                "key": "kernel_length",
+                "label": "Kernel Length",
+                "type": "Float"
+            },
+            "reverse": {
+                "description": "Reverse the colormap range.",
+                "key": "reverse",
+                "label": "Reverse Colormap",
+                "type": "Bool"
+            },
+            "seed": {
+                "description": "Random seed number, used for internal white-noise generation.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Seed"
+            },
+            "step_size": {
+                "description": "Integration step size in pixels.",
+                "key": "step_size",
+                "label": "Step Size",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "u": {
+                "caption": "u",
+                "data_type": "VirtualArray",
+                "description": "X-component of the 2D vector field.",
+                "type": "input"
+            },
+            "v": {
+                "caption": "v",
+                "data_type": "VirtualArray",
+                "description": "Y-component of the 2D vector field.",
+                "type": "input"
+            },
+            "noise": {
+                "caption": "noise",
+                "data_type": "VirtualArray",
+                "description": "Optional custom input noise array.",
+                "type": "input"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
+                "description": "Output RGBA texture.",
+                "type": "output"
+            }
+        }
+    },
     "ColorizeSolid": {
         "category": "Texture",
         "description": "ColorizeSolid generates an uniform texture based on an input color.",
@@ -5125,6 +5654,7 @@
                     "n_craters",
                     "r_min",
                     "r_max",
+                    "r_power",
                     "angle",
                     "elevation_offset",
                     "inner_depth",
@@ -5310,6 +5840,12 @@
                 "description": "Minimum crater radius.",
                 "key": "r_min",
                 "label": "Min Radius",
+                "type": "Float"
+            },
+            "r_power": {
+                "description": "Power-law exponent controlling the crater radius distribution (1 is uniform, values greater than 1 bias toward smaller craters).",
+                "key": "r_power",
+                "label": "Radius Power Law",
                 "type": "Float"
             },
             "seed": {
@@ -6691,6 +7227,12 @@
             }
         ],
         "parameters": {
+            "stream_export": {
+                "description": "Streams optimized GLB2 geometry and PNG images through temporary files. Requires no mask and finite elevation in [-1,1]. Detail normals must match the elevation resolution. Extra working memory is bounded by tile and image-strip size; source residency follows the graph storage policy. Off by default.",
+                "key": "stream_export",
+                "label": "Stream Optimized GLB (No Mask)",
+                "type": "Bool"
+            },
             "auto_export": {
                 "description": "Controls whether the output file is automatically written when the node is updated. Default is false. When set to true, the file is saved automatically on updates. If false, use the 'Force Reload' button on the node to manually trigger the export.",
                 "key": "auto_export",
@@ -6953,6 +7495,57 @@
             "point_data3": {
                 "caption": "point_data3",
                 "data_type": "vector<float>",
+                "description": "No description",
+                "type": "input"
+            }
+        }
+    },
+    "ExportForest": {
+        "category": "Export",
+        "description": "Exports a forest as CSV or PLY.",
+        "label": "ExportForest",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "fname",
+                    "pattern",
+                    "auto_export"
+                ],
+                "name": "csv"
+            },
+            {
+                "keys": [
+                    "fname",
+                    "pattern",
+                    "auto_export"
+                ],
+                "name": "ply"
+            }
+        ],
+        "parameters": {
+            "auto_export": {
+                "description": "No description",
+                "key": "auto_export",
+                "label": "Auto Export on Node Update",
+                "type": "Bool"
+            },
+            "fname": {
+                "description": "No description",
+                "key": "fname",
+                "label": "fname",
+                "type": "Filename"
+            },
+            "pattern": {
+                "description": "No description",
+                "key": "pattern",
+                "label": "Filename Pattern",
+                "type": "String"
+            }
+        },
+        "ports": {
+            "input": {
+                "caption": "input",
+                "data_type": "Forest",
                 "description": "No description",
                 "type": "input"
             }
@@ -7322,6 +7915,57 @@
             }
         }
     },
+    "ExportRocks": {
+        "category": "Export",
+        "description": "Exports a rock field as CSV or PLY.",
+        "label": "ExportRocks",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "fname",
+                    "pattern",
+                    "auto_export"
+                ],
+                "name": "csv"
+            },
+            {
+                "keys": [
+                    "fname",
+                    "pattern",
+                    "auto_export"
+                ],
+                "name": "ply"
+            }
+        ],
+        "parameters": {
+            "auto_export": {
+                "description": "No description",
+                "key": "auto_export",
+                "label": "Auto Export on Node Update",
+                "type": "Bool"
+            },
+            "fname": {
+                "description": "No description",
+                "key": "fname",
+                "label": "fname",
+                "type": "Filename"
+            },
+            "pattern": {
+                "description": "No description",
+                "key": "pattern",
+                "label": "Filename Pattern",
+                "type": "String"
+            }
+        },
+        "ports": {
+            "input": {
+                "caption": "input",
+                "data_type": "RockField",
+                "description": "No description",
+                "type": "input"
+            }
+        }
+    },
     "ExportScene": {
         "category": "WIP",
         "description": "Exports full terrain scenes including heightmaps, water meshes, scatter instances, paths, and textures to USD or standard formats.",
@@ -7411,6 +8055,12 @@
                 "description": "No description",
                 "type": "input"
             },
+            "forest": {
+                "caption": "forest",
+                "data_type": "Forest",
+                "description": "Forest to include in the scene.",
+                "type": "input"
+            },
             "heightmap": {
                 "caption": "heightmap",
                 "data_type": "VirtualArray",
@@ -7427,6 +8077,12 @@
                 "caption": "path 2",
                 "data_type": "Path",
                 "description": "No description",
+                "type": "input"
+            },
+            "rocks": {
+                "caption": "rocks",
+                "data_type": "RockField",
+                "description": "Rock field to include in the scene.",
                 "type": "input"
             },
             "texture": {
@@ -7829,6 +8485,87 @@
                 "data_type": "VirtualArray",
                 "description": "Filtered heightmap.",
                 "type": "output"
+            }
+        }
+    },
+    "FillMaskedHoles": {
+        "category": "Operator/Resynthesis",
+        "description": "Smoothly reconstructs masked holes in a heightmap using tileable GPU biharmonic interpolation with C1 continuity while preserving the original terrain outside the mask.",
+        "label": "FillMaskedHoles",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "duration",
+                    "tolerance",
+                    "omega"
+                ],
+                "name": "Solver"
+            },
+            {
+                "keys": [
+                    "detail_amplitude",
+                    "patch_radius",
+                    "seed"
+                ],
+                "name": "Detail"
+            }
+        ],
+        "parameters": {
+            "detail_amplitude": {
+                "description": "Amplitude of gradient-patch detail injected inside the hole (0 = pure smooth harmonic fill).",
+                "key": "detail_amplitude",
+                "label": "Detail Amplitude",
+                "type": "Float"
+            },
+            "omega": {
+                "description": "Relaxation factor for the iterative solver (0 uses the automatic default of 0.5).",
+                "key": "omega",
+                "label": "Relaxation Factor",
+                "type": "Float"
+            },
+            "patch_radius": {
+                "description": "Normalized radius of gradient patches harvested from the unmasked terrain.",
+                "key": "patch_radius",
+                "label": "Patch Radius",
+                "type": "Float"
+            },
+            "seed": {
+                "description": "Random seed for deterministic patch selection.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Seed"
+            },
+            "tolerance": {
+                "description": "Convergence tolerance for biharmonic interpolation.",
+                "key": "tolerance",
+                "label": "Tolerance",
+                "type": "Float"
+            },
+            "duration": {
+                "description": "Normalized solver duration (scales maximum iterations with terrain resolution).",
+                "key": "duration",
+                "label": "Duration",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "input": {
+                "caption": "input",
+                "data_type": "hmap::VirtualArray",
+                "description": "Input heightmap.",
+                "type": "in"
+            },
+            "mask": {
+                "caption": "mask",
+                "data_type": "hmap::VirtualArray",
+                "description": "Hole mask in [0, 1] (> 0 = holes to fill, <= 0 = preserved terrain).",
+                "type": "in"
+            },
+            "output": {
+                "caption": "output",
+                "data_type": "hmap::VirtualArray",
+                "description": "Heightmap with masked holes filled.",
+                "type": "out"
             }
         }
     },
@@ -8783,6 +9520,180 @@
             }
         }
     },
+    "FlowFixingPriorityFlood": {
+        "category": "WIP",
+        "description": "Ensures every non-outlet cell has a strictly descending 8-neighbor flow path to a domain boundary using Priority-Flood.",
+        "label": "FlowFixingPriorityFlood",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "riverbed_slope",
+                    "carve_ratio",
+                    "order_depressions",
+                    "carve_riverbed",
+                    "talus_riverbank",
+                    "shoulder_height",
+                    "dn_add_default_noise",
+                    "dn_noise_type",
+                    "dn_seed",
+                    "dn_noise_amp",
+                    "dn_kw",
+                    "dn_smoothness",
+                    "post_mix_method",
+                    "post_mix",
+                    "post_inverse",
+                    "post_gamma",
+                    "post_gain",
+                    "post_smoothing_radius",
+                    "post_remap",
+                    "post_saturate"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "carve_ratio": {
+                "description": "Blend between pure fill (0.0) and pure breach carving (1.0).",
+                "key": "carve_ratio",
+                "label": "Carve Ratio",
+                "type": "Float"
+            },
+            "carve_riverbed": {
+                "description": "Whether to widen carved channels with a monotonic bank-relaxation pass.",
+                "key": "carve_riverbed",
+                "label": "Carve Riverbed",
+                "type": "Bool"
+            },
+            "dn_add_default_noise": {
+                "description": "Enables or disables the built-in drainage noise. If an external noise input is provided, it overrides this default noise.",
+                "key": "dn_add_default_noise",
+                "label": "Activate",
+                "type": "Bool"
+            },
+            "dn_kw": {
+                "description": "Base spatial frequencies in the X and Y directions.",
+                "key": "dn_kw",
+                "label": "Spatial Frequency",
+                "type": "Float"
+            },
+            "dn_noise_amp": {
+                "description": "Noise amplitude.",
+                "key": "dn_noise_amp",
+                "label": "Amplitude",
+                "type": "Float"
+            },
+            "dn_noise_type": {
+                "description": "Noise type.",
+                "key": "dn_noise_type",
+                "label": "Type",
+                "type": "Enumeration"
+            },
+            "dn_seed": {
+                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
+                "key": "dn_seed",
+                "label": "Seed",
+                "type": "Random seed number"
+            },
+            "dn_smoothness": {
+                "description": "Controls the resulting smoothness of the fractal layering process.",
+                "key": "dn_smoothness",
+                "label": "Smoothness",
+                "type": "Float"
+            },
+            "order_depressions": {
+                "description": "Use a min-heap inside depressions instead of a FIFO queue so internal paths follow low valley floors.",
+                "key": "order_depressions",
+                "label": "Order Depressions",
+                "type": "Bool"
+            },
+            "post_gain": {
+                "description": "Mid-centered gain transformation applied to the elevation values. This is a non-linear recurve operator centered around the mid elevation (typically 0.5). Increasing the gain pushes values toward the minimum and maximum elevations, creating flatter low/high regions with a steeper transition around the midpoint.",
+                "key": "post_gain",
+                "label": "Gain",
+                "type": "Float"
+            },
+            "post_gamma": {
+                "description": "Standard gamma correction applied to the elevation values. This is a monotonic power-law remapping that shifts emphasis toward low or high elevations, making the overall shape sharper or bulkier without changing its ordering.",
+                "key": "post_gamma",
+                "label": "Gamma",
+                "type": "Float"
+            },
+            "post_inverse": {
+                "description": "Inverts the output values after processing, flipping low and high values across the midrange.",
+                "key": "post_inverse",
+                "label": "Invert Output",
+                "type": "Bool"
+            },
+            "post_mix": {
+                "description": "Mixing factor for blending input and output values. A value of 0 uses only the input, 1 uses only the output, and intermediate values perform a linear interpolation.",
+                "key": "post_mix",
+                "label": "Mix Factor",
+                "type": "Float"
+            },
+            "post_mix_method": {
+                "description": "Method used to combine input and output values. Options include linear interpolation (default), min, max, smooth min, smooth max, add, and subtract.",
+                "key": "post_mix_method",
+                "label": "Mix Method",
+                "type": "Enumeration"
+            },
+            "post_remap": {
+                "description": "Linearly remaps the output values to a specified target range (default is [0, 1]).",
+                "key": "post_remap",
+                "label": "Remap Range",
+                "type": "Value range"
+            },
+            "post_saturate": {
+                "description": "Modifies the amplitude of elevations by first clamping them to a given interval and then scaling them so that the restricted interval matches the original input range. This enhances contrast in elevation variations while maintaining overall structure.",
+                "key": "post_saturate",
+                "label": "Saturation Range",
+                "type": "Value range"
+            },
+            "post_smoothing_radius": {
+                "description": "Defines the radius for post-processing smoothing, determining the size of the neighborhood used to average local values and reduce high-frequency detail. A radius of 0 disables smoothing.",
+                "key": "post_smoothing_radius",
+                "label": "Smoothing Radius",
+                "type": "Float"
+            },
+            "riverbed_slope": {
+                "description": "Minimum slope enforced along flow-tree edges.",
+                "key": "riverbed_slope",
+                "label": "Riverbed Slope",
+                "type": "Float"
+            },
+            "shoulder_height": {
+                "description": "Vertical height scale over which riverbank slope tapers smoothly toward untouched terrain (0.0 for constant linear talus walls).",
+                "key": "shoulder_height",
+                "label": "Shoulder Height",
+                "type": "Float"
+            },
+            "talus_riverbank": {
+                "description": "Target riverbank slope for channel widening.",
+                "key": "talus_riverbank",
+                "label": "Riverbank Slope",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "input": {
+                "caption": "input",
+                "data_type": "VirtualArray",
+                "description": "Input heightmap.",
+                "type": "input"
+            },
+            "noise_r": {
+                "caption": "noise_r",
+                "data_type": "VirtualArray",
+                "description": "Optional noise modulating riverbank slope.",
+                "type": "input"
+            },
+            "output": {
+                "caption": "output",
+                "data_type": "VirtualArray",
+                "description": "Output heightmap with guaranteed unbroken flow paths.",
+                "type": "output"
+            }
+        }
+    },
     "FlowSimulation": {
         "category": "Hydrology",
         "description": "Simulates shallow-water surface runoff and sediment advection across the heightmap.",
@@ -9240,13 +10151,46 @@
                 "keys": [
                     "scale_radius",
                     "prune_collisions",
+                    "reinforce_class_clusters"
+                ],
+                "name": "Transform & Clustering"
+            },
+            {
+                "keys": [
                     "prune_density",
+                    "enable_elevation_slope_pruning",
+                    "elevation_range",
+                    "slope_cutoff"
+                ],
+                "name": "Density Pruning"
+            },
+            {
+                "keys": [
+                    "compute_density",
                     "seed"
                 ],
-                "name": "main"
+                "name": "Output & Seed"
             }
         ],
         "parameters": {
+            "compute_density": {
+                "description": "When enabled, computes an output density map from the processed instances.",
+                "key": "compute_density",
+                "label": "Compute Density",
+                "type": "Bool"
+            },
+            "elevation_range": {
+                "description": "Valid elevation range for retaining instances when an elevation input is connected.",
+                "key": "elevation_range",
+                "label": "Elevation Range",
+                "type": "Value range"
+            },
+            "enable_density_pruning": {
+                "description": "Enables or disables density-based pruning and elevation/slope rejection filters.",
+                "key": "enable_density_pruning",
+                "label": "Enable Density Pruning",
+                "type": "Bool"
+            },
             "prune_collisions": {
                 "description": "When enabled, eliminates overlapping trees by discarding smaller colliding trees.",
                 "key": "prune_collisions",
@@ -9259,6 +10203,12 @@
                 "label": "Prune Density",
                 "type": "Float"
             },
+            "reinforce_class_clusters": {
+                "description": "Number of iterations to reinforce spatial clustering of same-class instances.",
+                "key": "reinforce_class_clusters",
+                "label": "Reinforce Class Clusters",
+                "type": "Integer"
+            },
             "scale_radius": {
                 "description": "Scaling factor applied to tree radii.",
                 "key": "scale_radius",
@@ -9270,9 +10220,27 @@
                 "key": "seed",
                 "label": "Seed",
                 "type": "Random seed number"
+            },
+            "slope_cutoff": {
+                "description": "Maximum normalized slope threshold above which instances are rejected when an elevation input is connected.",
+                "key": "slope_cutoff",
+                "label": "Slope Cut-off",
+                "type": "Float"
+            },
+            "slope_width": {
+                "description": "Transition width around the slope cut-off threshold for smooth rejection.",
+                "key": "slope_width",
+                "label": "Slope Width",
+                "type": "Float"
             }
         },
         "ports": {
+            "density": {
+                "caption": "density",
+                "data_type": "VirtualArray",
+                "description": "Density map of the processed instances.",
+                "type": "output"
+            },
             "density_mask": {
                 "caption": "density_mask",
                 "data_type": "VirtualArray",
@@ -12433,283 +13401,6 @@
             }
         }
     },
-    "HydraulicSaleve": {
-        "category": "Erosion/Hydraulic",
-        "description": "Simulates hydraulic erosion using a stream power law on an adaptive triangulated mesh. The terrain is converted to a mesh, eroded through flow accumulation and slope-driven processes, then projected back to a heightmap. The main influencing parameters are 'Drainage Exponent' and 'Maximum Slope (Domain Center)', which drive most of the terrain shaping.",
-        "label": "HydraulicSaleve",
-        "parameter_groups": [
-            {
-                "keys": [
-                    "seed",
-                    "strength",
-                    "m_exp",
-                    "drainage_noise_strength",
-                    "uplift_rate",
-                    "uniform_smax",
-                    "smax",
-                    "smin",
-                    "scale_erodibility_with_z",
-                    "erodibility_distrib_exp",
-                    "deposition_radius",
-                    "eposition_strength",
-                    "stream_exp",
-                    "stream_strength",
-                    "control_points_count",
-                    "tolerance",
-                    "max_iterations",
-                    "itp_method",
-                    "enable_post_smoothing",
-                    "dn_add_default_noise",
-                    "dn_noise_type",
-                    "dn_seed",
-                    "dn_noise_amp",
-                    "dn_kw",
-                    "dn_smoothness",
-                    "post_mix_method",
-                    "post_mix",
-                    "post_inverse",
-                    "post_gamma",
-                    "post_gain",
-                    "post_smoothing_radius",
-                    "post_remap",
-                    "post_saturate"
-                ],
-                "name": "main"
-            }
-        ],
-        "parameters": {
-            "control_points_count": {
-                "description": "Number of vertices in the adaptive triangulated mesh. Higher => more details, slower computation.",
-                "key": "control_points_count",
-                "label": "Control Points Count",
-                "type": "Integer"
-            },
-            "deposition_radius": {
-                "description": "Spatial extent where sediment is redistributed. Larger => smoother, more diffused deposition.",
-                "key": "deposition_radius",
-                "label": "Deposition Radius",
-                "type": "Float"
-            },
-            "dn_add_default_noise": {
-                "description": "Enables or disables the built-in drainage noise. If an external noise input is provided, it overrides this default noise.",
-                "key": "dn_add_default_noise",
-                "label": "Activate",
-                "type": "Bool"
-            },
-            "dn_kw": {
-                "description": "Base spatial frequencies in the X and Y directions.",
-                "key": "dn_kw",
-                "label": "Spatial Frequency",
-                "type": "Float"
-            },
-            "dn_noise_amp": {
-                "description": "Noise amplitude.",
-                "key": "dn_noise_amp",
-                "label": "Amplitude",
-                "type": "Float"
-            },
-            "dn_noise_type": {
-                "description": "Noise type.",
-                "key": "dn_noise_type",
-                "label": "Type",
-                "type": "Enumeration"
-            },
-            "dn_seed": {
-                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
-                "key": "dn_seed",
-                "label": "Seed",
-                "type": "Random seed number"
-            },
-            "dn_smoothness": {
-                "description": "Controls the resulting smoothness of the fractal layering process.",
-                "key": "dn_smoothness",
-                "label": "Smoothness",
-                "type": "Float"
-            },
-            "drainage_noise_strength": {
-                "description": "Adds spatial perturbation to flow directions. Breaks symmetry and produces more natural, irregular drainage patterns.",
-                "key": "drainage_noise_strength",
-                "label": "Drainage Noise Strength",
-                "type": "Float"
-            },
-            "enable_post_smoothing": {
-                "description": "Applies a smoothing pass to the final eroded surface to suppress numerical rill artifacts.",
-                "key": "enable_post_smoothing",
-                "label": "Enable Smoothing",
-                "type": "Bool"
-            },
-            "eposition_strength": {
-                "description": "Amount of material deposited during erosion. Higher => more filling of valleys and flatter basins.",
-                "key": "eposition_strength",
-                "label": "Sediment Deposition Strength",
-                "type": "Float"
-            },
-            "erodibility_distrib_exp": {
-                "description": "Exponent weighting the spatial distribution of rock erodibility across the terrain.",
-                "key": "erodibility_distrib_exp",
-                "label": "Shape Preservation Strength",
-                "type": "Float"
-            },
-            "itp_method": {
-                "description": "Interpolation algorithm used to reconstruct a continuous field from sample points.",
-                "key": "itp_method",
-                "label": "Interpolation Method",
-                "type": "Choice"
-            },
-            "m_exp": {
-                "description": "Controls how strongly water flow (drainage area) influences erosion. Higher values => channels concentrate more => sharper river networks.",
-                "key": "m_exp",
-                "label": "Drainage Exponent",
-                "type": "Float"
-            },
-            "max_iterations": {
-                "description": "Hard cap on simulation steps.",
-                "key": "max_iterations",
-                "label": "Max. Iterations",
-                "type": "Integer"
-            },
-            "post_gain": {
-                "description": "Mid-centered gain transformation applied to the elevation values. This is a non-linear recurve operator centered around the mid elevation (typically 0.5). Increasing the gain pushes values toward the minimum and maximum elevations, creating flatter low/high regions with a steeper transition around the midpoint.",
-                "key": "post_gain",
-                "label": "Gain",
-                "type": "Float"
-            },
-            "post_gamma": {
-                "description": "Standard gamma correction applied to the elevation values. This is a monotonic power-law remapping that shifts emphasis toward low or high elevations, making the overall shape sharper or bulkier without changing its ordering.",
-                "key": "post_gamma",
-                "label": "Gamma",
-                "type": "Float"
-            },
-            "post_inverse": {
-                "description": "Inverts the output values after processing, flipping low and high values across the midrange.",
-                "key": "post_inverse",
-                "label": "Invert Output",
-                "type": "Bool"
-            },
-            "post_mix": {
-                "description": "Mixing factor for blending input and output values. A value of 0 uses only the input, 1 uses only the output, and intermediate values perform a linear interpolation.",
-                "key": "post_mix",
-                "label": "Mix Factor",
-                "type": "Float"
-            },
-            "post_mix_method": {
-                "description": "Method used to combine input and output values. Options include linear interpolation (default), min, max, smooth min, smooth max, add, and subtract.",
-                "key": "post_mix_method",
-                "label": "Mix Method",
-                "type": "Enumeration"
-            },
-            "post_remap": {
-                "description": "Linearly remaps the output values to a specified target range (default is [0, 1]).",
-                "key": "post_remap",
-                "label": "Remap Range",
-                "type": "Value range"
-            },
-            "post_saturate": {
-                "description": "Modifies the amplitude of elevations by first clamping them to a given interval and then scaling them so that the restricted interval matches the original input range. This enhances contrast in elevation variations while maintaining overall structure.",
-                "key": "post_saturate",
-                "label": "Saturation Range",
-                "type": "Value range"
-            },
-            "post_smoothing_radius": {
-                "description": "Defines the radius for post-processing smoothing, determining the size of the neighborhood used to average local values and reduce high-frequency detail. A radius of 0 disables smoothing.",
-                "key": "post_smoothing_radius",
-                "label": "Smoothing Radius",
-                "type": "Float"
-            },
-            "scale_erodibility_with_z": {
-                "description": "Modulates erosion resistance based on height. Typically preserves peaks and reduces flattening.",
-                "key": "scale_erodibility_with_z",
-                "label": "Terrain Shape Preservation",
-                "type": "Bool"
-            },
-            "seed": {
-                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
-                "key": "seed",
-                "label": "Seed",
-                "type": "Random seed number"
-            },
-            "smax": {
-                "description": "Upper bound on slope in central regions. Prevents unrealistic steep gradients.",
-                "key": "smax",
-                "label": "Maximum Slope (Domain Center)",
-                "type": "Float"
-            },
-            "smin": {
-                "description": "Upper bound on slope constraint near boundaries. Helps stabilize edges and avoid artifacts.",
-                "key": "smin",
-                "label": "Minimum Slope (Domain Border)",
-                "type": "Float"
-            },
-            "stream_exp": {
-                "description": "Shapes how flow intensity affects fine erosion. Higher => more concentrated erosion.",
-                "key": "stream_exp",
-                "label": "Influence Exponent",
-                "type": "Float"
-            },
-            "stream_strength": {
-                "description": "Controls small-scale channel carving (secondary erosion). Enhances details like rills and small streams.",
-                "key": "stream_strength",
-                "label": "Fine Erosion Strength",
-                "type": "Float"
-            },
-            "strength": {
-                "description": "Blend factor between original terrain and eroded result. Low => subtle erosion, High => fully eroded terrain.",
-                "key": "strength",
-                "label": "Erosion Strength",
-                "type": "Float"
-            },
-            "tolerance": {
-                "description": "Threshold for stopping iterations. Lower => more precise but slower convergence.",
-                "key": "tolerance",
-                "label": "Convergence Tolerance",
-                "type": "Float"
-            },
-            "uniform_smax": {
-                "description": "If enabled, uses a single slope limit everywhere. Otherwise, slope varies spatially (center vs borders).",
-                "key": "uniform_smax",
-                "label": "Uniform Slope Limiter",
-                "type": "Bool"
-            },
-            "uplift_rate": {
-                "description": "Constant terrain elevation increase per iteration. Competes with erosion => defines long-term mountain vs valley balance.",
-                "key": "uplift_rate",
-                "label": "Uplift Rate",
-                "type": "Float"
-            }
-        },
-        "ports": {
-            "dx": {
-                "caption": "dx",
-                "data_type": "VirtualArray",
-                "description": "Displacement with respect to the domain size (x-direction).",
-                "type": "input"
-            },
-            "dy": {
-                "caption": "dy",
-                "data_type": "VirtualArray",
-                "description": "Displacement with respect to the domain size (y-direction).",
-                "type": "input"
-            },
-            "input": {
-                "caption": "input",
-                "data_type": "VirtualArray",
-                "description": "No description",
-                "type": "input"
-            },
-            "mask": {
-                "caption": "mask",
-                "data_type": "VirtualArray",
-                "description": "No description",
-                "type": "input"
-            },
-            "output": {
-                "caption": "output",
-                "data_type": "VirtualArray",
-                "description": "No description",
-                "type": "output"
-            }
-        }
-    },
     "HydraulicSchott": {
         "category": "WIP",
         "description": "TODO",
@@ -13946,6 +14637,7 @@
                     "kw",
                     "seed",
                     "angle",
+                    "stretch",
                     "amp",
                     "gamma",
                     "jitter.x",
@@ -13953,6 +14645,7 @@
                     "octaves",
                     "persistence",
                     "lacunarity",
+                    "stretch_decay",
                     "switch_kx_ky",
                     "dn_add_default_noise",
                     "dn_noise_type",
@@ -14151,6 +14844,18 @@
                 "key": "seed",
                 "label": "Seed",
                 "type": "Random seed number"
+            },
+            "stretch": {
+                "description": "Stretching factor along the rotated X-axis (default: 1.0).",
+                "key": "stretch",
+                "label": "Stretch Factor",
+                "type": "Float"
+            },
+            "stretch_decay": {
+                "description": "Progressive decay of the stretching factor across successive octaves (0 = no decay, 1 = full decay after the first octave).",
+                "key": "stretch_decay",
+                "label": "Stretch Decay",
+                "type": "Float"
             },
             "switch_kx_ky": {
                 "description": "Transposes horizontal and vertical spatial frequencies (kx and ky).",
@@ -17070,6 +17775,112 @@
             }
         }
     },
+    "NodeIn": {
+        "category": "Graph IO",
+        "description": "Exposes a named input slot from the containing graph. The value port type follows the Data Type setting; documented ports show the default VirtualArray configuration.",
+        "label": "NodeIn",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "slot_name",
+                    "data_type",
+                    "fill_holes",
+                    "patch_radius"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "data_type": {
+                "description": "No description",
+                "key": "data_type",
+                "label": "Data Type",
+                "type": "Choice"
+            },
+            "fill_holes": {
+                "description": "Fill masked holes in the incoming VirtualArray using biharmonic interpolation.",
+                "key": "fill_holes",
+                "label": "Fill Holes",
+                "type": "Bool"
+            },
+            "patch_radius": {
+                "description": "Normalized radius of gradient patches used when filling masked holes.",
+                "key": "patch_radius",
+                "label": "Patch Radius",
+                "type": "Float"
+            },
+            "slot_name": {
+                "description": "No description",
+                "key": "slot_name",
+                "label": "Port Name",
+                "type": "String"
+            }
+        },
+        "ports": {
+            "mask": {
+                "caption": "mask",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "output"
+            },
+            "value": {
+                "caption": "value",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "output"
+            }
+        }
+    },
+    "NodeOut": {
+        "category": "Graph IO",
+        "description": "Exposes a named output slot of the containing graph. The value port type follows the Data Type setting; documented ports show the default VirtualArray configuration.",
+        "label": "NodeOut",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "slot_name",
+                    "data_type",
+                    "fill_holes",
+                    "patch_radius"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "data_type": {
+                "description": "No description",
+                "key": "data_type",
+                "label": "Data Type",
+                "type": "Choice"
+            },
+            "fill_holes": {
+                "description": "Fill masked holes in the incoming VirtualArray using biharmonic interpolation.",
+                "key": "fill_holes",
+                "label": "Fill Holes",
+                "type": "Bool"
+            },
+            "patch_radius": {
+                "description": "Normalized radius of gradient patches used when filling masked holes.",
+                "key": "patch_radius",
+                "label": "Patch Radius",
+                "type": "Float"
+            },
+            "slot_name": {
+                "description": "No description",
+                "key": "slot_name",
+                "label": "Port Name",
+                "type": "String"
+            }
+        },
+        "ports": {
+            "value": {
+                "caption": "value",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "input"
+            }
+        }
+    },
     "NormalMapToHeightmap": {
         "category": "WIP",
         "description": "Reconstructs an elevation heightmap from an input normal map using Poisson surface integration.",
@@ -18244,6 +19055,16 @@
                     "exclusion_threshold"
                 ],
                 "name": "main"
+            },
+            {
+                "keys": [
+                    "coloring",
+                    "rock_color",
+                    "ground_color",
+                    "height_ref",
+                    "transparent_ground"
+                ],
+                "name": "Color View"
             }
         ],
         "parameters": {
@@ -18259,10 +19080,28 @@
                 "label": "Class ID",
                 "type": "Integer"
             },
+            "coloring": {
+                "description": "Color view mode for the output texture: Rock Cover, Rock Depth, or Processes.",
+                "key": "coloring",
+                "label": "Coloring",
+                "type": "Enumeration"
+            },
             "exclusion_threshold": {
                 "description": "Threshold for the exclusion mask above which rock placement is forbidden.",
                 "key": "exclusion_threshold",
                 "label": "Exclusion Threshold",
+                "type": "Float"
+            },
+            "ground_color": {
+                "description": "Color used for bare ground in the color view texture.",
+                "key": "ground_color",
+                "label": "Ground Color",
+                "type": "Color"
+            },
+            "height_ref": {
+                "description": "Reference rock height used to scale the depth color ramp and piling highlight threshold.",
+                "key": "height_ref",
+                "label": "Reference Height",
                 "type": "Float"
             },
             "max_elev": {
@@ -18313,6 +19152,12 @@
                 "label": "River Talus Ref",
                 "type": "Float"
             },
+            "rock_color": {
+                "description": "Color used for rocks in the color view texture.",
+                "key": "rock_color",
+                "label": "Rock Color",
+                "type": "Color"
+            },
             "rock_count": {
                 "description": "Target number of rocks to distribute across the terrain.",
                 "key": "rock_count",
@@ -18342,6 +19187,12 @@
                 "key": "size_slope_weight",
                 "label": "Slope Attenuation",
                 "type": "Float"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare ground is transparent (alpha driven by coverage) and RGB contains only the rock layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
             },
             "weight_elev": {
                 "description": "Weight for the inverted elevation criterion (prefers valleys and low elevation).",
@@ -18398,6 +19249,12 @@
                 "data_type": "VirtualArray",
                 "description": "Optional secondary density map modulating the rock density.",
                 "type": "input"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
+                "description": "Color view RGBA texture of the placed rocks generated using rock_colorize.",
+                "type": "output"
             }
         }
     },
@@ -19336,6 +20193,12 @@
                 "description": "TODO",
                 "type": "input"
             },
+            "forest": {
+                "caption": "forest",
+                "data_type": "Forest",
+                "description": "Forest to include in the scene.",
+                "type": "input"
+            },
             "normal map": {
                 "caption": "normal map",
                 "data_type": "VirtualTexture",
@@ -19346,6 +20209,12 @@
                 "caption": "path",
                 "data_type": "Path",
                 "description": "No description",
+                "type": "input"
+            },
+            "rocks": {
+                "caption": "rocks",
+                "data_type": "RockField",
+                "description": "Rock field to include in the scene.",
                 "type": "input"
             },
             "scalar": {
@@ -21269,19 +22138,47 @@
                     "post_saturate"
                 ],
                 "name": "main"
+            },
+            {
+                "keys": [
+                    "coloring",
+                    "rock_color",
+                    "ground_color",
+                    "height_ref",
+                    "transparent_ground"
+                ],
+                "name": "Color View"
             }
         ],
         "parameters": {
+            "coloring": {
+                "description": "Color view mode for the output texture: Rock Cover, Rock Depth, or Processes.",
+                "key": "coloring",
+                "label": "Coloring",
+                "type": "Enumeration"
+            },
             "gravity": {
                 "description": "Gravitational acceleration driving downhill motion.",
                 "key": "gravity",
                 "label": "Gravity",
                 "type": "Float"
             },
+            "ground_color": {
+                "description": "Color used for bare ground in the color view texture.",
+                "key": "ground_color",
+                "label": "Ground Color",
+                "type": "Color"
+            },
             "height_radius_ratio": {
                 "description": "Ratio of rock vertical height to its base radius.",
                 "key": "height_radius_ratio",
                 "label": "Height/Radius Ratio",
+                "type": "Float"
+            },
+            "height_ref": {
+                "description": "Reference rock height used to scale the depth color ramp and piling highlight threshold.",
+                "key": "height_ref",
+                "label": "Reference Height",
                 "type": "Float"
             },
             "inter_rock_restitution": {
@@ -21374,6 +22271,12 @@
                 "label": "Respawn Out of Bounds",
                 "type": "Bool"
             },
+            "rock_color": {
+                "description": "Color used for rocks in the color view texture.",
+                "key": "rock_color",
+                "label": "Rock Color",
+                "type": "Color"
+            },
             "rock_count": {
                 "description": "Target number of rocks to distribute across the terrain.",
                 "key": "rock_count",
@@ -21415,6 +22318,12 @@
                 "key": "time_step",
                 "label": "Time Step",
                 "type": "Float"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare ground is transparent (alpha driven by coverage) and RGB contains only the rock layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
             }
         },
         "ports": {
@@ -21447,6 +22356,12 @@
                 "data_type": "RockField",
                 "description": "No description",
                 "type": "output"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
+                "description": "Color view RGBA texture of the rock simulation generated using rock_colorize.",
+                "type": "output"
             }
         }
     },
@@ -21459,13 +22374,46 @@
                 "keys": [
                     "scale_radius",
                     "prune_collisions",
+                    "reinforce_class_clusters"
+                ],
+                "name": "Transform & Clustering"
+            },
+            {
+                "keys": [
                     "prune_density",
+                    "enable_elevation_slope_pruning",
+                    "elevation_range",
+                    "slope_cutoff"
+                ],
+                "name": "Density Pruning"
+            },
+            {
+                "keys": [
+                    "compute_density",
                     "seed"
                 ],
-                "name": "main"
+                "name": "Output & Seed"
             }
         ],
         "parameters": {
+            "compute_density": {
+                "description": "When enabled, computes an output density map from the processed instances.",
+                "key": "compute_density",
+                "label": "Compute Density",
+                "type": "Bool"
+            },
+            "elevation_range": {
+                "description": "Valid elevation range for retaining instances when an elevation input is connected.",
+                "key": "elevation_range",
+                "label": "Elevation Range",
+                "type": "Value range"
+            },
+            "enable_density_pruning": {
+                "description": "Enables or disables density-based pruning and elevation/slope rejection filters.",
+                "key": "enable_density_pruning",
+                "label": "Enable Density Pruning",
+                "type": "Bool"
+            },
             "prune_collisions": {
                 "description": "When enabled, eliminates overlapping rocks by discarding smaller colliding rocks.",
                 "key": "prune_collisions",
@@ -21478,6 +22426,12 @@
                 "label": "Prune Density",
                 "type": "Float"
             },
+            "reinforce_class_clusters": {
+                "description": "Number of iterations to reinforce spatial clustering of same-class instances.",
+                "key": "reinforce_class_clusters",
+                "label": "Reinforce Class Clusters",
+                "type": "Integer"
+            },
             "scale_radius": {
                 "description": "Scaling factor applied to rock radii.",
                 "key": "scale_radius",
@@ -21489,9 +22443,27 @@
                 "key": "seed",
                 "label": "Seed",
                 "type": "Random seed number"
+            },
+            "slope_cutoff": {
+                "description": "Maximum normalized slope threshold above which instances are rejected when an elevation input is connected.",
+                "key": "slope_cutoff",
+                "label": "Slope Cut-off",
+                "type": "Float"
+            },
+            "slope_width": {
+                "description": "Transition width around the slope cut-off threshold for smooth rejection.",
+                "key": "slope_width",
+                "label": "Slope Width",
+                "type": "Float"
             }
         },
         "ports": {
+            "density": {
+                "caption": "density",
+                "data_type": "VirtualArray",
+                "description": "Density map of the processed instances.",
+                "type": "output"
+            },
             "density_mask": {
                 "caption": "density_mask",
                 "data_type": "VirtualArray",
@@ -21536,13 +22508,41 @@
                     "post_saturate"
                 ],
                 "name": "main"
+            },
+            {
+                "keys": [
+                    "coloring",
+                    "rock_color",
+                    "ground_color",
+                    "height_ref",
+                    "transparent_ground"
+                ],
+                "name": "Color View"
             }
         ],
         "parameters": {
+            "coloring": {
+                "description": "Coloring mode used for the color view texture.",
+                "key": "coloring",
+                "label": "Coloring",
+                "type": "Enumeration"
+            },
+            "ground_color": {
+                "description": "Color used for bare ground in the color view texture.",
+                "key": "ground_color",
+                "label": "Ground Color",
+                "type": "Color"
+            },
             "height_radius_ratio": {
                 "description": "Ratio of rock maximum height relative to its radius.",
                 "key": "height_radius_ratio",
                 "label": "Height/Radius Ratio",
+                "type": "Float"
+            },
+            "height_ref": {
+                "description": "Reference rock height used to scale the depth color ramp and piling highlight threshold.",
+                "key": "height_ref",
+                "label": "Reference Height",
                 "type": "Float"
             },
             "post_gain": {
@@ -21581,6 +22581,12 @@
                 "label": "Smoothing Radius",
                 "type": "Float"
             },
+            "rock_color": {
+                "description": "Color used for rocks in the color view texture.",
+                "key": "rock_color",
+                "label": "Rock Color",
+                "type": "Color"
+            },
             "scatter_shape": {
                 "description": "Object geometry shape.",
                 "key": "scatter_shape",
@@ -21592,6 +22598,12 @@
                 "key": "seed",
                 "label": "Seed",
                 "type": "Random seed number"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare ground is transparent (alpha driven by coverage) and RGB contains only the rock layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
             }
         },
         "ports": {
@@ -21611,6 +22623,12 @@
                 "caption": "rock_map",
                 "data_type": "VirtualArray",
                 "description": "Output rock map.",
+                "type": "output"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
+                "description": "Color view texture of the rocks.",
                 "type": "output"
             }
         }
@@ -22001,6 +23019,192 @@
                 "data_type": "VirtualArray",
                 "description": "TODO",
                 "type": "output"
+            }
+        }
+    },
+    "SeedForest": {
+        "category": "Flora",
+        "description": "Seeds a forest using elevation, secondary density and exclusion masks, and produces its density map.",
+        "label": "SeedForest",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "tree_count",
+                    "species_count",
+                    "radius_min",
+                    "radius_max",
+                    "cluster_spread",
+                    "points_per_cluster",
+                    "seed",
+                    "weight_elev",
+                    "weight_talus",
+                    "weight_angle",
+                    "weight_twi",
+                    "weight_secondary",
+                    "min_elev",
+                    "max_elev",
+                    "elev_transition_width",
+                    "min_slope",
+                    "max_slope",
+                    "angle",
+                    "angle_width",
+                    "exclusion_threshold"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "angle": {
+                "description": "No description",
+                "key": "angle",
+                "label": "Aspect Angle",
+                "type": "Float"
+            },
+            "angle_width": {
+                "description": "No description",
+                "key": "angle_width",
+                "label": "Angle Tolerance",
+                "type": "Float"
+            },
+            "cluster_spread": {
+                "description": "No description",
+                "key": "cluster_spread",
+                "label": "Cluster Spread",
+                "type": "Float"
+            },
+            "elev_transition_width": {
+                "description": "No description",
+                "key": "elev_transition_width",
+                "label": "Transition Width",
+                "type": "Float"
+            },
+            "exclusion_threshold": {
+                "description": "No description",
+                "key": "exclusion_threshold",
+                "label": "Exclusion Threshold",
+                "type": "Float"
+            },
+            "max_elev": {
+                "description": "No description",
+                "key": "max_elev",
+                "label": "Max Elevation",
+                "type": "Float"
+            },
+            "max_slope": {
+                "description": "No description",
+                "key": "max_slope",
+                "label": "Max Slope",
+                "type": "Float"
+            },
+            "min_elev": {
+                "description": "No description",
+                "key": "min_elev",
+                "label": "Min Elevation",
+                "type": "Float"
+            },
+            "min_slope": {
+                "description": "No description",
+                "key": "min_slope",
+                "label": "Min Slope",
+                "type": "Float"
+            },
+            "points_per_cluster": {
+                "description": "No description",
+                "key": "points_per_cluster",
+                "label": "Points per Cluster",
+                "type": "Integer"
+            },
+            "radius_max": {
+                "description": "No description",
+                "key": "radius_max",
+                "label": "Max Radius",
+                "type": "Float"
+            },
+            "radius_min": {
+                "description": "No description",
+                "key": "radius_min",
+                "label": "Min Radius",
+                "type": "Float"
+            },
+            "seed": {
+                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Random seed number"
+            },
+            "species_count": {
+                "description": "No description",
+                "key": "species_count",
+                "label": "Species Count",
+                "type": "Integer"
+            },
+            "tree_count": {
+                "description": "No description",
+                "key": "tree_count",
+                "label": "Tree Count",
+                "type": "Integer"
+            },
+            "weight_angle": {
+                "description": "No description",
+                "key": "weight_angle",
+                "label": "Aspect Angle",
+                "type": "Float"
+            },
+            "weight_elev": {
+                "description": "No description",
+                "key": "weight_elev",
+                "label": "Elevation",
+                "type": "Float"
+            },
+            "weight_secondary": {
+                "description": "No description",
+                "key": "weight_secondary",
+                "label": "Secondary",
+                "type": "Float"
+            },
+            "weight_talus": {
+                "description": "No description",
+                "key": "weight_talus",
+                "label": "Slope",
+                "type": "Float"
+            },
+            "weight_twi": {
+                "description": "No description",
+                "key": "weight_twi",
+                "label": "TWI",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "density": {
+                "caption": "density",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "output"
+            },
+            "elevation": {
+                "caption": "elevation",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "input"
+            },
+            "exclusion_mask": {
+                "caption": "exclusion_mask",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "input"
+            },
+            "forest": {
+                "caption": "forest",
+                "data_type": "Forest",
+                "description": "No description",
+                "type": "output"
+            },
+            "secondary_density": {
+                "caption": "secondary_density",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "input"
             }
         }
     },
@@ -24116,12 +25320,26 @@
                     "thermal_talus_ratio",
                     "post_filter",
                     "clamp_min_ratio",
-                    "shift_to_zero"
+                    "shift_to_zero",
+                    "melt_range",
+                    "elevation_exp",
+                    "elevation_strength",
+                    "sun_azimuth",
+                    "sun_zenith",
+                    "aspect_strength",
+                    "slope_exp",
+                    "slope_strength"
                 ],
                 "name": "main"
             }
         ],
         "parameters": {
+            "aspect_strength": {
+                "description": "Weighting factor scaling snow melt rates based on solar aspect orientation.",
+                "key": "aspect_strength",
+                "label": "Aspect Strength",
+                "type": "Float"
+            },
             "clamp_min_ratio": {
                 "description": "Lower relative threshold ratio clipping insignificant snow depths.",
                 "key": "clamp_min_ratio",
@@ -24138,6 +25356,18 @@
                 "description": "Total simulated time. Higher values allow snow to settle, creep, and stabilize more.",
                 "key": "duration",
                 "label": "Simulation Duration",
+                "type": "Float"
+            },
+            "elevation_exp": {
+                "description": "Exponent modulating temperature lapse rate falloff with altitude.",
+                "key": "elevation_exp",
+                "label": "Elevation Exponent",
+                "type": "Float"
+            },
+            "elevation_strength": {
+                "description": "Weighting factor of elevation-based thermal snow melt cooling.",
+                "key": "elevation_strength",
+                "label": "Elevation Strength",
                 "type": "Float"
             },
             "k_creep": {
@@ -24176,6 +25406,12 @@
                 "label": "Viscosity Strength",
                 "type": "Float"
             },
+            "melt_range": {
+                "description": "Elevation interval over which active snow melting occurs.",
+                "key": "melt_range",
+                "label": "Melt Elevation Range",
+                "type": "Value range"
+            },
             "outflow_boundaries": {
                 "description": "Allows water or snow to freely drain across external domain boundaries.",
                 "key": "outflow_boundaries",
@@ -24194,6 +25430,30 @@
                 "label": "Rebase Snow to Zero",
                 "type": "Bool"
             },
+            "slope_exp": {
+                "description": "Exponent controlling how snow melt acceleration responds to terrain slope.",
+                "key": "slope_exp",
+                "label": "Slope Exponent",
+                "type": "Float"
+            },
+            "slope_strength": {
+                "description": "Influence of slope steepness on gravitational snow shedding and melt.",
+                "key": "slope_strength",
+                "label": "Slope Strength",
+                "type": "Float"
+            },
+            "sun_azimuth": {
+                "description": "Sun horizontal azimuth angle in degrees measuring solar illumination direction.",
+                "key": "sun_azimuth",
+                "label": "Sun Azimuth",
+                "type": "Float"
+            },
+            "sun_zenith": {
+                "description": "Sun zenith angle in degrees measuring solar altitude above the horizon.",
+                "key": "sun_zenith",
+                "label": "Sun Zenith",
+                "type": "Float"
+            },
             "snow_depth": {
                 "description": "Total amount of snow deposited during the simulation. Controls overall snow coverage and thickness.",
                 "key": "snow_depth",
@@ -24211,6 +25471,12 @@
                 "key": "thermal_talus_ratio",
                 "label": "Thermal Repose Ratio",
                 "type": "Float"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare ground is transparent (alpha driven by coverage) and RGB contains only the snow layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
             }
         },
         "ports": {
@@ -24249,6 +25515,260 @@
                 "data_type": "VirtualArray",
                 "description": "Optional initial snow thickness used as the starting state of the simulation.",
                 "type": "input"
+            }
+        }
+    },
+    "Snowpack": {
+        "category": "Hydrology",
+        "description": "Computes the snowpack resting on a terrain: snowfall, wind drift, avalanches, settling and melt. Bowls, gullies and the foot of steep slopes collect deep snow, cliffs keep next to none, windward slopes are scoured while the lee side is loaded, and below the snowline only the deep deposits remain. The solve runs from a coarse grid up to the resolution of the graph, which keeps it fast (about two seconds at 4096 x 4096) and consistent across resolutions. The whole domain is solved at once, whatever the tiling.",
+        "label": "Snowpack",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "snow_depth",
+                    "density",
+                    "altitude_gain",
+                    "variability",
+                    "seed",
+                    "relative_slope",
+                    "rock_exposure",
+                    "repose_slope",
+                    "stickiness",
+                    "runout",
+                    "settling",
+                    "wind_strength",
+                    "wind_angle",
+                    "drift_length",
+                    "melt_strength",
+                    "snowline",
+                    "snowline_width",
+                    "sun_strength",
+                    "sun_azimuth",
+                    "sun_zenith",
+                    "iterations",
+                    "cutoff_resolution",
+                    "outflow_boundaries",
+                    "coloring",
+                    "snow_color",
+                    "ground_color",
+                    "coverage_depth",
+                    "transparent_ground"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "altitude_gain": {
+                "description": "Extra snowfall with altitude. 0 gives the same snowfall everywhere, higher values load the summits and starve the valley floors.",
+                "key": "altitude_gain",
+                "label": "Altitude Gain",
+                "type": "Float"
+            },
+            "coloring": {
+                "description": "What the texture output shows. Snow Cover: snow over the bare ground. Snow Depth: a color ramp from a dusting (pale blue) to deep deposits (dark blue, violet). Processes: wind drifts in blue and avalanche deposits in orange on the snow, avalanche release zones in dark red and melted-out ground in green where it is bare.",
+                "key": "coloring",
+                "label": "Coloring",
+                "type": "Enumeration"
+            },
+            "coverage_depth": {
+                "description": "Depth, as a share of the snowfall depth, at which the ground counts as fully covered in the snow mask and in the texture. Thinner snow shows as a patchy cover.",
+                "key": "coverage_depth",
+                "label": "Full Cover Depth",
+                "type": "Float"
+            },
+            "cutoff_resolution": {
+                "description": "Largest resolution solved over the whole terrain at once. Above it, the snow is solved at this resolution first and then refined tile by tile, which takes less memory. Lower values need less memory but take a bit longer and are slightly less exact.",
+                "key": "cutoff_resolution",
+                "label": "Cut-off Resolution",
+                "type": "Integer"
+            },
+            "density": {
+                "description": "Kind of snow. Low values are light powder: it sits deep, drifts with the wind and slides off easily. High values are dense wet snow: it packs thinner, clings to steeper ground and stays where it fell. 0.5 is neutral.",
+                "key": "density",
+                "label": "Snow Density",
+                "type": "Float"
+            },
+            "drift_length": {
+                "description": "Distance the wind needs to pick up its load, as a share of the terrain width. It sets the size of the scoured zones and of the drifts.",
+                "key": "drift_length",
+                "label": "Drift Length",
+                "type": "Float"
+            },
+            "ground_color": {
+                "description": "Color of the bare ground in the texture output.",
+                "key": "ground_color",
+                "label": "Ground Color",
+                "type": "Color"
+            },
+            "iterations": {
+                "description": "Number of relaxation steps at a 4096 wide resolution level; coarser levels scale from it. More steps let avalanches and drifts settle further, at a proportional cost.",
+                "key": "iterations",
+                "label": "Iterations",
+                "type": "Integer"
+            },
+            "melt_strength": {
+                "description": "Overall amount of melt. 0 keeps all the snow; values above 1 also clear the deep deposits below the snowline.",
+                "key": "melt_strength",
+                "label": "Melt Strength",
+                "type": "Float"
+            },
+            "outflow_boundaries": {
+                "description": "When enabled, snow sliding toward the border of the domain leaves it. When disabled, the border acts as a wall and the snow piles up against it.",
+                "key": "outflow_boundaries",
+                "label": "Outflow Boundaries",
+                "type": "Bool"
+            },
+            "relative_slope": {
+                "description": "When enabled, the slope above which snow slides is derived from the terrain itself using Rock Exposure, which makes the node independent of the vertical scale of the heightmap. When disabled, Repose Slope is used as is.",
+                "key": "relative_slope",
+                "label": "Repose Slope From Terrain",
+                "type": "Bool"
+            },
+            "repose_slope": {
+                "description": "Slope (rise over run, the same unit as the talus of the erosion nodes) above which a snow cover starts to slide. Used when Repose Slope From Terrain is disabled.",
+                "key": "repose_slope",
+                "label": "Repose Slope",
+                "type": "Float"
+            },
+            "rock_exposure": {
+                "description": "Share of the ground above the snowline that is left bare because it is too steep. Raise it for more rock faces and deeper deposits below them. Used when Repose Slope From Terrain is enabled.",
+                "key": "rock_exposure",
+                "label": "Rock Exposure",
+                "type": "Float"
+            },
+            "runout": {
+                "description": "How far sliding snow travels before it settles. Low values pile it up in steep aprons at the foot of the slopes, high values spread it far and thin over the gentle ground and into the hollows.",
+                "key": "runout",
+                "label": "Avalanche Runout",
+                "type": "Float"
+            },
+            "seed": {
+                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Random seed number"
+            },
+            "settling": {
+                "description": "How much the snow surface smooths the relief it lies on. Relief smaller than the snow is deep gets buried; 0 keeps a constant depth draped over every detail.",
+                "key": "settling",
+                "label": "Settling",
+                "type": "Float"
+            },
+            "snow_color": {
+                "description": "Color of the snow in the texture output.",
+                "key": "snow_color",
+                "label": "Snow Color",
+                "type": "Color"
+            },
+            "snow_depth": {
+                "description": "Depth of the snowfall on open flat ground, in elevation units. Everything else in the node scales from it: thin values give a patchy dusting that follows the relief, large ones a thick blanket that buries it.",
+                "key": "snow_depth",
+                "label": "Snow Amount",
+                "type": "Float"
+            },
+            "snowline": {
+                "description": "Elevation, as a fraction of the elevation range of the input, at which an undisturbed cover is fully melted. Deeper deposits (avalanche aprons, drifts, filled gullies) survive below it.",
+                "key": "snowline",
+                "label": "Snowline",
+                "type": "Float"
+            },
+            "snowline_width": {
+                "description": "Elevation span, as a fraction of the elevation range, over which the cover thins out above the snowline. Small values give a sharp snowline.",
+                "key": "snowline_width",
+                "label": "Snowline Width",
+                "type": "Float"
+            },
+            "stickiness": {
+                "description": "How much snow clings to ground steeper than the repose slope. At 0 the cover stops sharply at the repose slope; higher values leave a thinning layer on steeper and steeper faces.",
+                "key": "stickiness",
+                "label": "Stickiness",
+                "type": "Float"
+            },
+            "sun_azimuth": {
+                "description": "Horizontal direction toward the sun.",
+                "key": "sun_azimuth",
+                "label": "Sun Azimuth",
+                "type": "Float"
+            },
+            "sun_strength": {
+                "description": "How much the sun shifts the snowline: sun-facing slopes melt higher up, shaded slopes and hollows keep their snow lower down.",
+                "key": "sun_strength",
+                "label": "Sun Influence",
+                "type": "Float"
+            },
+            "sun_zenith": {
+                "description": "Angle of the sun from the vertical. Large values mean a low sun and long cast shadows.",
+                "key": "sun_zenith",
+                "label": "Sun Zenith",
+                "type": "Float"
+            },
+            "transparent_ground": {
+                "description": "If enabled, bare ground is transparent (alpha driven by coverage) and RGB contains only the snow layer.",
+                "key": "transparent_ground",
+                "label": "Transparent Ground",
+                "type": "Bool"
+            },
+            "variability": {
+                "description": "Large-scale irregularity of the snowfall and of the snowline, so that the cover does not follow elevation contours exactly.",
+                "key": "variability",
+                "label": "Variability",
+                "type": "Float"
+            },
+            "wind_angle": {
+                "description": "Direction the wind blows toward.",
+                "key": "wind_angle",
+                "label": "Wind Direction",
+                "type": "Float"
+            },
+            "wind_strength": {
+                "description": "Share of the snowfall the wind is able to move. The wind scours windward slopes and crests and loads the sheltered lee side. 0 disables the wind.",
+                "key": "wind_strength",
+                "label": "Wind Strength",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "depth_map": {
+                "caption": "depth_map",
+                "data_type": "VirtualArray",
+                "description": "Optional snowfall multiplier: 1 leaves the snowfall unchanged, 0 removes it.",
+                "type": "input"
+            },
+            "elevation": {
+                "caption": "elevation",
+                "data_type": "VirtualArray",
+                "description": "Terrain elevation with the snow added.",
+                "type": "output"
+            },
+            "elevation_in": {
+                "caption": "elevation_in",
+                "data_type": "VirtualArray",
+                "description": "Terrain elevation the snow falls on.",
+                "type": "input"
+            },
+            "melting_map": {
+                "caption": "melting_map",
+                "data_type": "VirtualArray",
+                "description": "Optional melt factor in [0, 1] replacing the altitude and sun based melt: 0 melts nothing, 1 clears everything. A SnowMeltingMap node can be plugged here.",
+                "type": "input"
+            },
+            "snow_depth": {
+                "caption": "snow_depth",
+                "data_type": "VirtualArray",
+                "description": "Snow depth, in elevation units.",
+                "type": "output"
+            },
+            "snow_mask": {
+                "caption": "snow_mask",
+                "data_type": "VirtualArray",
+                "description": "Snow cover in [0, 1], patchy where the snow is thin. Usable as a mask for texturing.",
+                "type": "output"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
+                "description": "Color view of the snowpack, meant for inspection: shows at a glance where the snow lies and where it does not (see Coloring).",
+                "type": "output"
             }
         }
     },
@@ -25535,6 +27055,284 @@
             "output": {
                 "caption": "output",
                 "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "output"
+            }
+        }
+    },
+    "TerrainMerge": {
+        "category": "Graph IO",
+        "description": "Aligns and blends connected terrain graph slots into an output heightmap.",
+        "label": "TerrainMerge",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "align_enabled",
+                    "align_mode",
+                    "align_huber_delta",
+                    "align_max_iterations",
+                    "align_coarse_size",
+                    "blend_mode",
+                    "blend_param"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "align_coarse_size": {
+                "description": "No description",
+                "key": "align_coarse_size",
+                "label": "Coarse Size",
+                "type": "Integer"
+            },
+            "align_enabled": {
+                "description": "No description",
+                "key": "align_enabled",
+                "label": "Enable Alignment",
+                "type": "Bool"
+            },
+            "align_huber_delta": {
+                "description": "No description",
+                "key": "align_huber_delta",
+                "label": "Huber Delta",
+                "type": "Float"
+            },
+            "align_max_iterations": {
+                "description": "No description",
+                "key": "align_max_iterations",
+                "label": "Max Iterations",
+                "type": "Integer"
+            },
+            "align_mode": {
+                "description": "No description",
+                "key": "align_mode",
+                "label": "Alignment Mode",
+                "type": "Enumeration"
+            },
+            "blend_mode": {
+                "description": "No description",
+                "key": "blend_mode",
+                "label": "Blending Mode",
+                "type": "Enumeration"
+            },
+            "blend_param": {
+                "description": "No description",
+                "key": "blend_param",
+                "label": "Blending Parameter",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "output": {
+                "caption": "output",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "output"
+            }
+        }
+    },
+    "TerrainTexture": {
+        "category": "Texture",
+        "description": "Creates a terrain texture from elevation, snow, deposition and noise inputs.",
+        "label": "TerrainTexture",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "grass",
+                    "dry_grass",
+                    "soil",
+                    "sediment",
+                    "rock",
+                    "ridge",
+                    "snow",
+                    "rock_slope",
+                    "rock_edge",
+                    "strata",
+                    "streaks",
+                    "streak_length",
+                    "flow",
+                    "flow_width",
+                    "deposition_amount",
+                    "snow_line",
+                    "snow_amount",
+                    "seed",
+                    "noise_scale",
+                    "color_noise",
+                    "detail",
+                    "cavity",
+                    "radius"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "cavity": {
+                "description": "No description",
+                "key": "cavity",
+                "label": "Cavity Shading",
+                "type": "Float"
+            },
+            "color_noise": {
+                "description": "No description",
+                "key": "color_noise",
+                "label": "Color Noise",
+                "type": "Float"
+            },
+            "deposition_amount": {
+                "description": "No description",
+                "key": "deposition_amount",
+                "label": "Deposition",
+                "type": "Float"
+            },
+            "detail": {
+                "description": "No description",
+                "key": "detail",
+                "label": "Relief Detail",
+                "type": "Float"
+            },
+            "dry_grass": {
+                "description": "No description",
+                "key": "dry_grass",
+                "label": "Dry Grass",
+                "type": "Color"
+            },
+            "flow": {
+                "description": "No description",
+                "key": "flow",
+                "label": "Flow Channels",
+                "type": "Float"
+            },
+            "flow_width": {
+                "description": "No description",
+                "key": "flow_width",
+                "label": "Channel Width",
+                "type": "Float"
+            },
+            "grass": {
+                "description": "No description",
+                "key": "grass",
+                "label": "Grass",
+                "type": "Color"
+            },
+            "noise_scale": {
+                "description": "No description",
+                "key": "noise_scale",
+                "label": "Noise Scale",
+                "type": "Float"
+            },
+            "radius": {
+                "description": "No description",
+                "key": "radius",
+                "label": "Region Radius",
+                "type": "Float"
+            },
+            "ridge": {
+                "description": "No description",
+                "key": "ridge",
+                "label": "Ridge",
+                "type": "Color"
+            },
+            "rock": {
+                "description": "No description",
+                "key": "rock",
+                "label": "Rock",
+                "type": "Color"
+            },
+            "rock_edge": {
+                "description": "No description",
+                "key": "rock_edge",
+                "label": "Edge Softness",
+                "type": "Float"
+            },
+            "rock_slope": {
+                "description": "No description",
+                "key": "rock_slope",
+                "label": "Rock Slope",
+                "type": "Float"
+            },
+            "sediment": {
+                "description": "No description",
+                "key": "sediment",
+                "label": "Sediment",
+                "type": "Color"
+            },
+            "seed": {
+                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
+                "key": "seed",
+                "label": "Seed",
+                "type": "Random seed number"
+            },
+            "snow": {
+                "description": "No description",
+                "key": "snow",
+                "label": "Snow",
+                "type": "Color"
+            },
+            "snow_amount": {
+                "description": "No description",
+                "key": "snow_amount",
+                "label": "Snow",
+                "type": "Float"
+            },
+            "snow_line": {
+                "description": "No description",
+                "key": "snow_line",
+                "label": "Snow Line",
+                "type": "Float"
+            },
+            "soil": {
+                "description": "No description",
+                "key": "soil",
+                "label": "Soil",
+                "type": "Color"
+            },
+            "strata": {
+                "description": "No description",
+                "key": "strata",
+                "label": "Strata",
+                "type": "Float"
+            },
+            "streak_length": {
+                "description": "No description",
+                "key": "streak_length",
+                "label": "Streak Length",
+                "type": "Float"
+            },
+            "streaks": {
+                "description": "No description",
+                "key": "streaks",
+                "label": "Ridge Streaks",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "deposition": {
+                "caption": "deposition",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "input"
+            },
+            "elevation": {
+                "caption": "elevation",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "input"
+            },
+            "noise": {
+                "caption": "noise",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "input"
+            },
+            "snow": {
+                "caption": "snow",
+                "data_type": "VirtualArray",
+                "description": "No description",
+                "type": "input"
+            },
+            "texture": {
+                "caption": "texture",
+                "data_type": "VirtualTexture",
                 "description": "No description",
                 "type": "output"
             }
@@ -27729,6 +29527,233 @@
             }
         }
     },
+    "WatershedRidge": {
+        "category": "Erosion/Water",
+        "description": "Carves watershed ridges along dominant drainage channels using basin-wise distance transforms.",
+        "label": "WatershedRidge",
+        "parameter_groups": [
+            {
+                "keys": [
+                    "amplitude",
+                    "width",
+                    "edt_exponent",
+                    "prefilter_radius",
+                    "fast_approx",
+                    "default_scaling",
+                    "dn_add_default_noise",
+                    "dn_noise_type",
+                    "dn_seed",
+                    "dn_noise_amp",
+                    "dn_kw",
+                    "dn_smoothness",
+                    "mask_activate",
+                    "mask_type",
+                    "mask_inverse",
+                    "mask_radius",
+                    "mask_gain",
+                    "post_mix_method",
+                    "post_mix",
+                    "post_inverse",
+                    "post_gamma",
+                    "post_gain",
+                    "post_smoothing_radius",
+                    "post_remap",
+                    "post_saturate"
+                ],
+                "name": "main"
+            }
+        ],
+        "parameters": {
+            "amplitude": {
+                "description": "Amplitude of the carved watershed ridge displacement.",
+                "key": "amplitude",
+                "label": "Amplitude",
+                "type": "Float"
+            },
+            "default_scaling": {
+                "description": "Enables an internal inverted cubic-pulse scaling map when the 'scaling' input is not connected.",
+                "key": "default_scaling",
+                "label": "Enable Default Scaling",
+                "type": "Bool"
+            },
+            "dn_add_default_noise": {
+                "description": "Enables or disables the built-in drainage noise. If an external noise input is provided, it overrides this default noise.",
+                "key": "dn_add_default_noise",
+                "label": "Activate",
+                "type": "Bool"
+            },
+            "dn_kw": {
+                "description": "Base spatial frequencies in the X and Y directions.",
+                "key": "dn_kw",
+                "label": "Spatial Frequency",
+                "type": "Float"
+            },
+            "dn_noise_amp": {
+                "description": "Noise amplitude.",
+                "key": "dn_noise_amp",
+                "label": "Amplitude",
+                "type": "Float"
+            },
+            "dn_noise_type": {
+                "description": "Noise type.",
+                "key": "dn_noise_type",
+                "label": "Type",
+                "type": "Enumeration"
+            },
+            "dn_seed": {
+                "description": "Random seed number. The random seed is an offset to the randomized process. A different seed will produce a new result.",
+                "key": "dn_seed",
+                "label": "Seed",
+                "type": "Random seed number"
+            },
+            "dn_smoothness": {
+                "description": "Controls the resulting smoothness of the fractal layering process.",
+                "key": "dn_smoothness",
+                "label": "Smoothness",
+                "type": "Float"
+            },
+            "edt_exponent": {
+                "description": "Exponent applied to the normalized distance transform to shape the ridge cross-section.",
+                "key": "edt_exponent",
+                "label": "EDT Exponent",
+                "type": "Float"
+            },
+            "fast_approx": {
+                "description": "Uses a faster approximation during depression flooding.",
+                "key": "fast_approx",
+                "label": "Fast Approximation",
+                "type": "Bool"
+            },
+            "mask_activate": {
+                "description": "Enables or disables the internal mask. If the node's 'mask' input is connected, this setting is bypassed and the input mask is used instead.",
+                "key": "mask_activate",
+                "label": "Activate Default Mask",
+                "type": "Bool"
+            },
+            "mask_gain": {
+                "description": "Controls the intensity or influence of the internal mask. Bypassed if the 'mask' input is connected.",
+                "key": "mask_gain",
+                "label": "Mask Gain",
+                "type": "Float"
+            },
+            "mask_inverse": {
+                "description": "Inverts the internal mask, applying the operator where the mask is low. Ignored if a 'mask' input is provided.",
+                "key": "mask_inverse",
+                "label": "Inverse Mask",
+                "type": "Bool"
+            },
+            "mask_radius": {
+                "description": "Defines the smoothing radius for the internal mask. A value of 0 disables smoothing. This is bypassed if the 'mask' input is used.",
+                "key": "mask_radius",
+                "label": "Mask Radius",
+                "type": "Float"
+            },
+            "mask_type": {
+                "description": "Specifies how the internal mask is computed: 'Elevation' uses height, 'Gradient Norm' uses slope, and 'Elevation mid-range' selects the middle portion of the height range. This parameter is ignored when a 'mask' input is connected.",
+                "key": "mask_type",
+                "label": "Mask Type",
+                "type": "Choice"
+            },
+            "post_gain": {
+                "description": "Mid-centered gain transformation applied to the elevation values. This is a non-linear recurve operator centered around the mid elevation (typically 0.5). Increasing the gain pushes values toward the minimum and maximum elevations, creating flatter low/high regions with a steeper transition around the midpoint.",
+                "key": "post_gain",
+                "label": "Gain",
+                "type": "Float"
+            },
+            "post_gamma": {
+                "description": "Standard gamma correction applied to the elevation values. This is a monotonic power-law remapping that shifts emphasis toward low or high elevations, making the overall shape sharper or bulkier without changing its ordering.",
+                "key": "post_gamma",
+                "label": "Gamma",
+                "type": "Float"
+            },
+            "post_inverse": {
+                "description": "Inverts the output values after processing, flipping low and high values across the midrange.",
+                "key": "post_inverse",
+                "label": "Invert Output",
+                "type": "Bool"
+            },
+            "post_mix": {
+                "description": "Mixing factor for blending input and output values. A value of 0 uses only the input, 1 uses only the output, and intermediate values perform a linear interpolation.",
+                "key": "post_mix",
+                "label": "Mix Factor",
+                "type": "Float"
+            },
+            "post_mix_method": {
+                "description": "Method used to combine input and output values. Options include linear interpolation (default), min, max, smooth min, smooth max, add, and subtract.",
+                "key": "post_mix_method",
+                "label": "Mix Method",
+                "type": "Enumeration"
+            },
+            "post_remap": {
+                "description": "Linearly remaps the output values to a specified target range (default is [0, 1]).",
+                "key": "post_remap",
+                "label": "Remap Range",
+                "type": "Value range"
+            },
+            "post_saturate": {
+                "description": "Modifies the amplitude of elevations by first clamping them to a given interval and then scaling them so that the restricted interval matches the original input range. This enhances contrast in elevation variations while maintaining overall structure.",
+                "key": "post_saturate",
+                "label": "Saturation Range",
+                "type": "Value range"
+            },
+            "post_smoothing_radius": {
+                "description": "Defines the radius for post-processing smoothing, determining the size of the neighborhood used to average local values and reduce high-frequency detail. A radius of 0 disables smoothing.",
+                "key": "post_smoothing_radius",
+                "label": "Smoothing Radius",
+                "type": "Float"
+            },
+            "prefilter_radius": {
+                "description": "Normalized smoothing radius applied before extracting the flow structure.",
+                "key": "prefilter_radius",
+                "label": "Prefilter Radius",
+                "type": "Float"
+            },
+            "width": {
+                "description": "Normalized width of the carved ridge profile relative to the domain size.",
+                "key": "width",
+                "label": "Width",
+                "type": "Float"
+            }
+        },
+        "ports": {
+            "dx": {
+                "caption": "dx",
+                "data_type": "VirtualArray",
+                "description": "Displacement with respect to the domain size (x-direction).",
+                "type": "input"
+            },
+            "dy": {
+                "caption": "dy",
+                "data_type": "VirtualArray",
+                "description": "Displacement with respect to the domain size (y-direction).",
+                "type": "input"
+            },
+            "input": {
+                "caption": "input",
+                "data_type": "VirtualArray",
+                "description": "Input heightmap to erode.",
+                "type": "input"
+            },
+            "mask": {
+                "caption": "mask",
+                "data_type": "VirtualArray",
+                "description": "Optional blending mask.",
+                "type": "input"
+            },
+            "output": {
+                "caption": "output",
+                "data_type": "VirtualArray",
+                "description": "Heightmap with carved watershed ridges.",
+                "type": "output"
+            },
+            "scaling": {
+                "caption": "scaling",
+                "data_type": "VirtualArray",
+                "description": "Optional spatial scaling map controlling ridge width and intensity.",
+                "type": "input"
+            }
+        }
+    },
     "WaveDune": {
         "category": "Primitive/Function",
         "description": "WaveDune mimics using a periodic function the formation and spatial distribution of transverse sand dunes on a terrain.",
@@ -28670,6 +30695,125 @@
                 "data_type": "VirtualArray",
                 "description": "Generated noise.",
                 "type": "output"
+            }
+        }
+    },
+    "WindSimulation": {
+        "category": "Biomes",
+        "description": "Simulates a fast, few-layer 3D terrain-following wind field on GPU.",
+        "parameter_groups": [
+            {
+                "name": "Wind",
+                "parameters": [
+                    "angle",
+                    "speed"
+                ]
+            },
+            {
+                "name": "Atmosphere",
+                "parameters": [
+                    "layer_depth",
+                    "stability",
+                    "blocking",
+                    "channeling"
+                ]
+            },
+            {
+                "name": "Advanced",
+                "parameters": [
+                    "nz",
+                    "v_cycles"
+                ]
+            }
+        ],
+        "parameters": {
+            "angle": {
+                "default": 0.0,
+                "description": "Prevailing wind direction in degrees.",
+                "max": 180.0,
+                "min": -180.0,
+                "type": "float"
+            },
+            "blocking": {
+                "default": 0.5,
+                "description": "Dividing-streamline peak blocking in [0, 1].",
+                "max": 1.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "channeling": {
+                "default": 0.75,
+                "description": "Terrain-following contour deflection strength in [0, 1].",
+                "max": 1.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "layer_depth": {
+                "default": 0.5,
+                "description": "Atmospheric boundary layer depth.",
+                "max": 2.0,
+                "min": 0.01,
+                "type": "float"
+            },
+            "nz": {
+                "default": 6,
+                "description": "Number of vertical layers (clamped to [2, 16]).",
+                "max": 16,
+                "min": 2,
+                "type": "int"
+            },
+            "speed": {
+                "default": 1.0,
+                "description": "Reference ambient wind speed.",
+                "max": 5.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "stability": {
+                "default": 0.3,
+                "description": "Vertical-to-horizontal coupling (low = split around peaks, high = climb ridges).",
+                "max": 2.0,
+                "min": 0.0,
+                "type": "float"
+            },
+            "v_cycles": {
+                "default": 3,
+                "description": "Number of Multigrid V-cycles.",
+                "max": 10,
+                "min": 1,
+                "type": "int"
+            }
+        },
+        "ports": {
+            "elevation": {
+                "description": "Input terrain elevation.",
+                "direction": "in",
+                "type": "VirtualArray"
+            },
+            "roughness": {
+                "description": "Optional surface/canopy drag mask in [0, 1].",
+                "direction": "in",
+                "type": "VirtualArray"
+            },
+            "speed": {
+                "description": "Surface wind speed magnitude.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "u": {
+                "description": "Surface wind x-velocity component.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "v": {
+                "description": "Surface wind y-velocity component.",
+                "direction": "out",
+                "type": "VirtualArray"
+            },
+            "w": {
+                "description": "Near-surface vertical uplift velocity.",
+                "direction": "out",
+                "type": "VirtualArray"
             }
         }
     },

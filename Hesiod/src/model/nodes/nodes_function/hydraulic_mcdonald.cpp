@@ -93,6 +93,7 @@ static void setup_common_mcdonald_attributes(BaseNode &node)
   // clang-format on
 
   setup_pre_process_mask_attributes(node);
+  setup_normalize_during_processing_attribute(node);
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});
 }
@@ -156,12 +157,17 @@ void compute_hydraulic_mcdonald_node(BaseNode &node)
   if (!p_in)
     return;
 
+  const auto *p_in_raw = p_in;
+
+  NormalizeDuringProcessingContext norm_ctx;
+  p_in = norm_ctx.begin(node, p_in);
+
   const std::string current_group = node.get_meta_group()
                                         .current_container_name()
                                         .value_or(G_SINGLE_SCALE);
 
-  const uint seed  = uint(node.val<int>(A_SEED));
-  const int  steps = node.val<int>(A_STEPS);
+  const std::uint32_t seed  = static_cast<std::uint32_t>(node.val<int>(A_SEED));
+  const int           steps = node.val<int>(A_STEPS);
 
   const bool use_physical_override = node.val<bool>(A_USE_PHYSICAL_OVERRIDE);
 
@@ -199,7 +205,7 @@ void compute_hydraulic_mcdonald_node(BaseNode &node)
       {p_out, p_sediment, p_discharge},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::TileRegion &)
+          const hmap::UvTile &)
       {
         auto [pa_in, pa_moisture]     = unpack<2>(p_arrays_in);
         auto [pa_out, pa_sed, pa_dis] = unpack<3>(p_arrays_out);
@@ -302,7 +308,8 @@ void compute_hydraulic_mcdonald_node(BaseNode &node)
   p_discharge->sync_overlap_buffers();
   p_discharge->remap(0.f, 1.f, node.cfg().cm_cpu);
 
-  post_process_heightmap(node, *p_out, p_in);
+  norm_ctx.end(node, *p_out);
+  post_process_heightmap(node, *p_out, p_in_raw);
 }
 
 } // namespace hesiod

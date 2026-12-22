@@ -10,9 +10,7 @@ A desktop application for node-based procedural terrain generation.
 >[!WARNING] 
 > Work in progress, use at your own risk!
 
-<img width="1918" height="1031" alt="Screenshot_2026-04-14_22-22-51" src="https://github.com/user-attachments/assets/d891c078-a385-467a-9fb6-7c6565bf29c2" />
-
-<img width="1922" height="1080" alt="Screenshot_2025-12-06_14-35-41" src="https://github.com/user-attachments/assets/46d66c8e-752b-4a83-b1e5-4b309820ed70" />
+<img width="1874" height="803" alt="Screenshot_2026-11-09_22-34-36" src="https://github.com/user-attachments/assets/c3e9de2c-c6df-4cc9-812f-7833a09abd71" />
 
 ## License
 

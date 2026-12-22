@@ -15,7 +15,7 @@ namespace hesiod
 void generate_noise(BaseNode                  &node,
                     const hmap::VirtualArray *&p_noise,
                     hmap::VirtualArray        &noise,
-                    uint                       seed_increment)
+                    std::uint32_t              seed_increment)
 {
   if (p_noise || !node.val<bool>("dn_add_default_noise"))
     return;
@@ -25,15 +25,15 @@ void generate_noise(BaseNode                  &node,
       {&noise},
       [&node, seed_increment](std::vector<const hmap::Array *> p_arrays_in,
                               std::vector<hmap::Array *>       p_arrays_out,
-                              const hmap::TileRegion          &region)
+                              const hmap::UvTile              &region)
       {
         auto [pa_noise_default] = unpack<1>(p_arrays_out);
 
         float     kw_x = node.val<float>("dn_kw");
         glm::vec2 kw = {kw_x, kw_x};
 
-        auto ntype = node.val_enum<hmap::NoiseType>("dn_noise_type");
-        uint seed = node.val<int>("dn_seed") + seed_increment;
+        auto          ntype = node.val_enum<hmap::NoiseType>("dn_noise_type");
+        std::uint32_t seed = node.val<int>("dn_seed") + seed_increment;
 
         *pa_noise_default = hmap::gpu::noise_fbm(ntype,
                                                  region.shape,
@@ -46,7 +46,7 @@ void generate_noise(BaseNode                  &node,
                                                  nullptr,
                                                  nullptr,
                                                  nullptr,
-                                                 region.bbox);
+                                                 region.uv_rect);
 
         *pa_noise_default *= node.val<float>("dn_noise_amp");
       },

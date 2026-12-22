@@ -86,6 +86,7 @@ void setup_hydraulic_procedural_node(BaseNode &node)
   // clang-format on
 
   setup_pre_process_mask_attributes(node);
+  setup_normalize_during_processing_attribute(node);
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});
 }
@@ -110,6 +111,11 @@ void compute_hydraulic_procedural_node(BaseNode &node)
   if (!p_in)
     return;
 
+  const auto *p_in_raw = p_in;
+
+  NormalizeDuringProcessingContext norm_ctx;
+  p_in = norm_ctx.begin(node, p_in);
+
   // --- Parameters wrapper
 
   const auto params = [&node, p_in]()
@@ -121,7 +127,7 @@ void compute_hydraulic_procedural_node(BaseNode &node)
       int                  octaves;
       float                persistence;
       float                lacunarity;
-      uint                 seed;
+      std::uint32_t        seed;
       hmap::ErosionProfile erosion_profile;
       float                erosion_profile_parameter;
       float                angle_shift;
@@ -145,7 +151,7 @@ void compute_hydraulic_procedural_node(BaseNode &node)
         .octaves                   = node.val<int>(A_OCTAVES),
         .persistence               = node.val<float>(A_PERSISTENCE),
         .lacunarity                = node.val<float>(A_LACUNARITY),
-        .seed                      = uint(node.val<int>(A_SEED)),
+        .seed                      = static_cast<std::uint32_t>(node.val<int>(A_SEED)),
         .erosion_profile           = ep,
         .erosion_profile_parameter = node.val<float>(A_EROSION_PROFILE_PARAMETER),
         .angle_shift               = node.val<float>(A_ANGLE_SHIFT),
@@ -174,7 +180,7 @@ void compute_hydraulic_procedural_node(BaseNode &node)
       {p_out, p_ridge_mask},
       [&node, &params](std::vector<const hmap::Array *> p_arrays_in,
                        std::vector<hmap::Array *>       p_arrays_out,
-                       const hmap::TileRegion          &region)
+                       const hmap::UvTile              &region)
       {
         const auto [pa_in,
                     pa_noise_x,
@@ -211,13 +217,14 @@ void compute_hydraulic_procedural_node(BaseNode &node)
                                             pa_noise_x,
                                             pa_noise_y,
                                             pa_ridge_mask,
-                                            region.bbox);
+                                            region.uv_rect);
       },
       node.cfg().cm_gpu);
 
   // post-process
   p_out->sync_overlap_buffers();
-  post_process_heightmap(node, *p_out, p_in);
+  norm_ctx.end(node, *p_out);
+  post_process_heightmap(node, *p_out, p_in_raw);
 }
 
 } // namespace hesiod

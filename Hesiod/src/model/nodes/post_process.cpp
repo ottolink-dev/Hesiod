@@ -37,7 +37,7 @@ void post_apply_enveloppe(BaseNode                 &node,
       {&h},
       [hmin](std::vector<const hmap::Array *> p_arrays_in,
              std::vector<hmap::Array *>       p_arrays_out,
-             const hmap::TileRegion &)
+             const hmap::UvTile &)
       {
         auto [pa_env] = unpack<1>(p_arrays_in);
         auto [pa_out] = unpack<1>(p_arrays_out);
@@ -64,7 +64,7 @@ void post_apply_normalize_and_clip(BaseNode           &node,
       {&h},
       [multiplier, smooth_transition, range_01](std::vector<const hmap::Array *>,
                                                 std::vector<hmap::Array *> p_arrays_out,
-                                                const hmap::TileRegion &,
+                                                const hmap::UvTile &,
                                                 hmap::ICommunicator &comm)
       {
         auto [pa_out] = unpack<1>(p_arrays_out);
@@ -90,7 +90,7 @@ void post_apply_saturate_percentile(BaseNode           &node,
       {&h},
       [range, range_sat](std::vector<const hmap::Array *>,
                          std::vector<hmap::Array *> p_arrays_out,
-                         const hmap::TileRegion &)
+                         const hmap::UvTile &)
       {
         auto [pa_h] = unpack<1>(p_arrays_out);
 
@@ -126,7 +126,7 @@ void post_process_heightmap(BaseNode                 &node,
         {&h},
         [t](std::vector<const hmap::Array *> p_arrays_in,
             std::vector<hmap::Array *>       p_arrays_out,
-            const hmap::TileRegion &)
+            const hmap::UvTile &)
         {
           auto [pa_in] = unpack<1>(p_arrays_in);
           auto [pa_out] = unpack<1>(p_arrays_out);
@@ -154,7 +154,7 @@ void post_process_heightmap(BaseNode                 &node,
         {&h},
         [post_gamma](std::vector<const hmap::Array *>,
                      std::vector<hmap::Array *> p_arrays_out,
-                     const hmap::TileRegion &)
+                     const hmap::UvTile &)
         {
           auto [pa] = unpack<1>(p_arrays_out);
           hmap::gamma_correction(*pa, post_gamma);
@@ -178,7 +178,7 @@ void post_process_heightmap(BaseNode                 &node,
         {&h},
         [post_gain](std::vector<const hmap::Array *>,
                     std::vector<hmap::Array *> p_arrays_out,
-                    const hmap::TileRegion &)
+                    const hmap::UvTile &)
         {
           auto [pa] = unpack<1>(p_arrays_out);
           hmap::gain(*pa, post_gain);
@@ -198,7 +198,7 @@ void post_process_heightmap(BaseNode                 &node,
         {&h},
         [&ir](std::vector<const hmap::Array *>,
               std::vector<hmap::Array *> p_arrays_out,
-              const hmap::TileRegion &)
+              const hmap::UvTile &)
         {
           auto [pa_out] = unpack<1>(p_arrays_out);
           return hmap::gpu::smooth_cpulse(*pa_out, ir);
@@ -228,7 +228,7 @@ void post_process_heightmap(BaseNode                 &node,
         {&h},
         [&](std::vector<const hmap::Array *>,
             std::vector<hmap::Array *> p_arrays_out,
-            const hmap::TileRegion &)
+            const hmap::UvTile &)
         {
           auto [pa_out] = unpack<1>(p_arrays_out);
 
@@ -256,6 +256,11 @@ void setup_post_process_heightmap_attributes(BaseNode                   &node,
   const auto declare_stage = [](meta::AbstractAttribute &attr)
   { attr.state().try_add(meta::keys::state::active, false); };
 
+  // The two ranges are switched on and off by the chain as well, so their rows
+  // go without the On/Off toggle a range row has of its own.
+  const auto declare_range_stage = [](meta::Attribute<glm::vec2> &attr)
+  { attr.metadata().try_add(std::string(meta::keys::ui::show_toggle), false); };
+
   // clang-format off
   if (options.add_mix)
   {
@@ -267,9 +272,55 @@ void setup_post_process_heightmap_attributes(BaseNode                   &node,
   declare_stage(add_float(node, post_keys::GAMMA, "Gamma", 1.f, 0.01f, 4.f));
   declare_stage(add_float(node, post_keys::GAIN, "Gain", 1.f, 0.01f, 4.f));
   declare_stage(add_float(node, post_keys::SMOOTHING_RADIUS, "Smoothing Radius", 0.f, 0.f, 0.05f));
-  add_range(node, post_keys::REMAP, "Remap Range", {0.f, 1.f}, -1.f, 2.f, options.remap_active_state);
-  add_range(node, post_keys::SATURATE, "Saturation Range", {0.f, 1.f}, -1.f, 2.f, false);
+  declare_range_stage(add_range(node, post_keys::REMAP, "Remap Range", {0.f, 1.f}, -1.f, 2.f, options.remap_active_state));
+  declare_range_stage(add_range(node, post_keys::SATURATE, "Saturation Range", {0.f, 1.f}, -1.f, 2.f, false));
   // clang-format on
+}
+
+const hmap::VirtualArray *NormalizeDuringProcessingContext::begin(
+    BaseNode                 &node,
+    const hmap::VirtualArray *p_in)
+{
+  if (!p_in || !node.val<bool>("normalize_during_processing"))
+    return p_in;
+
+  min_val = p_in->min(node.cfg().cm_cpu);
+  max_val = p_in->max(node.cfg().cm_cpu);
+
+  if (max_val - min_val <= 0.f)
+    return p_in;
+
+  active = true;
+  normalized_in = hmap::VirtualArray(CONFIG(node));
+  normalized_in.copy_from(*p_in, node.cfg().cm_cpu);
+  normalized_in.remap(0.f, 1.f, node.cfg().cm_cpu);
+
+  return &normalized_in;
+}
+
+void NormalizeDuringProcessingContext::end(BaseNode &node, hmap::VirtualArray &out) const
+{
+  if (!active)
+    return;
+
+  float range = max_val - min_val;
+
+  hmap::for_each_tile(
+      {},
+      {&out},
+      [&](std::vector<const hmap::Array *>,
+          std::vector<hmap::Array *> p_arrays_out,
+          const hmap::UvTile &)
+      {
+        auto [pa_out] = unpack<1>(p_arrays_out);
+        *pa_out = min_val + (*pa_out) * range;
+      },
+      node.cfg().cm_cpu);
+}
+
+void setup_normalize_during_processing_attribute(BaseNode &node)
+{
+  add_bool(node, "normalize_during_processing", "Normalize During Processing", false);
 }
 
 } // namespace hesiod

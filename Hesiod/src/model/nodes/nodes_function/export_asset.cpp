@@ -3,10 +3,12 @@
  * this software. */
 #include "highmap/colorize.hpp"
 #include "highmap/export.hpp"
+#include "highmap/export/stream_asset.hpp"
 #include "highmap/gradient.hpp"
 #include "highmap/texture.hpp"
 #include "highmap/transform.hpp"
 #include "highmap/virtual_array/virtual_texture.hpp"
+#include <stdexcept>
 
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/model/nodes/attributes.hpp"
@@ -35,6 +37,7 @@ constexpr const char *A_PATTERN           = "pattern";
 constexpr const char *A_AUTO_EXPORT       = "auto_export";
 constexpr const char *A_EXPORT_FORMAT     = "export_format";
 constexpr const char *A_MESH_TYPE         = "mesh_type";
+constexpr const char *A_STREAM_EXPORT     = "stream_export";
 constexpr const char *A_MAX_ERROR         = "max_error";
 constexpr const char *A_ELEVATION_SCALING = "elevation_scaling";
 constexpr const char *A_DETAIL_SCALING    = "detail_scaling";
@@ -77,6 +80,7 @@ void setup_export_asset_node(BaseNode &node)
   node.set_current_category("Mesh Parameters");
   add_enum(node, A_EXPORT_FORMAT, "Export Format:", export_format_map, "GL Transmission Format v. 2 (binary) - *.glb");
   add_enum(node, A_MESH_TYPE, "Mesh Type:", mesh_type_map, "triangles");
+  add_bool(node, A_STREAM_EXPORT, "Stream Optimized GLB (No Mask)", false);
   add_float(node, A_MAX_ERROR, "Max Error", 5e-4f, 0.f, 0.01f);
   add_float(node, A_ELEVATION_SCALING, "Elevation Scale", 0.2f, 0.f, 1.f);
   add_bool(node, A_FIT_BOUNDARIES, "Fit Boundaries", false);
@@ -107,7 +111,7 @@ void compute_export_asset_node(BaseNode &node)
   if (!p_elev)
     return;
 
-  const bool auto_export = node.val<bool>(A_AUTO_EXPORT);
+  const bool auto_export = node.is_export_forced() || node.val<bool>(A_AUTO_EXPORT);
   if (!auto_export)
   {
     Logger::log()->trace("compute_export_asset_node: [{}]/[{}]: auto export is disabled",
@@ -149,6 +153,37 @@ void compute_export_asset_node(BaseNode &node)
 
   const std::string fname = export_path.string();
 
+  if (node.val<bool>(A_STREAM_EXPORT))
+  {
+    if (export_format != hmap::GLB2 || mesh_type != hmap::TRI_OPTIMIZED || p_mask)
+      throw std::invalid_argument(
+          "Streaming export requires optimized triangles, GLB2 format and no mask");
+
+    HSD_PROFILE_ZONE("ExportAsset::streamed_export");
+    node.add_exported_file(fname + ".glb");
+
+    hmap::StreamAssetOptions options;
+    options.epsilon         = max_error;
+    options.elevation_scale = elev_scale;
+    options.fit_boundaries  = fit_boundaries;
+    options.flip_x          = flip_x;
+    options.flip_y          = flip_y;
+    const auto stats        = hmap::export_asset_streamed_bundle(*p_elev,
+                                                          fname + ".glb",
+                                                          p_color,
+                                                          p_nmap,
+                                                          options,
+                                                          detail_scale,
+                                                          blending_method);
+    Logger::log()->debug("ExportAsset streamed: vertices={}, triangles={}, "
+                         "sample_checks={}, max_height_error={}",
+                         stats.vertices,
+                         stats.triangles,
+                         stats.samples_checked,
+                         stats.max_surface_error);
+    return;
+  }
+
   // --- Convert elevation
 
   hmap::Array array = [&]
@@ -168,7 +203,8 @@ void compute_export_asset_node(BaseNode &node)
   if (p_color)
   {
     HSD_PROFILE_ZONE("ExportAsset::texture_export");
-    texture_fname   = fname + ".png";
+    texture_fname = fname + ".png";
+    node.add_exported_file(texture_fname);
     hmap::Texture t = p_color->to_texture(p_color->shape, node.cfg().cm_cpu);
     if (flip_x)
       hmap::flip_lr(t);
@@ -180,54 +216,89 @@ void compute_export_asset_node(BaseNode &node)
   // --- Build normal map
 
   std::string nmap_fname = fname + "_nmap.png";
+  node.add_exported_file(nmap_fname);
 
-  hmap::Texture nvec = [&]
+  // Only the written filename is needed during mesh serialization.
   {
-    HSD_PROFILE_ZONE("ExportAsset::normal_map");
-    return hmap::normal_map(array);
-  }();
+    hmap::Texture nvec = [&]
+    {
+      HSD_PROFILE_ZONE("ExportAsset::normal_map");
+      return hmap::normal_map(array);
+    }();
 
-  hmap::Array nx = nvec.channel(0);
-  hmap::Array ny = nvec.channel(1);
-  hmap::Array nz = nvec.channel(2);
-  hmap::Array alpha(node.cfg().shape, 1.f);
+    hmap::Array alpha(node.cfg().shape, 1.f);
 
-  hmap::VirtualTexture normal_map(CONFIG_TEX(node));
-  {
-    HSD_PROFILE_ZONE("ExportAsset::normal_map_to_virtual");
-    normal_map.from_arrays({&nx, &ny, &nz, &alpha}, node.cfg().cm_cpu);
-  }
+    hmap::VirtualTexture normal_map(CONFIG_TEX(node));
+    {
+      HSD_PROFILE_ZONE("ExportAsset::normal_map_to_virtual");
+      normal_map.from_arrays(
+          {&nvec.channel(0), &nvec.channel(1), &nvec.channel(2), &alpha},
+          node.cfg().cm_cpu);
+    }
 
-  // --- Blend detail normal map
+    // --- Blend detail normal map
 
-  if (p_nmap)
-  {
-    HSD_PROFILE_ZONE("ExportAsset::blend_normal_map");
-    hmap::Texture t_nmap = p_nmap->to_texture(p_nmap->shape, node.cfg().cm_cpu);
-    if (flip_x)
-      hmap::flip_lr(t_nmap);
-    if (flip_y)
-      hmap::flip_ud(t_nmap);
-    hmap::VirtualTexture             flipped_nmap(CONFIG_TEX(node));
-    std::vector<const hmap::Array *> nmap_ptrs;
-    for (auto &c : t_nmap.channels)
-      nmap_ptrs.push_back(&c);
-    flipped_nmap.from_arrays(nmap_ptrs, node.cfg().cm_cpu);
+    if (p_nmap)
+    {
+      HSD_PROFILE_ZONE("ExportAsset::blend_normal_map");
+      hmap::Texture t_nmap = p_nmap->to_texture(p_nmap->shape, node.cfg().cm_cpu);
+      if (flip_x)
+        hmap::flip_lr(t_nmap);
+      if (flip_y)
+        hmap::flip_ud(t_nmap);
+      hmap::VirtualTexture             flipped_nmap(CONFIG_TEX(node));
+      std::vector<const hmap::Array *> nmap_ptrs;
+      for (auto &c : t_nmap.channels)
+        nmap_ptrs.push_back(&c);
+      flipped_nmap.from_arrays(nmap_ptrs, node.cfg().cm_cpu);
 
-    hmap::mix_normal_map(normal_map,
-                         normal_map,
-                         flipped_nmap,
-                         node.cfg().cm_cpu,
-                         detail_scale,
-                         blending_method);
-  }
+      std::vector<const hmap::VirtualArray *> inputs;
+      for (auto *p : normal_map.channels_ptr())
+        inputs.push_back(p);
+      for (auto *p : flipped_nmap.channels_ptr())
+        inputs.push_back(p);
 
-  {
-    HSD_PROFILE_ZONE("ExportAsset::normal_map_write");
-    normal_map.to_png(nmap_fname, node.cfg().cm_cpu, CV_16U);
+      hmap::for_each_tile(
+          inputs,
+          normal_map.channels_ptr(),
+          [&](std::vector<const hmap::Array *> p_arrays_in,
+              std::vector<hmap::Array *>       p_arrays_out,
+              const hmap::UvTile &)
+          {
+            const size_t  n_ch = p_arrays_out.size();
+            hmap::Texture tex_base;
+            hmap::Texture tex_detail;
+            tex_base.channels.reserve(n_ch);
+            tex_detail.channels.reserve(n_ch);
+            for (size_t ch = 0; ch < n_ch; ++ch)
+            {
+              tex_base.channels.push_back(*p_arrays_in[ch]);
+              tex_detail.channels.push_back(*p_arrays_in[n_ch + ch]);
+            }
+
+            hmap::Texture tex_out = hmap::mix_normal_map(tex_base,
+                                                         tex_detail,
+                                                         detail_scale,
+                                                         blending_method);
+
+            for (size_t ch = 0; ch < n_ch && ch < tex_out.channels.size(); ++ch)
+              *p_arrays_out[ch] = std::move(tex_out.channels[ch]);
+          },
+          node.cfg().cm_cpu);
+
+      normal_map.sync_overlap_buffers();
+    }
+
+    {
+      HSD_PROFILE_ZONE("ExportAsset::normal_map_write");
+      normal_map.to_png(nmap_fname, node.cfg().cm_cpu, CV_16U);
+    }
   }
 
   // --- Export asset
+
+  node.add_exported_file(fname + "." +
+                         hmap::asset_export_format_as_string.at(export_format).back());
 
   if (p_mask)
   {

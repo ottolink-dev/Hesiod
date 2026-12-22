@@ -146,7 +146,7 @@ void compute_path_noise_node(BaseNode &node)
       return;
 
     const auto iterations   = node.val<int>(A_ITERATIONS);
-    const auto seed         = uint(node.val<int>(A_SEED));
+    const auto seed         = static_cast<std::uint32_t>(node.val<int>(A_SEED));
     const auto sigma        = node.val<float>(A_SIGMA);
     const auto orientation  = node.val<int>(A_ORIENTATION);
     const auto persistence  = node.val<float>(A_PERSISTENCE);
@@ -159,7 +159,7 @@ void compute_path_noise_node(BaseNode &node)
                               orientation,
                               persistence,
                               /* p_control_field */ nullptr,
-                              /* bbox */ glm::vec4{0.f, 1.f, 0.f, 1.f},
+                              /* bbox */ hmap::BBox2D{0.f, 1.f, 0.f, 1.f},
                               /* bounded */ false);
 
     if (remove_loops)
@@ -171,7 +171,7 @@ void compute_path_noise_node(BaseNode &node)
       return;
 
     const auto iterations   = node.val<int>(A_ITERATIONS);
-    const auto seed         = uint(node.val<int>(A_SEED));
+    const auto seed         = static_cast<std::uint32_t>(node.val<int>(A_SEED));
     const auto height_ratio = node.val<float>(A_HEIGHT_RATIO);
     const auto orientation  = node.val<int>(A_ORIENTATION);
     const auto remove_loops = node.val<bool>(A_REMOVE_LOOPS);
@@ -183,7 +183,7 @@ void compute_path_noise_node(BaseNode &node)
                             orientation,
                             /* p_weights */ nullptr,
                             /* p_mask */ nullptr,
-                            /* bbox */ glm::vec4{0.f, 1.f, 0.f, 1.f});
+                            /* bbox */ hmap::BBox2D{0.f, 1.f, 0.f, 1.f});
 
     if (remove_loops)
       *p_out = hmap::remove_geometric_loops(*p_out);
@@ -195,7 +195,7 @@ void compute_path_noise_node(BaseNode &node)
 
     const auto ratio          = node.val<float>(A_RATIO);
     const auto noise_ratio    = node.val<float>(A_NOISE_RATIO);
-    const auto seed           = uint(node.val<int>(A_SEED));
+    const auto seed           = static_cast<std::uint32_t>(node.val<int>(A_SEED));
     const auto iterations     = node.val<int>(A_ITERATIONS);
     const auto edge_divisions = node.val<int>(A_EDGE_DIVISIONS);
     const auto remove_loops   = node.val<bool>(A_REMOVE_LOOPS);

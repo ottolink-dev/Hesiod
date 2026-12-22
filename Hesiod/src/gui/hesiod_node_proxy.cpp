@@ -73,9 +73,9 @@ std::string HesiodNodeProxy::get_port_caption(int index) const
 gngui::PortType HesiodNodeProxy::get_port_type(int index) const
 {
   if (auto node = model.lock())
-    return node->get_port_type(index) == gnode::PortType::OUT ? gngui::PortType::OUT
-                                                              : gngui::PortType::IN;
-  return gngui::PortType::IN;
+    return node->get_port_type(index) == gnode::PortType::OUT ? gngui::PortType::Output
+                                                              : gngui::PortType::Input;
+  return gngui::PortType::Input;
 }
 
 std::string HesiodNodeProxy::get_data_type(int index) const

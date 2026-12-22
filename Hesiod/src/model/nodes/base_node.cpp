@@ -23,6 +23,7 @@
 
 #include "gnode/graph_worker.hpp"
 #include "hesiod/app/hesiod_application.hpp"
+#include "hesiod/app/online/crash_handler.hpp"
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/attributes.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
@@ -119,6 +120,7 @@ void BaseNode::compute()
                                  this->cfg().shape.y,
                                  this->cfg().tiling.x,
                                  this->cfg().tiling.y));
+    crash::set_current_node(this->get_node_type()); // named by a crash report
     this->compute_fct(*this);
     this->computed_shape = this->cfg().shape;
   }
@@ -149,6 +151,8 @@ void BaseNode::compute()
                             this->get_node_type());
   }
 
+  crash::set_current_node("");
+
   // its data can be read again, see begin_background_compute()
   this->computing = false;
 
@@ -163,6 +167,61 @@ void BaseNode::compute()
   // showing it as still computing.
   if (out_of_memory)
     throw std::bad_alloc();
+}
+
+ExportResult BaseNode::export_now()
+{
+  ExportResult result;
+
+  // the update thread is at work on this node or on its inputs
+  bool is_busy = this->computing;
+  for (int k = 0; k < this->get_nports(); ++k)
+    is_busy |= this->is_port_busy(k);
+
+  if (is_busy)
+  {
+    result.busy = true;
+    return result;
+  }
+
+  const size_t error_count = this->runtime_info.error_count;
+
+  this->exported_files.clear();
+  this->export_forced = true;
+
+  try
+  {
+    this->compute();
+  }
+  catch (const std::exception &e)
+  {
+    // compute() lets an out of memory through
+    Logger::log()->error("BaseNode::export_now: node '{}' ({}): {}",
+                         this->get_id(),
+                         this->get_node_type(),
+                         e.what());
+    result.failed = true;
+  }
+
+  this->export_forced = false;
+  result.failed |= this->runtime_info.error_count != error_count;
+
+  for (const auto &path : this->exported_files)
+  {
+    std::error_code ec;
+    if (std::filesystem::is_regular_file(path, ec))
+      result.files.push_back(path);
+    else
+      result.failed = true;
+  }
+
+  return result;
+}
+
+void BaseNode::add_exported_file(const std::filesystem::path &path)
+{
+  if (this->export_forced)
+    this->exported_files.push_back(path);
 }
 
 void BaseNode::on_pre_async_compute() { this->begin_background_compute(); }

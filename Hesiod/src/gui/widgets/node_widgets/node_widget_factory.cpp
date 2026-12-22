@@ -41,10 +41,10 @@ void apply_node_status_icons(const std::string      &node_type,
   // --- WIP
 
   static const std::vector<std::string> wip_nodes = {"AeolianErosion",
+                                                     "BasinUplift",
                                                      "CoastalErosionDiffusion",
                                                      "CraterField",
                                                      "HydraulicProcedural",
-                                                     "HydraulicSaleve",
                                                      "Island",
                                                      "MountainCone",
                                                      "MountainInselberg",
@@ -62,6 +62,7 @@ void apply_node_status_icons(const std::string      &node_type,
   // --- Tileable
 
   static const std::vector<std::string> not_tileable_nodes = {
+      "BasinUplift", // TODO
       "Compare",
       "Debug",
       "ExportAsCubemap",
@@ -71,7 +72,8 @@ void apply_node_status_icons(const std::string      &node_type,
       "ExportTexture",
       "ExportTiled",
       "Flip",
-      "FlowStream", // TODO
+      "FlowFixingPriorityFlood", // TODO
+      "FlowStream",              // TODO
       "ImportHeightmap",
       "ImportTexture",
       "KmeansClustering2",
@@ -90,7 +92,8 @@ void apply_node_status_icons(const std::string      &node_type,
       "TextureQuiltingShuffle", // TODO
       "TextureUvChecker",
       "Translate", // TODO
-      "Zoom"       // TODO
+      "WatershedRidge",
+      "Zoom" // TODO
   };
 
   const bool is_not_tileable = contains<std::string>(not_tileable_nodes, node_type);

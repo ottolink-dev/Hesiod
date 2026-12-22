@@ -24,6 +24,7 @@ constexpr const char *A_SEED                        = "seed";
 constexpr const char *A_N_CRATERS                   = "n_craters";
 constexpr const char *A_R_MIN                       = "r_min";
 constexpr const char *A_R_MAX                       = "r_max";
+constexpr const char *A_R_POWER                     = "r_power";
 constexpr const char *A_SCALE_ELEVATION_WITH_RADIUS = "scale_elevation_with_radius";
 constexpr const char *A_ANGLE                       = "angle";
 constexpr const char *A_ELEVATION_OFFSET            = "elevation_offset";
@@ -61,8 +62,9 @@ void setup_crater_field_node(BaseNode &node)
   node.set_current_category("Main Parameters");
   add_seed(node, A_SEED, "Seed");
   add_int(node, A_N_CRATERS, "Crater Count", 100, 1, FLT_MAX);
-  add_float(node, A_R_MIN, "Min Radius", 0.01f, 0.001f, 1.f);
-  add_float(node, A_R_MAX, "Max Radius", 0.05f, 0.001f, 1.f);
+  add_float(node, A_R_MIN, "Min Radius", 0.01f, 0.001f, 0.3f, "{:.4f}");
+  add_float(node, A_R_MAX, "Max Radius", 0.05f, 0.001f, 0.3f, "{:.4f}");
+  add_float(node, A_R_POWER, "Radius Power Law", 4.f, 0.1f, 10.f);
   add_bool(node, A_SCALE_ELEVATION_WITH_RADIUS, "Scale Elevation With Radius", true);
   add_float(node, A_ANGLE, "Rotation Angle", 30.f, -180.f, 180.f, "{:.1f}°");
   add_float(node, A_ELEVATION_OFFSET, "Elevation Offset", 0.f, -1.f, 1.f);
@@ -113,10 +115,11 @@ void compute_crater_field_node(BaseNode &node)
   // --- Params
 
   // clang-format off
-  const auto seed                = static_cast<uint>(node.val<int>(A_SEED));
+  const auto seed                = static_cast<std::uint32_t>(node.val<int>(A_SEED));
   const auto n_craters           = node.val<int>(A_N_CRATERS);
   const auto r_min               = node.val<float>(A_R_MIN);
   const auto r_max                       = node.val<float>(A_R_MAX);
+  const auto r_power                     = node.val<float>(A_R_POWER);
   const auto scale_elevation_with_radius = node.val<bool>(A_SCALE_ELEVATION_WITH_RADIUS);
   const auto angle               = node.val<float>(A_ANGLE);
   const auto elevation_offset    = node.val<float>(A_ELEVATION_OFFSET);
@@ -141,12 +144,22 @@ void compute_crater_field_node(BaseNode &node)
 
   // --- Compute
 
+  // the craters are scattered unevenly: computed side by side, some tiles had
+  // much more work than others and the threads of the others idled
+  // (CraterField at 4096 x 4096: 3 s of work in the tiles, 393 ms). The
+  // tiles are computed one after the other instead, the rows of each on every
+  // thread.
+  hmap::ComputeMode cm = node.cfg().cm_cpu;
+
+  if (cm.mode == hmap::ForEachMode::VA_DISTRIBUTED)
+    cm.mode = hmap::ForEachMode::VA_SEQUENTIAL;
+
   hmap::for_each_tile(
       {p_noise, p_envelope},
       {p_out, p_crater_mask},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::TileRegion          &region)
+          const hmap::UvTile              &region)
       {
         auto [pa_noise, pa_envelope]  = unpack<2>(p_arrays_in);
         auto [pa_out, pa_crater_mask] = unpack<2>(p_arrays_out);
@@ -170,10 +183,11 @@ void compute_crater_field_node(BaseNode &node)
                                      terrace_exp,
                                      terrace_persistence,
                                      pa_noise,
-                                     region.bbox,
+                                     region.uv_rect,
                                      pa_crater_mask,
                                      /* p_inner_crater_mask */ nullptr,
-                                     scale_elevation_with_radius);
+                                     scale_elevation_with_radius,
+                                     r_power);
 
         if (pa_envelope)
           *pa_out *= *pa_envelope;
@@ -181,7 +195,7 @@ void compute_crater_field_node(BaseNode &node)
         if (elevation_offset)
           *pa_out += elevation_offset;
       },
-      node.cfg().cm_cpu);
+      cm);
 
   // --- Post-process
 

@@ -56,7 +56,7 @@ void compute_export_normal_map_node(BaseNode &node)
   if (!p_in)
     return;
 
-  const bool auto_export = node.val<bool>(A_AUTO_EXPORT);
+  const bool auto_export = node.is_export_forced() || node.val<bool>(A_AUTO_EXPORT);
   if (!auto_export)
   {
     Logger::log()->trace(
@@ -83,6 +83,8 @@ void compute_export_normal_map_node(BaseNode &node)
                        node.get_id(),
                        export_path.string());
 
+  node.add_exported_file(export_path);
+
   hmap::Array array  = p_in->to_array(node.cfg().cm_cpu);
   const bool  flip_x = node.val<bool>(A_FLIP_X);
   const bool  flip_y = node.val<bool>(A_FLIP_Y);
@@ -93,13 +95,9 @@ void compute_export_normal_map_node(BaseNode &node)
     hmap::flip_ud(array);
 
   if (node.val<bool>(A_16BIT))
-    hmap::export_normal_map_png(export_path.string(),
-                                p_in->to_array(node.cfg().cm_cpu),
-                                CV_16U);
+    hmap::export_normal_map_png(export_path.string(), array, CV_16U);
   else
-    hmap::export_normal_map_png(export_path.string(),
-                                p_in->to_array(node.cfg().cm_cpu),
-                                CV_8U);
+    hmap::export_normal_map_png(export_path.string(), array, CV_8U);
 }
 
 } // namespace hesiod

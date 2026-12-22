@@ -46,14 +46,6 @@ void compute_cloud_random_distance_node(BaseNode &node)
 
   if (p_density)
   {
-    // TODO distribute
-    hmap::Array density_array = p_density->to_array(node.cfg().cm_cpu);
-
-    *p_cloud = hmap::random_cloud_distance(node.val<float>(A_DISTANCE_MIN),
-                                           node.val<float>(A_DISTANCE_MAX),
-                                           density_array,
-                                           node.val<int>(A_SEED));
-
     std::vector<hmap::Cloud> clouds;
     std::mutex               mtx;
 
@@ -62,11 +54,11 @@ void compute_cloud_random_distance_node(BaseNode &node)
         {},
         [&node, &clouds, &mtx](std::vector<const hmap::Array *> p_arrays_in,
                                std::vector<hmap::Array *>,
-                               const hmap::TileRegion &region)
+                               const hmap::UvTile &region)
         {
           auto [pa_density] = unpack<1>(p_arrays_in);
 
-          uint tile_seed = node.val<int>(A_SEED) + region.key.hash();
+          std::uint32_t tile_seed = node.val<int>(A_SEED) + region.key.hash();
 
           float dmin = node.val<float>(A_DISTANCE_MIN);
           float dmax = node.val<float>(A_DISTANCE_MAX);
@@ -75,7 +67,7 @@ void compute_cloud_random_distance_node(BaseNode &node)
                                                       dmax,
                                                       *pa_density,
                                                       tile_seed,
-                                                      region.bbox);
+                                                      region.uv_rect.to_bbox2d());
 
           std::lock_guard<std::mutex> lock(mtx);
           clouds.emplace_back(c);

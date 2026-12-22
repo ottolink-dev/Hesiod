@@ -78,11 +78,11 @@ void compute_white_sparse_node(BaseNode &node)
       {p_out},
       [seed, density_per_tile](std::vector<const hmap::Array *>,
                                std::vector<hmap::Array *> p_arrays_out,
-                               const hmap::TileRegion    &region)
+                               const hmap::UvTile        &region)
       {
         auto [pa_out] = unpack<1>(p_arrays_out);
 
-        const uint tile_seed = seed + region.key.hash();
+        const std::uint32_t tile_seed = seed + region.key.hash();
 
         *pa_out = hmap::white_sparse(region.shape, 0.f, 1.f, density_per_tile, tile_seed);
       },

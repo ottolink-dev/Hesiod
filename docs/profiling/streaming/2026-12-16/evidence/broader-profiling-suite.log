@@ -1,0 +1,27 @@
+.............Abs-full-ram-sequential-64-t1-o0-r1: ok 13.1 MiB 
+Abs-full-inputs-ram-sequential-64-t1-o0-r1: ok 13.0 MiB 
+Abs-full-ram-sequential-128-t1-o0-r1: ok 13.0 MiB 
+Abs-full-inputs-ram-sequential-128-t1-o0-r1: ok 13.0 MiB 
+{"state": "finished", "complete": true, "memory_scaling_check": "pass"}
+.............E
+======================================================================
+ERROR: setUpClass (test_overnight.OvernightTests)
+----------------------------------------------------------------------
+Traceback (most recent call last):
+  File "/tmp/hesiod-599-streaming/tests/profiling/test_overnight.py", line 22, in setUpClass
+    cls.cases, cls.fixtures = make_manifest(cls.catalog)
+                              ^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hesiod-599-streaming/scripts/profiling/overnight_fixtures.py", line 151, in make_manifest
+    graph, node_id = build_fixture(catalog, node)
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/tmp/hesiod-599-streaming/scripts/profiling/overnight_fixtures.py", line 89, in build_fixture
+    for port, spec in (catalog[node].get('ports') or {}).items():
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AttributeError: 'list' object has no attribute 'items'
+
+----------------------------------------------------------------------
+Ran 26 tests in 6.811s
+
+FAILED (errors=1)
+{"complete": true, "memory_scaling_check": "pass"}
+{"complete": false, "memory_scaling_check": "incomplete"}

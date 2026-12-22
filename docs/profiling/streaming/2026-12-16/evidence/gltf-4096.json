@@ -1,0 +1,184 @@
+{
+  "version": "2.0.0-dev.3.10",
+  "files": 2,
+  "errors": 0,
+  "warnings": 2,
+  "results": [
+    {
+      "file": "/tmp/599-memory-4096/noise-4096-stream-1/exports/result..glb",
+      "result": {
+        "uri": "result..glb",
+        "mimeType": "model/gltf-binary",
+        "validatorVersion": "2.0.0-dev.3.10",
+        "validatedAt": "2026-12-16T13:04:40.172Z",
+        "issues": {
+          "numErrors": 0,
+          "numWarnings": 1,
+          "numInfos": 2,
+          "numHints": 0,
+          "messages": [
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/0/uri"
+            },
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/1/uri"
+            },
+            {
+              "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+              "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+              "severity": 1,
+              "pointer": "/meshes/0/primitives/0/material"
+            }
+          ],
+          "truncated": false
+        },
+        "info": {
+          "version": "2.0",
+          "generator": "HighMap streaming export",
+          "resources": [
+            {
+              "pointer": "/buffers/0",
+              "mimeType": "application/gltf-buffer",
+              "storage": "glb",
+              "byteLength": 737704956
+            },
+            {
+              "pointer": "/images/0",
+              "mimeType": "image/png",
+              "storage": "external",
+              "uri": "result..png",
+              "image": {
+                "width": 4096,
+                "height": 4096,
+                "format": "rgba",
+                "primaries": "srgb",
+                "transfer": "srgb",
+                "bits": 16
+              }
+            },
+            {
+              "pointer": "/images/1",
+              "mimeType": "image/png",
+              "storage": "external",
+              "uri": "result._nmap.png",
+              "image": {
+                "width": 4096,
+                "height": 4096,
+                "format": "rgba",
+                "primaries": "srgb",
+                "transfer": "srgb",
+                "bits": 16
+              }
+            }
+          ],
+          "animationCount": 0,
+          "materialCount": 1,
+          "hasMorphTargets": false,
+          "hasSkins": false,
+          "hasTextures": true,
+          "hasDefaultScene": true,
+          "drawCallCount": 1,
+          "totalVertexCount": 16770480,
+          "totalTriangleCount": 33524613,
+          "maxUVs": 1,
+          "maxInfluences": 0,
+          "maxAttributes": 2
+        }
+      }
+    },
+    {
+      "file": "/tmp/599-memory-4096/hill-4096-stream-1/exports/result..glb",
+      "result": {
+        "uri": "result..glb",
+        "mimeType": "model/gltf-binary",
+        "validatorVersion": "2.0.0-dev.3.10",
+        "validatedAt": "2026-12-16T13:04:40.255Z",
+        "issues": {
+          "numErrors": 0,
+          "numWarnings": 1,
+          "numInfos": 2,
+          "numHints": 0,
+          "messages": [
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/0/uri"
+            },
+            {
+              "code": "URI_GLB",
+              "message": "URI is used in GLB container.",
+              "severity": 2,
+              "pointer": "/images/1/uri"
+            },
+            {
+              "code": "MESH_PRIMITIVE_GENERATED_TANGENT_SPACE",
+              "message": "Material requires a tangent space but the mesh primitive does not provide it. Runtime-generated tangent space may be non-portable across implementations.",
+              "severity": 1,
+              "pointer": "/meshes/0/primitives/0/material"
+            }
+          ],
+          "truncated": false
+        },
+        "info": {
+          "version": "2.0",
+          "generator": "HighMap streaming export",
+          "resources": [
+            {
+              "pointer": "/buffers/0",
+              "mimeType": "application/gltf-buffer",
+              "storage": "glb",
+              "byteLength": 314792
+            },
+            {
+              "pointer": "/images/0",
+              "mimeType": "image/png",
+              "storage": "external",
+              "uri": "result..png",
+              "image": {
+                "width": 4096,
+                "height": 4096,
+                "format": "rgba",
+                "primaries": "srgb",
+                "transfer": "srgb",
+                "bits": 16
+              }
+            },
+            {
+              "pointer": "/images/1",
+              "mimeType": "image/png",
+              "storage": "external",
+              "uri": "result._nmap.png",
+              "image": {
+                "width": 4096,
+                "height": 4096,
+                "format": "rgba",
+                "primaries": "srgb",
+                "transfer": "srgb",
+                "bits": 16
+              }
+            }
+          ],
+          "animationCount": 0,
+          "materialCount": 1,
+          "hasMorphTargets": false,
+          "hasSkins": false,
+          "hasTextures": true,
+          "hasDefaultScene": true,
+          "drawCallCount": 1,
+          "totalVertexCount": 7192,
+          "totalTriangleCount": 14246,
+          "maxUVs": 1,
+          "maxInfluences": 0,
+          "maxAttributes": 2
+        }
+      }
+    }
+  ]
+}

@@ -52,6 +52,7 @@ void setup_thermal_node(BaseNode &node)
   add_float(node, A_TALUS, "Slope", 1.f, 0.f, FLT_MAX);
   add_float(node, A_DURATION, "Duration", 0.3f, 0.05f, 6.f);
   add_bool(node, A_SCALE_TALUS, "Scale with Elevation", false);
+  setup_normalize_during_processing_attribute(node);
   // clang-format on
 
   // --- Attribute(s) order
@@ -78,6 +79,11 @@ void compute_thermal_node(BaseNode &node)
 
   if (!p_in)
     return;
+
+  const auto *p_in_raw = p_in;
+
+  NormalizeDuringProcessingContext norm_ctx;
+  p_in = norm_ctx.begin(node, p_in);
 
   // --- Prepare mask
 
@@ -114,7 +120,7 @@ void compute_thermal_node(BaseNode &node)
       {p_out, p_deposition},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::TileRegion &)
+          const hmap::UvTile &)
       {
         auto [pa_in, pa_mask, pa_talus_map] = unpack<3>(p_arrays_in);
         auto [pa_out, pa_deposition]        = unpack<2>(p_arrays_out);
@@ -186,7 +192,8 @@ void compute_thermal_node(BaseNode &node)
 
   // --- Post-process
 
-  post_process_heightmap(node, *p_out, p_in);
+  norm_ctx.end(node, *p_out);
+  post_process_heightmap(node, *p_out, p_in_raw);
 
   if (p_deposition)
   {
