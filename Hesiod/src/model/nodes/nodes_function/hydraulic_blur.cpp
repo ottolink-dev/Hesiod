@@ -7,6 +7,7 @@
 
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
+#include "hesiod/model/nodes/gpu_fallback.hpp"
 #include "hesiod/model/nodes/post_process.hpp"
 #include "hesiod/profiling.hpp"
 
@@ -70,19 +71,31 @@ void compute_hydraulic_blur_node(BaseNode &node)
               std::vector<hmap::Array *>       p_arrays_out,
               const hmap::UvTile &)
       {
-        auto [pa_in]  = unpack<1>(p_arrays_in);
-        auto [pa_out] = unpack<1>(p_arrays_out);
-        {
-          HSD_PROFILE_ZONE("HydraulicBlur::copy_input");
-          *pa_out = *pa_in;
-        }
+        auto [pa_in]         = unpack<1>(p_arrays_in);
+        auto [pa_out]        = unpack<1>(p_arrays_out);
+        const float a_radius = node.val<float>(A_RADIUS);
+        const float a_k      = node.val<float>(A_K_SMOOTHING);
 
-        hmap::hydraulic_blur(*pa_out,
-                             node.val<float>(A_RADIUS),
-                             node.val<float>(A_VMAX),
-                             node.val<float>(A_K_SMOOTHING));
+        // hmap::hydraulic_blur is declared with (radius, vmax) but defined with
+        // (vmax, radius): the filter radius is the second value. It is relative to the
+        // width of the array, which used to be a tile and is now the whole map
+        const float a_vmax = node.val<float>(A_VMAX) * mean_tile_width(node.cfg()) /
+                             float(pa_in->shape.x);
+
+        compute_gpu_or_cpu(
+            node,
+            [&]()
+            {
+              *pa_out = *pa_in;
+              hmap::gpu::hydraulic_blur(*pa_out, a_radius, a_vmax, a_k);
+            },
+            [&]()
+            {
+              *pa_out = *pa_in;
+              hmap::hydraulic_blur(*pa_out, a_radius, a_vmax, a_k);
+            });
       },
-      node.cfg().cm_cpu);
+      node.cfg().cm_gpu);
 
   // preverse input elevation range
   {
