@@ -22,8 +22,11 @@
 #include "meta_qt/widgets/preset_combo_box.hpp"
 
 #include "hesiod/app/hesiod_application.hpp"
+#include "hesiod/gui/project_ui.hpp"
 #include "hesiod/gui/undo/change_node_attribute_command.hpp"
 #include "hesiod/gui/undo/undo_manager.hpp"
+#include "hesiod/gui/widgets/biomes/biome_library_widget.hpp"
+#include "hesiod/gui/widgets/biomes/biome_lut_editor_widget.hpp"
 #include "hesiod/gui/widgets/dialogs/documentation_popup.hpp"
 #include "hesiod/gui/widgets/node_widgets/export_actions_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_attributes_widget.hpp"
@@ -334,6 +337,9 @@ void NodeAttributesWidget::sync_from_model()
   if (this->export_actions)
     this->export_actions->sync_from_model();
 
+  if (this->biome_lut_editor)
+    this->biome_lut_editor->sync_from_model();
+
   this->is_switching_container_programmatically = false;
 }
 
@@ -523,12 +529,20 @@ void NodeAttributesWidget::setup_layout()
   // them here keeps them out of the sections without touching their metadata,
   // which the node documentation still reads the category from.
   const bool has_output_chain = PostProcessDock::is_needed(*p_node);
+  const bool has_biome_lut = BiomeLutEditorWidget::is_needed(*p_node);
 
-  if (has_output_chain)
-    options.row_renderer = [design = panel.design, row_ctx](
-                               meta::AbstractAttribute *p_attr) -> meta::qt::MetaWidget *
+  if (has_output_chain || has_biome_lut)
+    options.row_renderer =
+        [design = panel.design, row_ctx, has_output_chain, has_biome_lut](
+            meta::AbstractAttribute *p_attr) -> meta::qt::MetaWidget *
     {
-      if (!p_attr || is_post_effect_attribute(p_attr->name()))
+      if (!p_attr)
+        return nullptr;
+
+      if (has_output_chain && is_post_effect_attribute(p_attr->name()))
+        return nullptr;
+
+      if (has_biome_lut && BiomeLutEditorWidget::is_hidden_attribute(p_attr->name()))
         return nullptr;
 
       return meta::qt::render_row(p_attr, design, row_ctx);
@@ -544,7 +558,7 @@ void NodeAttributesWidget::setup_layout()
 
   // ...which leaves the section they were alone in with nothing to show. A
   // node's own attributes filed under the same name keep theirs.
-  if (has_output_chain)
+  if (has_output_chain || has_biome_lut)
     for (auto *section :
          this->meta_widget->findChildren<meta::qt::CollapsibleSection *>())
       if (section->content_layout && section->content_layout->count() == 0)
@@ -701,6 +715,54 @@ void NodeAttributesWidget::setup_layout()
                   recompute);
   }
 
+  // --- biome LUT editor (BiomeMap nodes)
+
+  if (has_biome_lut)
+  {
+    this->biome_lut_editor = new BiomeLutEditorWidget(
+        [graph = this->p_graph_node, id = this->node_id]() -> BaseNode *
+        {
+          auto gno = graph.lock();
+          return gno ? gno->get_node_ref_by_id<BaseNode>(id) : nullptr;
+        },
+        this);
+
+    this->connect(this->biome_lut_editor,
+                  &BiomeLutEditorWidget::edit_started,
+                  this,
+                  on_edit_started);
+
+    this->connect(this->biome_lut_editor,
+                  &BiomeLutEditorWidget::edit_ended,
+                  this,
+                  on_edit_ended);
+
+    this->connect(this->biome_lut_editor,
+                  live_update ? &BiomeLutEditorWidget::value_changed
+                              : &BiomeLutEditorWidget::edit_ended,
+                  this,
+                  recompute);
+
+    this->connect(this->meta_widget,
+                  &meta::qt::MetaWidget::value_changed,
+                  this->biome_lut_editor,
+                  &BiomeLutEditorWidget::sync_from_model);
+
+    this->connect(this->biome_lut_editor,
+                  &BiomeLutEditorWidget::open_library_requested,
+                  this,
+                  []()
+                  {
+                    if (auto *ui = HSD_APP->get_project_ui_ref())
+                      if (auto *lib = ui->get_biome_library_widget_ref())
+                      {
+                        lib->show();
+                        lib->raise();
+                        lib->activateWindow();
+                      }
+                  });
+  }
+
   // --- export nodes: the export itself, where it goes and its resolution
 
   if (ExportActionsWidget::is_needed(*p_node))
@@ -818,6 +880,9 @@ void NodeAttributesWidget::setup_layout()
 
   if (this->export_actions)
     main_layout->addWidget(this->export_actions);
+
+  if (this->biome_lut_editor)
+    main_layout->addWidget(this->biome_lut_editor);
 
   main_layout->addWidget(this->meta_widget);
 

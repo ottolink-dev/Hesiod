@@ -7,6 +7,7 @@
 #include "hesiod/app/app_settings.hpp"
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/gui/project_ui.hpp"
+#include "hesiod/gui/widgets/biomes/biome_library_widget.hpp"
 #include "hesiod/gui/widgets/containers/graph_manager_widget.hpp"
 #include "hesiod/gui/widgets/containers/graph_tabs_widget.hpp"
 #include "hesiod/gui/widgets/containers/heightmapper_widget.hpp"
@@ -42,6 +43,7 @@ ProjectUI::~ProjectUI()
   // are already null if cleanup() ran, and deleting null is a no-op.
   delete this->heightmapper_widget.data();
   delete this->node_inspector_widget.data();
+  delete this->biome_library_widget.data();
   delete this->texture_downloader.data();
 }
 
@@ -73,7 +75,15 @@ void ProjectUI::cleanup()
   if (this->node_inspector_widget)
     this->node_inspector_widget->deleteLater();
 
+  if (this->biome_library_widget)
+    this->biome_library_widget->deleteLater();
+
   QCoreApplication::processEvents();
+}
+
+BiomeLibraryWidget *ProjectUI::get_biome_library_widget_ref()
+{
+  return this->biome_library_widget.get();
 }
 
 GraphManagerWidget *ProjectUI::get_graph_manager_widget_ref()
@@ -178,6 +188,8 @@ void ProjectUI::initialize(ProjectModel *project)
 
   this->node_inspector_widget = new NodeInspectorWidget(p_graph_manager->get_shared(),
                                                         nullptr);
+
+  this->biome_library_widget = new BiomeLibraryWidget(nullptr);
 
   // connections
   this->setup_connections();

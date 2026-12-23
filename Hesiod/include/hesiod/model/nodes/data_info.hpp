@@ -11,6 +11,7 @@
 #include "highmap/world/flora/forest.hpp"
 #include "highmap/world/rocks/rock_field.hpp"
 
+#include "hesiod/model/biomes/virtual_biome_field.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
 
 namespace hesiod
@@ -59,6 +60,12 @@ template <typename T> std::string get_data_info(BaseNode *node, const std::strin
   else if constexpr (std::is_same_v<T, hmap::RockField>)
   {
     return std::format("rocks: {}", p_val->size());
+  }
+  else if constexpr (std::is_same_v<T, VirtualBiomeField>)
+  {
+    return std::format("biomes: {}, scalars: {}",
+                       p_val->biome_labels.size(),
+                       p_val->scalars.size());
   }
   else
   {

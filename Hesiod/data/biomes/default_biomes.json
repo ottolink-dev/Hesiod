@@ -1,0 +1,309 @@
+{
+    "format_version": 1,
+    "scalars": [
+        {
+            "key": "tree_density",
+            "label": "Tree Density",
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.3
+        },
+        {
+            "key": "rock_density",
+            "label": "Rock Density",
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.25
+        },
+        {
+            "key": "snow_bias",
+            "label": "Snow Bias",
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.0
+        },
+        {
+            "key": "erosion_resistance",
+            "label": "Erosion Resistance",
+            "min": 0.0,
+            "max": 1.0,
+            "default": 0.5
+        }
+    ],
+    "biomes": [
+        {
+            "id": "builtin_desert",
+            "tags": ["arid", "warm", "earth"],
+            "display_color": [0.90, 0.74, 0.38],
+            "biome": {
+                "label": "Desert",
+                "colors": {
+                    "base": [0.76, 0.64, 0.42],
+                    "dry": [0.82, 0.70, 0.48],
+                    "subsoil": [0.64, 0.48, 0.32],
+                    "sediment": [0.85, 0.75, 0.56],
+                    "cliff": [0.58, 0.43, 0.31],
+                    "ridge": [0.70, 0.56, 0.42],
+                    "cover": [0.90, 0.84, 0.72]
+                },
+                "scalars": {
+                    "tree_density": 0.02,
+                    "rock_density": 0.35,
+                    "snow_bias": 0.0,
+                    "erosion_resistance": 0.25
+                }
+            }
+        },
+        {
+            "id": "builtin_savanna",
+            "tags": ["warm", "grass", "earth"],
+            "display_color": [0.76, 0.68, 0.30],
+            "biome": {
+                "label": "Savanna",
+                "colors": {
+                    "base": [0.60, 0.54, 0.27],
+                    "dry": [0.74, 0.64, 0.36],
+                    "subsoil": [0.54, 0.38, 0.24],
+                    "sediment": [0.75, 0.66, 0.48],
+                    "cliff": [0.52, 0.42, 0.33],
+                    "ridge": [0.64, 0.55, 0.44],
+                    "cover": [0.92, 0.90, 0.86]
+                },
+                "scalars": {
+                    "tree_density": 0.18,
+                    "rock_density": 0.25,
+                    "snow_bias": 0.0,
+                    "erosion_resistance": 0.40
+                }
+            }
+        },
+        {
+            "id": "builtin_scrubland",
+            "tags": ["arid", "temperate", "earth"],
+            "display_color": [0.62, 0.58, 0.36],
+            "biome": {
+                "label": "Scrubland",
+                "colors": {
+                    "base": [0.47, 0.48, 0.29],
+                    "dry": [0.64, 0.57, 0.38],
+                    "subsoil": [0.50, 0.40, 0.30],
+                    "sediment": [0.72, 0.65, 0.52],
+                    "cliff": [0.50, 0.46, 0.41],
+                    "ridge": [0.62, 0.58, 0.52],
+                    "cover": [0.93, 0.93, 0.94]
+                },
+                "scalars": {
+                    "tree_density": 0.12,
+                    "rock_density": 0.45,
+                    "snow_bias": 0.05,
+                    "erosion_resistance": 0.50
+                }
+            }
+        },
+        {
+            "id": "builtin_grassland",
+            "tags": ["temperate", "grass", "earth"],
+            "display_color": [0.52, 0.74, 0.34],
+            "biome": {
+                "label": "Grassland",
+                "colors": {
+                    "base": [0.39, 0.50, 0.25],
+                    "dry": [0.60, 0.58, 0.36],
+                    "subsoil": [0.46, 0.37, 0.26],
+                    "sediment": [0.73, 0.69, 0.58],
+                    "cliff": [0.49, 0.47, 0.43],
+                    "ridge": [0.63, 0.61, 0.57],
+                    "cover": [0.94, 0.95, 0.97]
+                },
+                "scalars": {
+                    "tree_density": 0.20,
+                    "rock_density": 0.18,
+                    "snow_bias": 0.10,
+                    "erosion_resistance": 0.45
+                }
+            }
+        },
+        {
+            "id": "builtin_temperate_forest",
+            "tags": ["temperate", "forest", "earth"],
+            "display_color": [0.24, 0.54, 0.28],
+            "biome": {
+                "label": "Temperate Forest",
+                "colors": {
+                    "base": [0.24, 0.39, 0.19],
+                    "dry": [0.45, 0.47, 0.26],
+                    "subsoil": [0.36, 0.28, 0.20],
+                    "sediment": [0.62, 0.57, 0.46],
+                    "cliff": [0.44, 0.43, 0.40],
+                    "ridge": [0.58, 0.57, 0.54],
+                    "cover": [0.94, 0.95, 0.97]
+                },
+                "scalars": {
+                    "tree_density": 0.82,
+                    "rock_density": 0.20,
+                    "snow_bias": 0.15,
+                    "erosion_resistance": 0.65
+                }
+            }
+        },
+        {
+            "id": "builtin_rainforest",
+            "tags": ["warm", "forest", "wet", "earth"],
+            "display_color": [0.10, 0.44, 0.26],
+            "biome": {
+                "label": "Rainforest",
+                "colors": {
+                    "base": [0.14, 0.34, 0.15],
+                    "dry": [0.27, 0.42, 0.19],
+                    "subsoil": [0.32, 0.22, 0.14],
+                    "sediment": [0.52, 0.44, 0.34],
+                    "cliff": [0.34, 0.36, 0.30],
+                    "ridge": [0.44, 0.47, 0.40],
+                    "cover": [0.88, 0.92, 0.90]
+                },
+                "scalars": {
+                    "tree_density": 0.98,
+                    "rock_density": 0.15,
+                    "snow_bias": 0.0,
+                    "erosion_resistance": 0.72
+                }
+            }
+        },
+        {
+            "id": "builtin_boreal_forest",
+            "tags": ["cold", "forest", "earth"],
+            "display_color": [0.20, 0.42, 0.38],
+            "biome": {
+                "label": "Boreal Forest",
+                "colors": {
+                    "base": [0.19, 0.31, 0.23],
+                    "dry": [0.36, 0.40, 0.29],
+                    "subsoil": [0.33, 0.29, 0.24],
+                    "sediment": [0.58, 0.56, 0.50],
+                    "cliff": [0.42, 0.44, 0.45],
+                    "ridge": [0.58, 0.60, 0.62],
+                    "cover": [0.95, 0.96, 0.98]
+                },
+                "scalars": {
+                    "tree_density": 0.72,
+                    "rock_density": 0.32,
+                    "snow_bias": 0.45,
+                    "erosion_resistance": 0.68
+                }
+            }
+        },
+        {
+            "id": "builtin_tundra",
+            "tags": ["cold", "alpine", "earth"],
+            "display_color": [0.56, 0.62, 0.52],
+            "biome": {
+                "label": "Tundra",
+                "colors": {
+                    "base": [0.45, 0.47, 0.36],
+                    "dry": [0.58, 0.54, 0.42],
+                    "subsoil": [0.40, 0.36, 0.32],
+                    "sediment": [0.64, 0.62, 0.57],
+                    "cliff": [0.44, 0.45, 0.47],
+                    "ridge": [0.62, 0.63, 0.66],
+                    "cover": [0.95, 0.96, 0.98]
+                },
+                "scalars": {
+                    "tree_density": 0.06,
+                    "rock_density": 0.55,
+                    "snow_bias": 0.65,
+                    "erosion_resistance": 0.70
+                }
+            }
+        },
+        {
+            "id": "builtin_alpine_rock",
+            "tags": ["cold", "alpine", "rock"],
+            "display_color": [0.54, 0.56, 0.62],
+            "biome": {
+                "label": "Alpine Rock",
+                "colors": {
+                    "base": [0.45, 0.46, 0.48],
+                    "dry": [0.54, 0.53, 0.51],
+                    "subsoil": [0.37, 0.37, 0.38],
+                    "sediment": [0.60, 0.60, 0.61],
+                    "cliff": [0.40, 0.42, 0.45],
+                    "ridge": [0.66, 0.68, 0.72],
+                    "cover": [0.96, 0.97, 0.99]
+                },
+                "scalars": {
+                    "tree_density": 0.0,
+                    "rock_density": 0.88,
+                    "snow_bias": 0.78,
+                    "erosion_resistance": 0.90
+                }
+            }
+        },
+        {
+            "id": "builtin_glacial",
+            "tags": ["cold", "snow", "alpine"],
+            "display_color": [0.84, 0.92, 0.98],
+            "biome": {
+                "label": "Glacial Snow",
+                "colors": {
+                    "base": [0.86, 0.90, 0.95],
+                    "dry": [0.76, 0.82, 0.89],
+                    "subsoil": [0.52, 0.58, 0.66],
+                    "sediment": [0.74, 0.80, 0.86],
+                    "cliff": [0.42, 0.48, 0.56],
+                    "ridge": [0.92, 0.95, 0.99],
+                    "cover": [0.97, 0.98, 1.00]
+                },
+                "scalars": {
+                    "tree_density": 0.0,
+                    "rock_density": 0.35,
+                    "snow_bias": 1.0,
+                    "erosion_resistance": 0.85
+                }
+            }
+        }
+    ],
+    "lut_presets": [
+        {
+            "id": "lut_whittaker",
+            "name": "Whittaker Earth",
+            "x_label": "Temperature",
+            "y_label": "Moisture",
+            "entries": [
+                {"biome_id": "builtin_desert", "centroid": [0.85, 0.12], "weight": 1.0},
+                {"biome_id": "builtin_savanna", "centroid": [0.80, 0.42], "weight": 1.0},
+                {"biome_id": "builtin_rainforest", "centroid": [0.85, 0.84], "weight": 1.0},
+                {"biome_id": "builtin_grassland", "centroid": [0.52, 0.32], "weight": 1.0},
+                {"biome_id": "builtin_temperate_forest", "centroid": [0.52, 0.72], "weight": 1.0},
+                {"biome_id": "builtin_tundra", "centroid": [0.16, 0.24], "weight": 1.0},
+                {"biome_id": "builtin_boreal_forest", "centroid": [0.22, 0.68], "weight": 1.0},
+                {"biome_id": "builtin_glacial", "centroid": [0.08, 0.85], "weight": 0.85}
+            ]
+        },
+        {
+            "id": "lut_alpine_mountain",
+            "name": "Alpine Mountain",
+            "x_label": "Elevation",
+            "y_label": "Moisture",
+            "entries": [
+                {"biome_id": "builtin_grassland", "centroid": [0.18, 0.32], "weight": 1.0},
+                {"biome_id": "builtin_temperate_forest", "centroid": [0.24, 0.74], "weight": 1.05},
+                {"biome_id": "builtin_boreal_forest", "centroid": [0.48, 0.68], "weight": 1.0},
+                {"biome_id": "builtin_tundra", "centroid": [0.55, 0.28], "weight": 1.0},
+                {"biome_id": "builtin_alpine_rock", "centroid": [0.78, 0.35], "weight": 1.0},
+                {"biome_id": "builtin_glacial", "centroid": [0.88, 0.78], "weight": 1.0}
+            ]
+        },
+        {
+            "id": "lut_arid_canyon",
+            "name": "Arid Canyon",
+            "x_label": "Elevation",
+            "y_label": "Moisture",
+            "entries": [
+                {"biome_id": "builtin_desert", "centroid": [0.25, 0.18], "weight": 1.1},
+                {"biome_id": "builtin_scrubland", "centroid": [0.58, 0.45], "weight": 1.0},
+                {"biome_id": "builtin_savanna", "centroid": [0.22, 0.75], "weight": 0.95},
+                {"biome_id": "builtin_alpine_rock", "centroid": [0.85, 0.30], "weight": 0.9}
+            ]
+        }
+    ]
+}
