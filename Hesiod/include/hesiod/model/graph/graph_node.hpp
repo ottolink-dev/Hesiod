@@ -63,6 +63,8 @@ public:
   void         update(const std::string &node_id) override;
   void         execute_parallel(const std::vector<std::string> &dirty_node_ids,
                                 size_t                          num_threads = 0) override;
+  void         execute_parallel(const std::vector<std::string> &dirty_node_ids,
+                                const gnode::ExecuteOptions    &options) override;
 
   // --- gnode::Node override (global graph execution) ---
   void compute() override;

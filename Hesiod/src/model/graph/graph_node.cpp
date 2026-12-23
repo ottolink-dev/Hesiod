@@ -940,6 +940,23 @@ void GraphNode::execute_parallel(const std::vector<std::string> &dirty_node_ids,
   gnode::Graph::execute_parallel(dirty_node_ids, num_threads);
 }
 
+void GraphNode::execute_parallel(const std::vector<std::string> &dirty_node_ids,
+                                 const gnode::ExecuteOptions    &options)
+{
+  gnode::ExecuteOptions opts = options;
+
+#ifdef __APPLE__
+  if (opts.num_threads == 0)
+  {
+    uint64_t ram = 0;
+    size_t   len = sizeof(ram);
+    if (sysctlbyname("hw.memsize", &ram, &len, nullptr, 0) == 0)
+      opts.num_threads = std::clamp<size_t>(ram >> 32, 2, 4);
+  }
+#endif
+  gnode::Graph::execute_parallel(dirty_node_ids, opts);
+}
+
 void GraphNode::update()
 {
   Logger::log()->trace("GraphNode::update");

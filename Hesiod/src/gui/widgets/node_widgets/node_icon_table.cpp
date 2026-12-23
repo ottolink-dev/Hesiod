@@ -328,6 +328,7 @@ const NodeIconDef node_icon_drawings[] = {
     {"Rift", "M1.5 5 H6.5 L8 13.5 L9.5 5 H14.5"},
     {"ShatteredPeak", "M1.5 13 L6.5 4 L8 7 L9.5 3 L11 7.5 L14.5 13 ~ M8 7 L7 10 L8.5 13"},
     {"ValleyHead", "M3 14 V7 C3 3.5 13 3.5 13 7 V14 ~ M6 14 V8.5 C6 6.5 10 6.5 10 8.5 V14"},
+    {"Volcano", "M1.5 13.5 C4.5 12.5 5.5 8.5 6.2 6.5 C7.2 7.5 8.8 7.5 9.8 6.5 C10.5 8.5 11.5 12.5 14.5 13.5 ~ M7.2 5 C6.5 3.8 7.5 3 8 2.2 C8.5 3 9.5 3.8 8.8 5"},
     {"KernelCupola", "@box M4.5 11 C4.5 5 11.5 5 11.5 11"},
     {"KernelDiskSmooth", "@box O8 8 3.2"},
     {"KernelGabor", "@box M5.5 5.5 V10.5 M8 4.5 V11.5 M10.5 5.5 V10.5"},
