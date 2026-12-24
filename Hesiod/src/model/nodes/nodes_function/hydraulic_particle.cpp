@@ -86,6 +86,13 @@ static void setup_common_particle_attributes(BaseNode &node)
   add_float(node, A_RIDGE_ELEVATION_AMPLITUDE, "Ridge Height", 0.1f, 0.f, 1.f);
   // clang-format on
 
+  set_enabled_by(node,
+                 A_ENABLE_DEFAULT_BEDROCK,
+                 {A_BD_ELEVATION_STRENGTH, A_BD_SLOPE_STRENGTH, A_BD_SLOPE});
+  set_enabled_by(node,
+                 A_ENABLE_RIDGE_FORCING,
+                 {A_RIDGE_SPATIAL_FREQUENCY, A_RIDGE_ELEVATION_AMPLITUDE});
+
   setup_normalize_during_processing_attribute(node);
   setup_pre_process_mask_attributes(node);
   setup_post_process_heightmap_attributes(node,

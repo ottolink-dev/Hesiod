@@ -68,6 +68,9 @@ void setup_coastal_erosion_profile_node(BaseNode &node)
   add_float(node, A_SCARP_MASK_RATIO, "Scarp Mask Transition", 0.2f, 0.f, 1.f);
   // clang-format on
 
+  set_enabled_by(node, A_POST_FILTER, {A_POST_FILTER_ITERATIONS});
+  set_enabled_by(node, A_SOLID_SHORE_MASK, {A_SCARP_MASK_RATIO});
+
   // --- Attribute(s) order
 
   setup_default_noise(node, {.noise_amp = 1.f, .kw = 8.f, .smoothness = 0.f});

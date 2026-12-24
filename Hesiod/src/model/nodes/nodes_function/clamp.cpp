@@ -49,6 +49,9 @@ void setup_clamp_node(BaseNode &node)
   add_bool(node, A_SMOOTH_MAX, "Smooth Max", false);
   add_float(node, A_K_MAX, "K Max", 0.05f, 0.01f, 1.f);
 
+  set_enabled_by(node, A_SMOOTH_MIN, {A_K_MIN});
+  set_enabled_by(node, A_SMOOTH_MAX, {A_K_MAX});
+
   node.set_current_category("Post");
   add_bool(node, A_REMAP, "Remap", false);
 

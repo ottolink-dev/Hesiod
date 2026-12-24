@@ -65,25 +65,37 @@ void setup_hydraulic_procedural_node(BaseNode &node)
 
   // attribute(s)
   // clang-format off
+  node.set_current_category("Erosion");
   add_float(node, A_KP_GLOBAL, "Spatial Frequency", 24.f, 0.01f, FLT_MAX);
   add_float(node, A_C_EROSION, "Erosion Strength", 0.2f, 0.f, 2.f);
   add_int(node, A_OCTAVES, "Octaves", 3, 1, 8);
   add_float(node, A_PERSISTENCE, "Persistence", 0.3f, 0.f, 1.f);
   add_float(node, A_LACUNARITY, "Lacunarity", 2.f, 0.01f, 4.f);
   add_seed(node, A_SEED, "Seed");
+
+  node.set_current_category("Profile");
   add_enum(node, A_EROSION_PROFILE, "Erosion Profile Type", enum_mappings.erosion_profile_map, "Triangle Grenier");
   add_float(node, A_EROSION_PROFILE_PARAMETER, "Erosion Profile Sharpness", 0.01f, 0.001f, 1.f);
   add_float(node, A_ANGLE_SHIFT, "Slope Angle Shift", 0.f, -180.f, 180.f, "{:.0f}°");
   add_float(node, A_PHASE_SMOOTHING, "Phase Smoothing Factor", 0.1f, 0.01f, 2.f);
+
+  node.set_current_category("Slope & Ridges");
   add_float(node, A_TALUS_REF, "Reference Talus", 1.f, 0.f, FLT_MAX);
   add_float(node, A_GRADIENT_SCALING_RATIO, "Gradient Scaling Ratio", 1.f, 0.f, 1.f);
   add_float(node, A_GRADIENT_POWER, "Gradient Response Exponent", 0.8f, 0.01f, 4.f);
   add_bool(node, A_EXCLUDE_RIDGES, "Exclude Ridge Erosion", true);
+
+  node.set_current_category("Deposition");
   add_bool(node, A_APPLY_DEPOSITION, "Enable Sediment Deposition", true);
   add_float(node, A_DEPOSITION_STRENGTH, "Deposition Strength", 1.f, 0.f, 1.f);
+
+  node.set_current_category("Noise");
   add_bool(node, A_ENABLE_DEFAULT_NOISE, "Enable Base Noise", true);
   add_float(node, A_NOISE_AMP, "Noise Amplitude", 0.005f, 0.0001f, 0.1f, "{:.2e}", true);
   // clang-format on
+
+  set_enabled_by(node, A_APPLY_DEPOSITION, {A_DEPOSITION_STRENGTH});
+  set_enabled_by(node, A_ENABLE_DEFAULT_NOISE, {A_NOISE_AMP});
 
   setup_pre_process_mask_attributes(node);
   setup_normalize_during_processing_attribute(node);

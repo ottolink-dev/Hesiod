@@ -45,10 +45,10 @@ void setup_valley_fill_node(BaseNode &node)
   add_float(node, A_TALUS_GLOBAL, "Slope", 1.f, 0.f, FLT_MAX);
   add_float(node, A_DURATION, "Duration", 2.f, 0.05f, 6.f);
   add_float(node, A_RATIO, "Deposition Ratio", 0.8f, 0.f, 1.f);
-  add_bool(node, A_PRESERVE_ELEVATION_RANGE, "Preserve Input Range", true);
   add_float(node, A_GAMMA, "Deposition Gamma", 2.f, 0.01f, 4.f);
-  add_bool(node, A_SCALE_TALUS_WITH_ELEVATION, "Scale with Elevation", true);
   add_float(node, A_ELEVATION_MAX_RATIO, "Scree Max Elevation", 0.7f, 0.f, 2.f);
+  add_bool(node, A_PRESERVE_ELEVATION_RANGE, "Preserve Input Range", true);
+  add_bool(node, A_SCALE_TALUS_WITH_ELEVATION, "Scale with Elevation", true);
 
   setup_default_noise(node, {.noise_amp = 1.f, .kw = 32.f});
   setup_post_process_heightmap_attributes(node,

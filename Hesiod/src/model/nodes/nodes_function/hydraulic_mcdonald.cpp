@@ -92,6 +92,25 @@ static void setup_common_mcdonald_attributes(BaseNode &node)
   add_float(node, A_EXIT_SLOPE, "Exit Slope", 0.01f, 0.f, 1.f);
   // clang-format on
 
+  set_enabled_by(node,
+                 A_USE_PHYSICAL_OVERRIDE,
+                 {A_WORLD_EXTENT_KM,
+                  A_Z_SCALE_KM,
+                  A_SAMPLES,
+                  A_MAXAGE,
+                  A_LRATE,
+                  A_TIME_STEP,
+                  A_RAINFALL,
+                  A_EVAP_RATE,
+                  A_GRAVITY,
+                  A_VISCOSITY,
+                  A_BED_SHEAR,
+                  A_SETTLE_RATE,
+                  A_THERMAL_RATE,
+                  A_DEPOSITION_RATE,
+                  A_SUSPENSION_RATE,
+                  A_EXIT_SLOPE});
+
   setup_pre_process_mask_attributes(node);
   setup_normalize_during_processing_attribute(node);
   setup_post_process_heightmap_attributes(node,

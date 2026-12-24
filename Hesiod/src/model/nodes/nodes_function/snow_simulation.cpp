@@ -121,6 +121,8 @@ void setup_snow_simulation_node(BaseNode &node)
   add_float(node, A_CLAMP_MIN_RATIO, "Lower Threshold Ratio", 0.f, 0.f, 0.5f, "{:.2f}");
   add_bool(node, A_SHIFT_TO_ZERO, "Rebase Snow to Zero", true);
 
+  set_enabled_by(node, A_POST_FILTER, {A_CLAMP_MIN_RATIO});
+
   node.set_current_category("Color View");
   add_enum(node, A_COLORING, "Coloring", coloring_map, "Snow Cover");
   add_color(node, A_SNOW_COLOR, "Snow Color", {0.95f, 0.96f, 0.98f, 1.f});

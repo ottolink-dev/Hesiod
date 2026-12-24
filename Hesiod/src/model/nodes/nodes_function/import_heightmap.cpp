@@ -54,6 +54,8 @@ void setup_import_heightmap_node(BaseNode &node)
 
   // clang-format on
 
+  set_enabled_by(node, A_DEQUANTIZE, {A_ITERATIONS});
+
   // --- Attribute(s) order
 
   setup_post_process_heightmap_attributes(

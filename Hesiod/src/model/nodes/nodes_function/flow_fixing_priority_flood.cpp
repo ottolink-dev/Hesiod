@@ -54,6 +54,8 @@ void setup_flow_fixing_priority_flood_node(BaseNode &node)
   add_float(node, A_SHOULDER_HEIGHT, "Shoulder Height", 0.02f, 0.f, 0.5f);
   // clang-format on
 
+  set_enabled_by(node, A_CARVE_RIVERBED, {A_TALUS_RIVERBANK, A_SHOULDER_HEIGHT});
+
   setup_default_noise(node, {.noise_amp = 0.8f, .kw = 8.f, .smoothness = 0.f});
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});

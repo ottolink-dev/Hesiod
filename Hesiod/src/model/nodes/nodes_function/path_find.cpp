@@ -51,6 +51,8 @@ void setup_path_find_node(BaseNode &node)
   add_bool(node, A_SMOOTH_PATH, "Enable Path Smoothing", false);
   add_int(node, A_SMOOTH_SAMPLING, "Samples", 32, 2, INT_MAX);
   // clang-format on
+
+  set_enabled_by(node, A_SMOOTH_PATH, {A_SMOOTH_SAMPLING});
 }
 
 // -----------------------------------------------------------------------------
