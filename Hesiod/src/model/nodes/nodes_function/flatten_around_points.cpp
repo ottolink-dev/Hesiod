@@ -73,6 +73,11 @@ void setup_flatten_around_points_node(BaseNode &node)
   add_float(node, A_TERRAIN_FOLLOW, "Terrain Follow", 0.5f, 0.f, 1.f);
   // clang-format on
 
+  set_enabled_by(node, A_USE_CLOUD_VALUES, {A_ARRAY_SAMPLING, A_SAMPLING_RADIUS}, false);
+  set_enabled_by(node,
+                 A_TERRAIN_AWARE,
+                 {A_SLOPE_WEIGHT, A_UPHILL_WEIGHT, A_MAX_HEIGHT_ABOVE, A_TERRAIN_FOLLOW});
+
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});
 }
