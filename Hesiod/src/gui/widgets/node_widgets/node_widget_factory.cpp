@@ -101,8 +101,7 @@ void apply_node_status_icons(const std::string      &node_type,
   // --- Expensive
 
   static const std::vector<std::string> expensive_nodes = {"AeolianErosion",
-                                                           "ExportAsCubemap",
-                                                           "FlowSimulationViscous"};
+                                                           "ExportAsCubemap"};
 
   const bool is_expensive = contains<std::string>(expensive_nodes, node_type);
 

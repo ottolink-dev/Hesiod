@@ -24,15 +24,19 @@ constexpr const char *P_DEPTH_IN      = "depth_in";
 constexpr const char *P_ELEVATION_OUT = "elevation";
 constexpr const char *P_DEPTH_OUT     = "depth";
 
-constexpr const char *A_INITIAL_DEPTH      = "initial_depth";
-constexpr const char *A_DURATION           = "simulation_duration";
-constexpr const char *A_POWER              = "flow_power";
-constexpr const char *A_OUTFLOW_BOUNDARIES = "outflow_boundaries";
-constexpr const char *A_SOLVER_STRIDE      = "solver_stride";
-constexpr const char *A_DMAP_TYPE          = "depth_map_type";
-constexpr const char *A_POST_FILTER        = "post_filter";
-constexpr const char *A_FILTER_RADIUS      = "filter_radius";
-constexpr const char *A_SHIFT_TO_ZERO      = "shift_to_zero";
+constexpr const char *A_INITIAL_DEPTH       = "initial_depth";
+constexpr const char *A_DURATION            = "simulation_duration";
+constexpr const char *A_POWER               = "flow_power";
+constexpr const char *A_OUTFLOW_BOUNDARIES  = "outflow_boundaries";
+constexpr const char *A_CUTOFF_RESOLUTION   = "cutoff_resolution";
+constexpr const char *A_YIELD_STRESS        = "yield_stress";
+constexpr const char *A_FRICTION_SLOPE      = "friction_slope";
+constexpr const char *A_SOLIDIFICATION_RATE = "solidification_rate";
+constexpr const char *A_INFLOW_RATIO        = "inflow_ratio";
+constexpr const char *A_DMAP_TYPE           = "depth_map_type";
+constexpr const char *A_POST_FILTER         = "post_filter";
+constexpr const char *A_FILTER_RADIUS       = "filter_radius";
+constexpr const char *A_SHIFT_TO_ZERO       = "shift_to_zero";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -59,7 +63,13 @@ void setup_flow_simulation_viscous_node(BaseNode &node)
   add_float(node, A_DURATION, "Simulation Duration", 1.f, 0.f, FLT_MAX);
   add_float(node, A_POWER, "Flow Power", 2.5f, 1.f, 4.f);
   add_bool(node, A_OUTFLOW_BOUNDARIES, "Outflow Boundaries", false);
-  add_int(node, A_SOLVER_STRIDE, "Solver Iteration Stride", 8, 1, 32);
+  add_int(node, A_CUTOFF_RESOLUTION, "Multiscale Cutoff Resolution", 512, 64, 2048);
+
+  node.set_current_category("Rheology");
+  add_float(node, A_YIELD_STRESS, "Yield Stress", 0.f, 0.f, 0.1f);
+  add_float(node, A_FRICTION_SLOPE, "Friction Slope", 0.4f, 0.f, 2.f);
+  add_float(node, A_SOLIDIFICATION_RATE, "Solidification Rate", 0.f, 0.f, 0.1f);
+  add_float(node, A_INFLOW_RATIO, "Inflow Ratio", 0.f, 0.f, 1.f);
 
   node.set_current_category("Post-Filter");
   add_bool(node, A_POST_FILTER, "Enable Post Filtering", true);
@@ -89,28 +99,25 @@ void compute_flow_simulation_viscous_node(BaseNode &node)
   // --- Params
 
   // clang-format off
-  const auto initial_depth      = node.val<float>(A_INITIAL_DEPTH);
-  const auto duration           = node.val<float>(A_DURATION);
-  const auto power              = node.val<float>(A_POWER);
-  const auto outflow_boundaries = node.val<bool>(A_OUTFLOW_BOUNDARIES);
-  const auto solver_stride      = node.val<int>(A_SOLVER_STRIDE);
-  const auto dmap_type          = node.val_enum<DefaultMapOptions::Type>(A_DMAP_TYPE);
-  const auto post_filter        = node.val<bool>(A_POST_FILTER);
-  const auto filter_radius      = node.val<float>(A_FILTER_RADIUS);
-  const auto shift_to_zero      = node.val<bool>(A_SHIFT_TO_ZERO);
+  const auto initial_depth       = node.val<float>(A_INITIAL_DEPTH);
+  const auto duration            = node.val<float>(A_DURATION);
+  const auto power               = node.val<float>(A_POWER);
+  const auto outflow_boundaries  = node.val<bool>(A_OUTFLOW_BOUNDARIES);
+  const auto cutoff_resolution   = node.val<int>(A_CUTOFF_RESOLUTION);
+  const auto yield_stress        = node.val<float>(A_YIELD_STRESS);
+  const auto friction_slope      = node.val<float>(A_FRICTION_SLOPE);
+  const auto solidification_rate = node.val<float>(A_SOLIDIFICATION_RATE);
+  const auto inflow_ratio        = node.val<float>(A_INFLOW_RATIO);
+  const auto dmap_type           = node.val_enum<DefaultMapOptions::Type>(A_DMAP_TYPE);
+  const auto post_filter         = node.val<bool>(A_POST_FILTER);
+  const auto filter_radius       = node.val<float>(A_FILTER_RADIUS);
+  const auto shift_to_zero       = node.val<bool>(A_SHIFT_TO_ZERO);
   // clang-format on
-
-  // buffers sync when multithreading (heuristic)
-  const int sync_interval = std::max(30, (node.cfg().halo * 3) / 4);
 
   // --- Compute mode
 
-  hmap::ComputeMode cm = node.cfg().cm_gpu;
-  cm.stride            = solver_stride;
-
   const int nx         = p_depth_out->shape.x;
-  const int nx_strided = int(float(nx) / cm.stride);
-  const int iterations = int(duration * nx_strided);
+  const int iterations = int(duration * nx);
 
   // --- Resolve depth map source
 
@@ -132,6 +139,11 @@ void compute_flow_simulation_viscous_node(BaseNode &node)
 
     generate_map(node, p_depth_map, dmap, options);
   }
+  else
+  {
+    copy_data(*p_depth_map, dmap, node.cfg().cm_cpu);
+    p_depth_map = &dmap;
+  }
 
   // --- Simulation
 
@@ -139,44 +151,40 @@ void compute_flow_simulation_viscous_node(BaseNode &node)
   float dmin = p_depth_map->min(node.cfg().cm_cpu);
   float dmax = p_depth_map->max(node.cfg().cm_cpu);
 
-  if (dmin == dmax)
-  {
-    dmin = 0.f;
-    dmax = 1.f;
-  }
+  if (dmin != dmax)
+    dmap.remap(0.f, 1.f, node.cfg().cm_cpu);
 
-  // compute
+  // compute using HighMap's multiscale viscoplastic solver
+  *p_depth_out = hmap::va::flow_simulation_viscous(node.cfg().cm_gpu,
+                                                   *p_z,
+                                                   mat_depth_updated,
+                                                   dmap,
+                                                   iterations,
+                                                   cutoff_resolution,
+                                                   /* dt */ -1.f,
+                                                   /* dry_out_ratio */ 0.f,
+                                                   /* viscosity */ 1.f,
+                                                   power,
+                                                   /* evap_rate */ 0.f,
+                                                   outflow_boundaries,
+                                                   yield_stress,
+                                                   friction_slope,
+                                                   solidification_rate,
+                                                   inflow_ratio);
+
   hmap::for_each_tile(
-      {p_z, p_depth_map},
-      {p_z_out, p_depth_out},
+      {p_z, p_depth_out},
+      {p_z_out},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::UvTile              &region,
-          hmap::ICommunicator             &comm)
+          const hmap::UvTile &)
       {
-        auto [pa_z, pa_depth_map]     = unpack<2>(p_arrays_in);
-        auto [pa_z_out, pa_depth_out] = unpack<2>(p_arrays_out);
-
-        hmap::Array depth_map_scaled = *pa_depth_map;
-        hmap::remap(depth_map_scaled, 0.f, 1.f, dmin, dmax);
-
-        *pa_depth_out = hmap::gpu::flow_simulation_viscous(*pa_z,
-                                                           mat_depth_updated,
-                                                           depth_map_scaled,
-                                                           iterations,
-                                                           /* dt */ -1.f,
-                                                           /* dry_out_ratio */ 0.f,
-                                                           /* viscosity */ 1.f,
-                                                           power,
-                                                           /* evap_rate */ 0.f,
-                                                           outflow_boundaries,
-                                                           sync_interval,
-                                                           region,
-                                                           comm);
+        auto [pa_z, pa_depth_out] = unpack<2>(p_arrays_in);
+        auto [pa_z_out]           = unpack<1>(p_arrays_out);
 
         *pa_z_out = *pa_z + *pa_depth_out;
       },
-      cm);
+      node.cfg().cm_cpu);
 
   // --- clean-up output
 

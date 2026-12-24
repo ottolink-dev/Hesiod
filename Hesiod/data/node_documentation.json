@@ -9826,7 +9826,7 @@
     },
     "FlowSimulationViscous": {
         "category": "WIP",
-        "description": "Simulates viscous laminar fluid flow and mudflow dynamics across the terrain surface.",
+        "description": "Simulates viscous and viscoplastic shallow flows (lava, landslides, mudslides, glaciers) across the terrain surface using a multiscale solver with yield stress, basal friction, solidification, and progressive inflow.",
         "label": "FlowSimulationViscous",
         "parameter_groups": [
             {
@@ -9836,7 +9836,11 @@
                     "simulation_duration",
                     "flow_power",
                     "outflow_boundaries",
-                    "solver_stride",
+                    "cutoff_resolution",
+                    "yield_stress",
+                    "friction_slope",
+                    "solidification_rate",
+                    "inflow_ratio",
                     "post_filter",
                     "filter_radius",
                     "shift_to_zero"
@@ -9845,6 +9849,12 @@
             }
         ],
         "parameters": {
+            "cutoff_resolution": {
+                "description": "Maximum resolution solved globally before switching to coarse-to-fine tile refinement.",
+                "key": "cutoff_resolution",
+                "label": "Multiscale Cutoff Resolution",
+                "type": "Integer"
+            },
             "depth_map_type": {
                 "description": "Selects the method or source used to compute initial water or snow depth.",
                 "key": "depth_map_type",
@@ -9861,6 +9871,18 @@
                 "description": "Non-linear rheological power-law exponent of the flowing viscous fluid.",
                 "key": "flow_power",
                 "label": "Flow Power",
+                "type": "Float"
+            },
+            "friction_slope": {
+                "description": "Basal Coulomb friction slope that arrests flow on gentler terrain.",
+                "key": "friction_slope",
+                "label": "Friction Slope",
+                "type": "Float"
+            },
+            "inflow_ratio": {
+                "description": "Fraction of simulation iterations over which material is progressively fed from the depth map (0 = instant release, 1 = continuous feed).",
+                "key": "inflow_ratio",
+                "label": "Inflow Ratio",
                 "type": "Float"
             },
             "initial_depth": {
@@ -9893,11 +9915,17 @@
                 "label": "Simulation Duration",
                 "type": "Float"
             },
-            "solver_stride": {
-                "description": "Grid sampling stride used by the solver. Higher values process the snow field at a lower spatial resolution, reducing computation time at the cost of fine detail.",
-                "key": "solver_stride",
-                "label": "Solver Iteration Stride",
-                "type": "Integer"
+            "solidification_rate": {
+                "description": "Rate at which mobile fluid freezes onto the bed (thin edges solidify faster than deep cores).",
+                "key": "solidification_rate",
+                "label": "Solidification Rate",
+                "type": "Float"
+            },
+            "yield_stress": {
+                "description": "Bingham yield stress / cohesion that stops thin margins, creating bulbous fronts and levees.",
+                "key": "yield_stress",
+                "label": "Yield Stress",
+                "type": "Float"
             }
         },
         "ports": {

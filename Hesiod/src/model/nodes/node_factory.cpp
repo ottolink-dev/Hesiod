@@ -236,8 +236,8 @@ std::map<std::string, std::string> get_node_inventory()
       {"FlowFixingMST", "WIP"},           // "Hydrology"},
       {"FlowFixingPriorityFlood", "WIP"}, // "Hydrology"},
       {"FlowSimulation", "Hydrology"},
-      {"FlowSimulationViscous", "WIP"}, // , "Hydrology"},
-      {"FlowStream", "WIP"},            // Hydrology
+      {"FlowSimulationViscous", "Hydrology"},
+      {"FlowStream", "WIP"}, // Hydrology
       {"Fold", "Filter/Recast"},
       {"ForestProcess", "Flora"},
       {"GaborWaveFbm", "Primitive/Coherent"},
