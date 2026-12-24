@@ -82,12 +82,10 @@ void setup_terrain_merge_node(BaseNode &node)
   add_bool(node, A_FILL_HOLES, "Fill Holes", false);
   add_float(node, A_PATCH_RADIUS, "Patch Radius", 0.1f, 0.005f, 0.25f);
 
-  set_enabled_by(node,
-                 A_ALIGN_ENABLED,
-                 {A_ALIGN_MODE,
-                  A_ALIGN_HUBER_DELTA,
-                  A_ALIGN_MAX_ITERATIONS,
-                  A_ALIGN_COARSE_SIZE});
+  set_enabled_by(
+      node,
+      A_ALIGN_ENABLED,
+      {A_ALIGN_MODE, A_ALIGN_HUBER_DELTA, A_ALIGN_MAX_ITERATIONS, A_ALIGN_COARSE_SIZE});
   set_enabled_by(node, A_FILL_HOLES, {A_PATCH_RADIUS});
 }
 
