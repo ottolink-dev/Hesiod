@@ -29,6 +29,7 @@ constexpr const char *P_WATER_OUT = "water_depth";
 constexpr const char *A_WATER_DEPTH             = "water_depth";
 constexpr const char *A_DURATION                = "duration";
 constexpr const char *A_OUTFLOW_BOUNDARIES      = "outflow_boundaries";
+constexpr const char *A_CUTOFF_RESOLUTION       = "cutoff_resolution";
 constexpr const char *A_DRY_OUT_RATIO           = "dry_out_ratio";
 constexpr const char *A_FLUX_DIFFUSION          = "flux_diffusion";
 constexpr const char *A_FLUX_DIFFUSION_STRENGTH = "flux_diffusion_strength";
@@ -62,6 +63,7 @@ void setup_flow_simulation_node(BaseNode &node)
   node.set_current_category("Solver");
   add_float(node, A_DURATION, "Simulation Duration", 0.2f, 0.f, 8.f);
   add_bool(node, A_OUTFLOW_BOUNDARIES, "Outflow Boundaries", true);
+  add_int(node, A_CUTOFF_RESOLUTION, "Multiscale Cutoff Resolution", 512, 64, 2048);
   add_float(node, A_DRY_OUT_RATIO, "Dry-Out Threshold Ratio", 0.01f, 0.f, 1.f);
   add_bool(node, A_FLUX_DIFFUSION, "Enable Flux Diffusion", true);
   add_float(node, A_FLUX_DIFFUSION_STRENGTH, "Flux Diffusion Strength", 1e-6f, 1e-6f, 1e-1f, "{:.2e}", true);
@@ -99,6 +101,7 @@ void compute_flow_simulation_node(BaseNode &node)
   const auto water_depth_init   = node.val<float>(A_WATER_DEPTH);
   const auto duration           = node.val<float>(A_DURATION);
   const auto outflow_boundaries = node.val<bool>(A_OUTFLOW_BOUNDARIES);
+  const auto cutoff_resolution  = node.val<int>(A_CUTOFF_RESOLUTION);
   const auto dry_out_ratio      = node.val<float>(A_DRY_OUT_RATIO);
   const auto flux_diffusion     = node.val<bool>(A_FLUX_DIFFUSION);
   const auto flux_strength      = node.val<float>(A_FLUX_DIFFUSION_STRENGTH);
@@ -106,10 +109,6 @@ void compute_flow_simulation_node(BaseNode &node)
   const auto area_filter        = node.val<bool>(A_AREA_FILTER);
   const auto radius_limit       = node.val<float>(A_RADIUS_LIMIT);
   // clang-format on
-
-  // buffers sync when multithreading (coupling needs to be tight for
-  // non-viscous flow, pretty dynamic)
-  const int sync_interval = 30;
 
   // --- Compute mode
 
@@ -122,9 +121,9 @@ void compute_flow_simulation_node(BaseNode &node)
 
   if (p_water_in)
   {
-    p_depth_map = &dmap;
     copy_data(*p_water_in, dmap, node.cfg().cm_cpu);
-    water_depth = p_depth_map->max(node.cfg().cm_cpu);
+    water_depth = dmap.max(node.cfg().cm_cpu);
+    p_depth_map = &dmap;
   }
   else if (!p_depth_map)
   {
@@ -132,51 +131,36 @@ void compute_flow_simulation_node(BaseNode &node)
 
     generate_map(node, p_depth_map, dmap, DefaultMapOptions{.map_type = map_type});
   }
+  else
+  {
+    copy_data(*p_depth_map, dmap, node.cfg().cm_cpu);
+    p_depth_map = &dmap;
+  }
 
   float dmin = p_depth_map->min(node.cfg().cm_cpu);
   float dmax = p_depth_map->max(node.cfg().cm_cpu);
 
-  if (dmin == dmax)
-  {
-    dmin = 0.f;
-    dmax = 1.f;
-  }
+  if (dmin != dmax)
+    dmap.remap(0.f, 1.f, node.cfg().cm_cpu);
 
   // --- Compute
 
-  hmap::for_each_tile(
-      {p_z, p_depth_map, p_rain_map},
-      {p_water_out},
-      [&](std::vector<const hmap::Array *> p_arrays_in,
-          std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::UvTile              &region,
-          hmap::ICommunicator             &comm)
-      {
-        auto [pa_z, pa_depth, pa_rain] = unpack<3>(p_arrays_in);
-        auto [pa_water]                = unpack<1>(p_arrays_out);
-
-        hmap::Array depth_scaled = *pa_depth;
-        hmap::remap(depth_scaled, 0.f, 1.f, dmin, dmax);
-
-        *pa_water = hmap::gpu::flow_simulation(*pa_z,
-                                               water_depth,
-                                               depth_scaled,
-                                               iterations,
-                                               0.5f,
-                                               flux_diffusion,
-                                               flux_strength,
-                                               dry_out_ratio,
-                                               pa_rain,
-                                               /* rain_rate */ 0.f,
-                                               /* evap_rate */ 0.f,
-                                               outflow_boundaries,
-                                               /* pa_u */ nullptr,
-                                               /* pa_v */ nullptr,
-                                               sync_interval,
-                                               region,
-                                               comm);
-      },
-      node.cfg().cm_gpu);
+  *p_water_out = hmap::va::flow_simulation(node.cfg().cm_gpu,
+                                           *p_z,
+                                           water_depth,
+                                           dmap,
+                                           iterations,
+                                           cutoff_resolution,
+                                           /* dt */ 0.5f,
+                                           flux_diffusion,
+                                           flux_strength,
+                                           dry_out_ratio,
+                                           p_rain_map,
+                                           /* rain_rate */ 0.f,
+                                           /* evap_rate */ 0.f,
+                                           outflow_boundaries,
+                                           /* p_vel_u */ nullptr,
+                                           /* p_vel_v */ nullptr);
 
   // --- Post-filter
 

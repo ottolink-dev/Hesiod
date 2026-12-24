@@ -66,9 +66,9 @@ void setup_flow_simulation_viscous_node(BaseNode &node)
   add_int(node, A_CUTOFF_RESOLUTION, "Multiscale Cutoff Resolution", 512, 64, 2048);
 
   node.set_current_category("Rheology");
-  add_float(node, A_YIELD_STRESS, "Yield Stress", 0.f, 0.f, 0.1f);
-  add_float(node, A_FRICTION_SLOPE, "Friction Slope", 0.4f, 0.f, 2.f);
-  add_float(node, A_SOLIDIFICATION_RATE, "Solidification Rate", 0.f, 0.f, 0.1f);
+  add_float(node, A_YIELD_STRESS, "Yield Stress", 0.f, 0.f, 0.01f);
+  add_float(node, A_FRICTION_SLOPE, "Friction Slope", 0.f, 0.f, 2.f);
+  add_float(node, A_SOLIDIFICATION_RATE, "Solidification Rate", 0.f, 0.f, 0.01f);
   add_float(node, A_INFLOW_RATIO, "Inflow Ratio", 0.f, 0.f, 1.f);
 
   node.set_current_category("Post-Filter");
