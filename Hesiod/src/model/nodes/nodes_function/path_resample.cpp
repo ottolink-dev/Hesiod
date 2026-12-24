@@ -73,6 +73,8 @@ void setup_path_resample_node(BaseNode &node)
     add_bool(node, A_ENABLE_DECIMATE, "Enable Decimation", false);
     add_int(node, A_DECIMATE_SAMPLING, "Sampling Rate", 8, 2, INT_MAX);
     // clang-format on
+
+    set_enabled_by(node, A_ENABLE_DECIMATE, {A_DECIMATE_SAMPLING});
   }
 
   // Group: Decimate

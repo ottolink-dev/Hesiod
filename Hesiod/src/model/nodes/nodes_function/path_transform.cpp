@@ -59,6 +59,8 @@ void setup_path_transform_node(BaseNode &node)
     add_bool(node, A_ENABLE_RESAMPLING, "Enable Resampling", true);
     add_float(node, A_RESAMPLE_DELTA, "Step Size", 0.01f, 0.0001f, 0.1f, "{:.2e}", true);
     // clang-format on
+
+    set_enabled_by(node, A_ENABLE_RESAMPLING, {A_RESAMPLE_DELTA});
   }
 
   // Reset active group to first

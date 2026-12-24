@@ -173,4 +173,13 @@ meta::Attribute<glm::vec2> &add_xy(BaseNode          &node,
                                    float              ymin = 0.f,
                                    float              ymax = 1.f);
 
+// -----------------------------------------------------------------------------
+// Attribute Metadata Helpers
+// -----------------------------------------------------------------------------
+
+void set_enabled_by(BaseNode                       &node,
+                    const std::string              &master_key,
+                    const std::vector<std::string> &dependent_keys,
+                    bool                            enabled_when = true);
+
 } // namespace hesiod

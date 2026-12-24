@@ -74,6 +74,10 @@ void setup_flow_simulation_node(BaseNode &node)
   add_bool(node, A_POST_FILTER, "Enable Filtering", false);
   add_float(node, A_RADIUS, "Filter Radius", 0.05f, 0.f, 0.2f);
   // clang-format on
+
+  set_enabled_by(node, A_FLUX_DIFFUSION, {A_FLUX_DIFFUSION_STRENGTH});
+  set_enabled_by(node, A_AREA_FILTER, {A_RADIUS_LIMIT});
+  set_enabled_by(node, A_POST_FILTER, {A_RADIUS});
 }
 
 // -----------------------------------------------------------------------------

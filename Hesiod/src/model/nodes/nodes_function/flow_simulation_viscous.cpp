@@ -76,6 +76,8 @@ void setup_flow_simulation_viscous_node(BaseNode &node)
   add_float(node, A_FILTER_RADIUS, "Filter Radius", 0.05f, 0.f, 0.2f);
   add_bool(node, A_SHIFT_TO_ZERO, "Rebase Depth to Zero", true);
   // clang-format on
+
+  set_enabled_by(node, A_POST_FILTER, {A_FILTER_RADIUS});
 }
 
 // -----------------------------------------------------------------------------

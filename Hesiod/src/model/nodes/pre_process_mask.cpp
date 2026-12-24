@@ -179,6 +179,8 @@ void setup_pre_process_mask_attributes(BaseNode &node)
   add_choice(node, "mask_type", "Mask Type", choices);
   add_float(node, "mask_radius", "Mask Radius", 0.01f, 0.f, 0.2f);
   add_float(node, "mask_gain", "Mask Gain", 1.f, 0.f, 10.f);
+
+  set_enabled_by(node, "mask_activate", {"mask_type", "mask_radius", "mask_gain"});
 }
 
 } // namespace hesiod
