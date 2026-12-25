@@ -73,6 +73,8 @@ void setup_flow_stream_node(BaseNode &node)
   add_float(node, A_VALLEY_FACTOR, "Valley Factor", 2.f, 0.01f, 4.f);
   add_bool(node, A_TRUNCATE_MERGING_PATHS, "Truncate Merging Streams", true);
 
+  set_enabled_by(node, A_FAVOR_STREAM_MERGING, {A_VALLEY_RADIUS, A_VALLEY_FACTOR});
+
   node.set_current_category("Riverbed");
   add_float(node, A_DEPTH, "Depth", 0.02f, 0.f, 0.2f);
   add_float(node, A_SLOPE, "Slope", 0.5f, 0.01f, 10.f);
