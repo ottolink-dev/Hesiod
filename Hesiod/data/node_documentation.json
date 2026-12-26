@@ -22358,31 +22358,37 @@
             "density": {
                 "caption": "density",
                 "data_type": "VirtualArray",
-                "description": "No description",
+                "description": "Optional emission density map controlling where rocks are spawned. If not connected, a uniform density of 1.0 is used.",
                 "type": "input"
             },
             "elevation": {
                 "caption": "elevation",
                 "data_type": "VirtualArray",
-                "description": "No description",
+                "description": "Input terrain elevation heightmap used for the rock simulation.",
                 "type": "input"
             },
             "exclusion": {
                 "caption": "exclusion",
                 "data_type": "VirtualArray",
-                "description": "No description",
+                "description": "Optional exclusion mask suppressing rock emission (scales emission density by 1 - exclusion).",
                 "type": "input"
             },
             "heightmap": {
                 "caption": "heightmap",
                 "data_type": "VirtualArray",
-                "description": "No description",
+                "description": "Output terrain heightmap with simulated rocks added on top of the input elevation.",
                 "type": "output"
             },
             "rock_field": {
                 "caption": "rock_field",
                 "data_type": "RockField",
-                "description": "No description",
+                "description": "Simulated rock field containing the final positions, radii, and properties of settled rocks.",
+                "type": "output"
+            },
+            "rock_map": {
+                "caption": "rock_map",
+                "data_type": "VirtualArray",
+                "description": "Output rock coverage/map array generated during rock heightmap rasterization.",
                 "type": "output"
             },
             "texture": {
