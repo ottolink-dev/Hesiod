@@ -28,6 +28,8 @@ constexpr const char *A_GRADIENT         = "gradient";
 constexpr const char *A_REVERSE_COLORMAP = "reverse_colormap";
 constexpr const char *A_REVERSE_ALPHA    = "reverse_alpha";
 constexpr const char *A_CLAMP_ALPHA      = "clamp_alpha";
+constexpr const char *A_NORMALIZE_INPUT  = "normalize_input";
+constexpr const char *A_NORMALIZE_ALPHA  = "normalize_alpha";
 constexpr const char *A_ENABLE_SHADE     = "enable_shading";
 constexpr const char *A_SHADE_RADIUS     = "radius";
 constexpr const char *A_SHADE_STRENGTH   = "strength";
@@ -61,6 +63,8 @@ void setup_colorize_gradient_node(BaseNode &node)
   add_bool(node, A_REVERSE_COLORMAP, "reverse_colormap", false);
   add_bool(node, A_REVERSE_ALPHA, "reverse_alpha", false);
   add_bool(node, A_CLAMP_ALPHA, "clamp_alpha", true);
+  add_bool(node, A_NORMALIZE_INPUT, "Normalize Input", false);
+  add_bool(node, A_NORMALIZE_ALPHA, "Normalize Alpha", false);
 
   node.set_current_category("Shading");
   add_bool(node, A_ENABLE_SHADE, "Enable Shading", true);
@@ -96,6 +100,8 @@ void compute_colorize_gradient_node(BaseNode &node)
   const auto  reverse_colormap = node.val<bool>(A_REVERSE_COLORMAP);
   const auto  reverse_alpha    = node.val<bool>(A_REVERSE_ALPHA);
   const auto  clamp_alpha      = node.val<bool>(A_CLAMP_ALPHA);
+  const auto  normalize_input  = node.val<bool>(A_NORMALIZE_INPUT);
+  const auto  normalize_alpha  = node.val<bool>(A_NORMALIZE_ALPHA);
 
   std::vector<float>     positions       = {};
   std::vector<glm::vec3> colormap_colors = {};
@@ -121,6 +127,9 @@ void compute_colorize_gradient_node(BaseNode &node)
     alpha_copy.copy_from(*p_alpha, node.cfg().cm_cpu);
     p_alpha_copy = &alpha_copy;
 
+    if (normalize_alpha)
+      post_apply_normalize_and_clip(node, alpha_copy);
+
     hmap::for_each_tile(
         {},
         {p_alpha_copy},
@@ -140,9 +149,20 @@ void compute_colorize_gradient_node(BaseNode &node)
         node.cfg().cm_cpu);
   }
 
+  // optional input normalization
+  hmap::VirtualArray  level_copy;
+  hmap::VirtualArray *p_level_final = p_level;
+
+  if (normalize_input)
+  {
+    level_copy.copy_from(*p_level, node.cfg().cm_cpu);
+    post_apply_normalize_and_clip(node, level_copy);
+    p_level_final = &level_copy;
+  }
+
   // colorize
-  float cmin = p_level->min(node.cfg().cm_cpu);
-  float cmax = p_level->max(node.cfg().cm_cpu);
+  float cmin = p_level_final->min(node.cfg().cm_cpu);
+  float cmax = p_level_final->max(node.cfg().cm_cpu);
 
   if (p_noise)
   {
@@ -151,7 +171,7 @@ void compute_colorize_gradient_node(BaseNode &node)
   }
 
   hmap::for_each_tile(
-      {p_level, p_alpha_copy, p_noise},
+      {p_level_final, p_alpha_copy, p_noise},
       p_tex->channels_ptr(),
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
