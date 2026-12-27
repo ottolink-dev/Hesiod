@@ -24,7 +24,7 @@ constexpr const char *P_OUT         = "output";
 constexpr const char *P_SOURCES     = "sources";
 constexpr const char *P_WATER_DEPTH = "water_depth";
 
-constexpr const char *A_CONTROL_POINTS_COUNT     = "control_points_count";
+constexpr const char *A_CONTROL_POINTS_DENSITY   = "control_points_density";
 constexpr const char *A_DEPTH                    = "depth";
 constexpr const char *A_DISTANCE_EXPONENT        = "distance_exponent";
 constexpr const char *A_ELEVATION_RATIO          = "elevation_ratio";
@@ -61,7 +61,14 @@ void setup_flow_stream_node(BaseNode &node)
   // clang-format off
   node.set_current_category("Pathfinding");
   add_seed(node, A_SEED, "Seed");
-  add_int(node, A_CONTROL_POINTS_COUNT, "Control Points Count", 10000, 100, 50000);
+  add_float(node,
+            A_CONTROL_POINTS_DENSITY,
+            "Control Points Density",
+            0.01f,
+            0.0001f,
+            0.1f,
+            "{:.4f}",
+            true);
   add_float(node, A_ELEVATION_RATIO, "Elevation vs Slope Weight", 0.95f, 0.f, 0.99f);
   add_float(node, A_DISTANCE_EXPONENT, "Distance Exponent", 1.f, 0.1f, 4.f);
   add_float(node, A_UPWARD_PENALIZATION, "Upward Penalization", 1000.f, 0.f, 1000.f);
@@ -116,7 +123,12 @@ void compute_flow_stream_node(BaseNode &node)
 
   // clang-format off
   const auto seed                 = static_cast<std::uint32_t>(node.val<int>(A_SEED));
-  const auto control_points_count = static_cast<size_t>(node.val<int>(A_CONTROL_POINTS_COUNT));
+  const auto n_pixels = static_cast<size_t>(p_in->shape.x) *
+                        static_cast<size_t>(p_in->shape.y);
+  const auto control_points_density = node.val<float>(A_CONTROL_POINTS_DENSITY);
+  const auto control_points_count   = std::max<size_t>(
+      100,
+      static_cast<size_t>(std::round(control_points_density * n_pixels)));
   const auto elevation_ratio      = node.val<float>(A_ELEVATION_RATIO);
   const auto distance_exponent    = node.val<float>(A_DISTANCE_EXPONENT);
   const auto upward_penalization  = node.val<float>(A_UPWARD_PENALIZATION);

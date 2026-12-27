@@ -21,11 +21,11 @@ constexpr const char *P_HEIGHTMAP = "heightmap";
 constexpr const char *P_PATH      = "path";
 constexpr const char *P_WAYPOINTS = "waypoints";
 
-constexpr const char *A_CONTROL_POINTS_COUNT = "control_points_count";
-constexpr const char *A_FAVOR_DOMAIN_CENTER  = "favor_domain_center";
-constexpr const char *A_SEED                 = "seed";
-constexpr const char *A_SMOOTH_PATH          = "smooth_path";
-constexpr const char *A_SMOOTH_SAMPLING      = "smooth_sampling";
+constexpr const char *A_CONTROL_POINTS_DENSITY = "control_points_density";
+constexpr const char *A_FAVOR_DOMAIN_CENTER    = "favor_domain_center";
+constexpr const char *A_SEED                   = "seed";
+constexpr const char *A_SMOOTH_PATH            = "smooth_path";
+constexpr const char *A_SMOOTH_SAMPLING        = "smooth_sampling";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -44,7 +44,14 @@ void setup_path_find_node(BaseNode &node)
   // clang-format off
   node.set_current_category("Shortest Path");
   add_seed(node, A_SEED, "Seed");
-  add_int(node, A_CONTROL_POINTS_COUNT, "Control Points Count", 4096, 100, 30000);
+  add_float(node,
+            A_CONTROL_POINTS_DENSITY,
+            "Control Points Density",
+            0.004f,
+            0.0001f,
+            0.1f,
+            "{:.4f}",
+            true);
   add_bool(node, A_FAVOR_DOMAIN_CENTER, "Favor Domain Center", false);
 
   node.set_current_category("Smoothing");
@@ -80,9 +87,13 @@ void compute_path_find_node(BaseNode &node)
 
   // --- Params
 
-  const auto seed                 = static_cast<std::uint32_t>(node.val<int>(A_SEED));
-  const auto control_points_count = static_cast<size_t>(
-      node.val<int>(A_CONTROL_POINTS_COUNT));
+  const auto seed     = static_cast<std::uint32_t>(node.val<int>(A_SEED));
+  const auto n_pixels = static_cast<size_t>(p_hmap->shape.x) *
+                        static_cast<size_t>(p_hmap->shape.y);
+  const auto control_points_density = node.val<float>(A_CONTROL_POINTS_DENSITY);
+  const auto control_points_count   = std::max<size_t>(
+      100,
+      static_cast<size_t>(std::round(control_points_density * n_pixels)));
   const auto   favor_domain_center = node.val<bool>(A_FAVOR_DOMAIN_CENTER);
   const auto   smooth_path         = node.val<bool>(A_SMOOTH_PATH);
   const auto   smooth_sampling     = node.val<int>(A_SMOOTH_SAMPLING);

@@ -1049,6 +1049,30 @@ nlohmann::json convert_legacy_container_group_json(const meta::ContainerGroup &g
             cjson["output"] = cjson["out"];
           }
 
+          if (container->find("control_points_density") &&
+              !cjson.contains("control_points_density") &&
+              cjson.contains("control_points_count"))
+          {
+            const auto &count_json = cjson["control_points_count"];
+            float       count = 0.f;
+
+            if (count_json.is_object() && count_json.contains("value") &&
+                count_json["value"].is_number())
+            {
+              count = count_json["value"].get<float>();
+            }
+            else if (count_json.is_number())
+            {
+              count = count_json.get<float>();
+            }
+
+            if (count > 0.f)
+            {
+              constexpr float ref_pixels = 1024.f * 1024.f;
+              cjson["control_points_density"] = {{"value", count / ref_pixels}};
+            }
+          }
+
           for (const auto &key : container->insertion_order())
           {
             auto *attr = container->find(key);
@@ -1093,6 +1117,30 @@ nlohmann::json convert_legacy_container_group_json(const meta::ContainerGroup &g
     if (container->find("output") && !j_copy.contains("output") && j_copy.contains("out"))
     {
       j_copy["output"] = j_copy["out"];
+    }
+
+    if (container->find("control_points_density") &&
+        !j_copy.contains("control_points_density") &&
+        j_copy.contains("control_points_count"))
+    {
+      const auto &count_json = j_copy["control_points_count"];
+      float       count = 0.f;
+
+      if (count_json.is_object() && count_json.contains("value") &&
+          count_json["value"].is_number())
+      {
+        count = count_json["value"].get<float>();
+      }
+      else if (count_json.is_number())
+      {
+        count = count_json.get<float>();
+      }
+
+      if (count > 0.f)
+      {
+        constexpr float ref_pixels = 1024.f * 1024.f;
+        j_copy["control_points_density"] = {{"value", count / ref_pixels}};
+      }
     }
 
     for (const auto &key : container->insertion_order())

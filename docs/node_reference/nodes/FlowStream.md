@@ -33,7 +33,7 @@ WIP
 
 |Name|Type|Description|
 | :--- | :--- | :--- |
-|control_points_count|Integer|Number of control points sampled for the triangulation mesh.|
+|control_points_density|Float|Density of control points sampled for the triangulation mesh, expressed as a ratio of the total mesh pixel count.|
 |depth|Float|Maximum depth of the carved riverbed.|
 |distance_exponent|Float|Exponent applied to distance/elevation terms when evaluating path costs.|
 |elevation_ratio|Float|Weight given to elevation difference versus distance in the cost function.|

@@ -8644,7 +8644,7 @@
                     "favor_lower_elevation",
                     "favor_sinks",
                     "seed",
-                    "control_points_count",
+                    "control_points_density",
                     "favor_center",
                     "smooth_path",
                     "smooth_sampling"
@@ -8653,11 +8653,11 @@
             }
         ],
         "parameters": {
-            "control_points_count": {
-                "description": "Number of control points sampled for the triangulation mesh.",
-                "key": "control_points_count",
-                "label": "Control Points Count",
-                "type": "Integer"
+            "control_points_density": {
+                "description": "Density of control points sampled for the triangulation mesh, expressed as a ratio of the total mesh pixel count.",
+                "key": "control_points_density",
+                "label": "Control Points Density",
+                "type": "Float"
             },
             "end": {
                 "description": "Boundary where the path ends.",
@@ -9969,7 +9969,7 @@
             {
                 "keys": [
                     "seed",
-                    "control_points_count",
+                    "control_points_density",
                     "elevation_ratio",
                     "distance_exponent",
                     "upward_penalization",
@@ -10004,11 +10004,11 @@
             }
         ],
         "parameters": {
-            "control_points_count": {
-                "description": "Number of control points sampled for the triangulation mesh.",
-                "key": "control_points_count",
-                "label": "Control Points Count",
-                "type": "Integer"
+            "control_points_density": {
+                "description": "Density of control points sampled for the triangulation mesh, expressed as a ratio of the total mesh pixel count.",
+                "key": "control_points_density",
+                "label": "Control Points Density",
+                "type": "Float"
             },
             "depth": {
                 "description": "Maximum depth of the carved riverbed.",
