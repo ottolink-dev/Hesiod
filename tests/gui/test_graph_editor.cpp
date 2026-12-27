@@ -1303,13 +1303,9 @@ private Q_SLOTS:
     QVERIFY(body_widget->input_range_text().contains("—"));
     QVERIFY(body_widget->output_range_text().contains("—"));
 
-    // Create settings panel widget for the Remap node
+    // Settings panel no longer embeds RemapRangeWidget (only node face widget is shown)
     NodeAttributesWidget attr_widget(graph, remap_id, &gnw, false);
-    auto                *range_widget = attr_widget.findChild<RemapRangeWidget *>();
-    QVERIFY(range_widget != nullptr);
-    QCOMPARE(range_widget->mode_text(), QString("Linear Remap"));
-    QVERIFY(!range_widget->is_inverse_badge_visible());
-    QCOMPARE(range_widget->input_range_text(), QString("Not connected"));
+    QVERIFY(attr_widget.findChild<RemapRangeWidget *>() == nullptr);
 
     // Connect input with known range [2.0, 6.0] and compute in linear remap [0.0, 1.0]
     graph->new_link(src_id, "output", remap_id, "input");
@@ -1325,13 +1321,9 @@ private Q_SLOTS:
     remap_node->compute();
 
     body_widget->on_compute_finished();
-    range_widget->sync_from_model();
 
     QCOMPARE(body_widget->input_range_text(), QString("In  [2.00, 6.00]"));
     QCOMPARE(body_widget->output_range_text(), QString("Out [0.00, 1.00]"));
-    QCOMPARE(range_widget->input_range_text(), QString("[2.000, 6.000]"));
-    QCOMPARE(range_widget->output_range_text(), QString("[0.000, 1.000]"));
-    QCOMPARE(range_widget->mapping_text(), QString("[min, max] → [0.000, 1.000]"));
 
     // Switch to Clamp & Normalize + Inverse and target range [-0.5, 0.5]
     remap_node->set_value<glm::vec2>("remap", {-0.5f, 0.5f});
@@ -1341,13 +1333,9 @@ private Q_SLOTS:
     remap_node->compute();
 
     body_widget->on_compute_finished();
-    range_widget->sync_from_model();
 
     QCOMPARE(body_widget->mode_text(), QString("CLAMP+NORM"));
     QVERIFY(body_widget->is_inverse_badge_visible());
-    QCOMPARE(range_widget->mode_text(), QString("Clamp & Normalize"));
-    QVERIFY(range_widget->is_inverse_badge_visible());
-    QCOMPARE(range_widget->mapping_text(), QString("μ ± 2.00σ → [0.500, -0.500]"));
   }
 };
 

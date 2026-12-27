@@ -29,7 +29,6 @@
 #include "hesiod/gui/widgets/node_widgets/node_attributes_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/properties_panel_design.hpp"
 #include "hesiod/gui/widgets/node_widgets/properties_panel_header.hpp"
-#include "hesiod/gui/widgets/node_widgets/remap_range_widget.hpp"
 #include "hesiod/gui/widgets/post_process/post_process_dock.hpp"
 #include "hesiod/logger.hpp"
 #include "hesiod/model/constants/node_preset_manager.hpp"
@@ -334,9 +333,6 @@ void NodeAttributesWidget::sync_from_model()
 
   if (this->export_actions)
     this->export_actions->sync_from_model();
-
-  if (this->remap_range)
-    this->remap_range->sync_from_model();
 
   this->is_switching_container_programmatically = false;
 }
@@ -761,26 +757,6 @@ void NodeAttributesWidget::setup_layout()
                     &ExportActionsWidget::sync_from_model);
   }
 
-  // --- remap node: active mode and live input/output ranges
-
-  if (RemapRangeWidget::is_needed(*p_node))
-  {
-    this->remap_range = new RemapRangeWidget(
-        [graph = this->p_graph_node, id = this->node_id]() -> BaseNode *
-        {
-          auto gno = graph.lock();
-          return gno ? gno->get_node_ref_by_id<BaseNode>(id) : nullptr;
-        },
-        row_ctx,
-        panel.has_own_chrome,
-        this);
-
-    this->connect(this->meta_widget,
-                  &meta::qt::MetaWidget::value_changed,
-                  this->remap_range,
-                  &RemapRangeWidget::sync_from_model);
-  }
-
   if (auto *group_widget = dynamic_cast<meta::qt::ContainerGroupWidget *>(
           this->meta_widget))
   {
@@ -842,9 +818,6 @@ void NodeAttributesWidget::setup_layout()
 
   if (this->export_actions)
     main_layout->addWidget(this->export_actions);
-
-  if (this->remap_range)
-    main_layout->addWidget(this->remap_range);
 
   main_layout->addWidget(this->meta_widget);
 

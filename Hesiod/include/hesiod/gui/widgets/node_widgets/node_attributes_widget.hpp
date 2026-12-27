@@ -15,7 +15,6 @@ class BaseNode; // forward decl.
 class ExportActionsWidget;
 class GraphNodeWidget;
 class PostProcessDock;
-class RemapRangeWidget;
 
 // =====================================
 // NodeAttributesWidget
@@ -66,7 +65,6 @@ private:
   QPointer<PostProcessDock> post_dock;
 
   ExportActionsWidget *export_actions = nullptr; // export nodes only
-  RemapRangeWidget    *remap_range = nullptr;    // remap nodes only
 };
 
 } // namespace hesiod
