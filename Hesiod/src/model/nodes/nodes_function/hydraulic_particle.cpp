@@ -176,13 +176,13 @@ void compute_hydraulic_particle_node(BaseNode &node)
   const std::uint32_t seed = static_cast<std::uint32_t>(node.val<int>(A_SEED));
   const float         particle_density = node.val<float>(A_PARTICLE_DENSITY);
 
-  const float c_capacity    = node.val<float>(A_C_CAPACITY);
-  const float c_erosion     = node.val<float>(A_C_EROSION);
-  const float c_deposition  = node.val<float>(A_C_DEPOSITION);
-  const float c_inertia     = node.val<float>(A_C_INERTIA);
-  const float c_gravity     = 1.f;
-  const float drag_rate     = node.val<float>(A_DRAG_RATE);
-  const float evap_rate     = node.val<float>(A_EVAP_RATE);
+  const float c_capacity       = node.val<float>(A_C_CAPACITY);
+  const float c_erosion        = node.val<float>(A_C_EROSION);
+  const float c_deposition     = node.val<float>(A_C_DEPOSITION);
+  const float c_inertia        = node.val<float>(A_C_INERTIA);
+  const float c_gravity        = 1.f;
+  const float drag_rate        = node.val<float>(A_DRAG_RATE);
+  const float evap_rate        = node.val<float>(A_EVAP_RATE);
   const float talus_slope      = node.val<float>(A_TALUS_SLOPE);
   const float collapse_rate    = node.val<float>(A_COLLAPSE_RATE);
   const float ridge_sharpening = node.val<float>(A_RIDGE_SHARPENING);
