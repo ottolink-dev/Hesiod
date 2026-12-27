@@ -4,6 +4,7 @@
 #include <algorithm>
 #include <new>
 #include <string>
+#include <unordered_set>
 
 #include "nlohmann/json.hpp"
 
@@ -19,6 +20,16 @@
 
 namespace hesiod
 {
+
+namespace
+{
+
+bool is_worker_enabled()
+{
+  return gnode::GraphWorker::enabled && gnode::GraphWorker::enabled();
+}
+
+} // namespace
 
 GraphManager::GraphManager(const std::string &id)
     : gnode::Graph(id), worker(std::make_unique<gnode::GraphWorker>())
@@ -83,8 +94,15 @@ void GraphManager::clear()
   this->active_global_graph_id.clear();
 
   for (auto &[_, p_node] : this->nodes)
+  {
     if (auto *graph = dynamic_cast<GraphNode *>(p_node.get()))
+    {
+      graph->set_p_worker(nullptr);
+      graph->update_progress = nullptr;
+      graph->global_output_updated = nullptr;
       graph->gnode::Graph::clear();
+    }
+  }
 
   gnode::Graph::clear();
 }
@@ -144,22 +162,36 @@ void GraphManager::remove_graph_node(const std::string &graph_id)
     return;
 
   if (auto *graph = this->get_graph_ref_by_id(graph_id))
+  {
     this->worker->cancel(static_cast<gnode::Graph *>(graph));
+    graph->set_p_worker(nullptr);
+    graph->update_progress = nullptr;
+    graph->global_output_updated = nullptr;
+  }
 
   std::erase(this->pending_global_queue, graph_id);
-  if (this->active_global_graph_id == graph_id)
+
+  const bool was_active = (this->active_global_graph_id == graph_id);
+  if (was_active)
     this->active_global_graph_id.clear();
 
   gnode::Graph::remove_node(graph_id);
+
+  if (was_active && !this->pending_global_queue.empty())
+    this->advance_global_queue();
 }
 
 void GraphManager::reseed(bool backward)
 {
   Logger::log()->trace("GraphManager::reseed");
 
+  this->worker->cancel();
+
   for (auto &[_, p_node] : this->nodes)
     if (auto *graph = dynamic_cast<GraphNode *>(p_node.get()))
-      graph->reseed(backward);
+      graph->reseed(backward, /*trigger_update=*/false);
+
+  this->update();
 }
 
 std::string GraphManager::runtime_info_to_string(const char separator) const
@@ -193,6 +225,9 @@ void GraphManager::advance_global_queue()
 
     if (auto *graph = this->get_graph_ref_by_id(next_id))
     {
+      // cancel any stale standalone job for this graph before mutating its inputs
+      this->worker->cancel(static_cast<gnode::Graph *>(graph));
+
       this->active_global_graph_id = next_id;
       graph->pull_inputs_from_parent();
       graph->update();
@@ -203,17 +238,34 @@ void GraphManager::advance_global_queue()
   this->active_global_graph_id.clear();
 }
 
+void GraphManager::enqueue_global_graphs(const std::vector<std::string> &graph_ids)
+{
+  if (graph_ids.empty())
+    return;
+
+  std::unordered_set<std::string> queued(this->pending_global_queue.begin(),
+                                         this->pending_global_queue.end());
+  queued.insert(graph_ids.begin(), graph_ids.end());
+
+  this->pending_global_queue.clear();
+
+  for (const auto &gid : this->get_graph_order())
+  {
+    if (queued.contains(gid))
+      this->pending_global_queue.push_back(gid);
+  }
+}
+
 void GraphManager::on_graph_node_output_updated(const std::string &graph_id)
 {
-  if (!this->active_global_graph_id.empty())
+  if (this->active_global_graph_id == graph_id)
   {
-    if (this->active_global_graph_id == graph_id)
-      this->advance_global_queue();
+    this->advance_global_queue();
     return;
   }
 
-  // A single GraphNode was edited directly in its tab: propagate to downstream
-  // GraphNodes in topological order.
+  // a single GraphNode was edited directly in its tab: propagate to downstream
+  // GraphNodes in topological order without dropping an unrelated active queue
   auto downstream = this->get_connectivity_downstream(graph_id);
   if (downstream.empty())
     return;
@@ -222,32 +274,52 @@ void GraphManager::on_graph_node_output_updated(const std::string &graph_id)
   if (to_update.empty())
     return;
 
-  for (const auto &gid : to_update)
-    this->pending_global_queue.push_back(gid);
+  if (!this->active_global_graph_id.empty() &&
+      std::ranges::find(to_update, this->active_global_graph_id) != to_update.end())
+  {
+    if (auto *active_graph = this->get_graph_ref_by_id(this->active_global_graph_id))
+      this->worker->cancel(static_cast<gnode::Graph *>(active_graph));
+    this->active_global_graph_id.clear();
+  }
 
-  this->advance_global_queue();
+  this->enqueue_global_graphs(to_update);
+
+  if (this->active_global_graph_id.empty())
+    this->advance_global_queue();
 }
 
-void GraphManager::update()
+void GraphManager::update_graphs(const std::vector<std::string> &order,
+                                 bool                            cancel_existing)
 {
-  HSD_PROFILE_ZONE("GraphManager::update");
-  Logger::log()->trace("GraphManager::update()");
-
-  std::vector<std::string> order = this->get_graph_order();
   if (order.empty())
     return;
 
-  if (!gnode::GraphWorker::enabled())
+  if (!is_worker_enabled())
   {
+    this->worker->finish();
+    this->pending_global_queue.clear();
+    this->active_global_graph_id.clear();
+
     try
     {
       for (const auto &gid : order)
+      {
         if (auto *graph = this->get_graph_ref_by_id(gid))
         {
+          this->active_global_graph_id = gid;
+
+          if (graph->update_started)
+            graph->update_started();
+
           graph->pull_inputs_from_parent();
           graph->gnode::Graph::update();
           graph->push_outputs_to_parent();
+
+          if (graph->graph_update_finished)
+            graph->graph_update_finished();
         }
+      }
+      this->active_global_graph_id.clear();
     }
     catch (...)
     {
@@ -256,11 +328,39 @@ void GraphManager::update()
     return;
   }
 
-  this->pending_global_queue.clear();
-  for (const auto &gid : order)
-    this->pending_global_queue.push_back(gid);
+  if (cancel_existing)
+  {
+    this->worker->cancel();
+    this->pending_global_queue.clear();
+    this->active_global_graph_id.clear();
+  }
+  else
+  {
+    if (!this->active_global_graph_id.empty() &&
+        std::ranges::find(order, this->active_global_graph_id) != order.end())
+    {
+      if (auto *active_graph = this->get_graph_ref_by_id(this->active_global_graph_id))
+        this->worker->cancel(static_cast<gnode::Graph *>(active_graph));
+      this->active_global_graph_id.clear();
+    }
 
-  this->advance_global_queue();
+    for (const auto &gid : order)
+      if (auto *graph = this->get_graph_ref_by_id(gid))
+        this->worker->cancel(static_cast<gnode::Graph *>(graph));
+  }
+
+  this->enqueue_global_graphs(order);
+
+  if (this->active_global_graph_id.empty())
+    this->advance_global_queue();
+}
+
+void GraphManager::update()
+{
+  HSD_PROFILE_ZONE("GraphManager::update");
+  Logger::log()->trace("GraphManager::update()");
+
+  this->update_graphs(this->get_graph_order(), /*cancel_existing=*/true);
 }
 
 void GraphManager::update(const std::string &graph_id)
@@ -272,34 +372,22 @@ void GraphManager::update(const std::vector<std::string> &graph_ids)
 {
   HSD_PROFILE_ZONE("GraphManager::update(graph_ids)");
 
-  std::vector<std::string> order = this->get_nodes_to_update(graph_ids);
-  if (order.empty())
-    return;
+  std::vector<std::string> valid_ids;
+  valid_ids.reserve(graph_ids.size());
 
-  if (!gnode::GraphWorker::enabled())
+  for (const auto &gid : graph_ids)
   {
-    try
-    {
-      for (const auto &gid : order)
-        if (auto *graph = this->get_graph_ref_by_id(gid))
-        {
-          graph->pull_inputs_from_parent();
-          graph->gnode::Graph::update();
-          graph->push_outputs_to_parent();
-        }
-    }
-    catch (...)
-    {
-      this->on_update_failed(std::current_exception());
-    }
-    return;
+    if (!this->is_graph_id_available(gid))
+      valid_ids.push_back(gid);
+    else
+      Logger::log()->warn("GraphManager::update: ignoring unknown graph ID '{}'", gid);
   }
 
-  this->pending_global_queue.clear();
-  for (const auto &gid : order)
-    this->pending_global_queue.push_back(gid);
+  if (valid_ids.empty())
+    return;
 
-  this->advance_global_queue();
+  std::vector<std::string> order = this->get_nodes_to_update(valid_ids);
+  this->update_graphs(order, /*cancel_existing=*/false);
 }
 
 void GraphManager::on_update_progress(const std::string & /* node_id */, float progress)
@@ -360,17 +448,26 @@ void GraphManager::json_from(nlohmann::json const &json, GraphConfig *p_config)
 
   uint id_count_val = 0;
   json_safe_get(json, "id_count", id_count_val);
-  this->set_id_count(id_count_val);
 
-  std::vector<std::string> graph_ids;
+  std::vector<std::string>        graph_ids;
+  std::unordered_set<std::string> seen_ids;
+
   if (json.contains("graph_order") && json["graph_order"].is_array())
   {
-    graph_ids = json["graph_order"].get<std::vector<std::string>>();
+    for (const auto &gid : json["graph_order"].get<std::vector<std::string>>())
+    {
+      if (seen_ids.insert(gid).second)
+        graph_ids.push_back(gid);
+    }
   }
-  else if (json.contains("graph_nodes") && json["graph_nodes"].is_object())
+
+  if (json.contains("graph_nodes") && json["graph_nodes"].is_object())
   {
     for (const auto &[gid, _] : json["graph_nodes"].items())
-      graph_ids.push_back(gid);
+    {
+      if (seen_ids.insert(gid).second)
+        graph_ids.push_back(gid);
+    }
   }
 
   for (const auto &graph_id : graph_ids)
@@ -408,6 +505,8 @@ void GraphManager::json_from(nlohmann::json const &json, GraphConfig *p_config)
           std::format("Failed to add graph '{}': unknown error", graph_id));
     }
   }
+
+  this->set_id_count(id_count_val);
 
   if (json.contains("links") && json["links"].is_array())
   {
@@ -478,6 +577,13 @@ void GraphManager::load_from_file(const std::string &fname, GraphConfig *p_confi
   Logger::log()->trace("GraphManager::load_from_file: fname {}", fname);
 
   nlohmann::json json = json_from_file(fname);
+  if (!json.contains("graph_manager") || !json["graph_manager"].is_object())
+  {
+    Logger::log()->error("GraphManager::load_from_file: missing 'graph_manager' in {}",
+                         fname);
+    return;
+  }
+
   this->json_from(json["graph_manager"], p_config);
   this->update();
 }

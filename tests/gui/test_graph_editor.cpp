@@ -22,7 +22,9 @@
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/gui/graph_editor.hpp"
 #include "hesiod/gui/hesiod_node_proxy.hpp"
+#include "hesiod/gui/widgets/containers/graph_manager_widget.hpp"
 #include "hesiod/gui/widgets/dialogs/node_inspector_widget.hpp"
+#include "hesiod/gui/widgets/graph/coord_frame_widget.hpp"
 #include "hesiod/gui/widgets/graph/graph_node_widget.hpp"
 #include "hesiod/model/graph_manager/graph_manager.hpp"
 #include "hesiod/model/graph/graph_node.hpp"
@@ -1153,6 +1155,286 @@ private Q_SLOTS:
                QUrl::fromLocalFile(tmp_dir.path())},
               QPointF(250.0, 250.0));
     QCOMPARE(f.graph->get_nodes().size(), size_t(4));
+  }
+
+  void graph_manager_async_queue_and_downstream_propagation()
+  {
+    auto old_enabled = gnode::GraphWorker::enabled;
+    auto old_poster = gnode::GraphWorker::post_to_caller;
+    auto restore = qScopeGuard(
+        [&]()
+        {
+          gnode::GraphWorker::set_enabled(old_enabled);
+          gnode::GraphWorker::set_post_to_caller(old_poster);
+        });
+
+    gnode::GraphWorker::set_enabled([]() { return true; });
+    gnode::GraphWorker::set_post_to_caller(
+        [](std::function<void()> fct)
+        { QMetaObject::invokeMethod(qApp, std::move(fct), Qt::QueuedConnection); });
+
+    auto manager = std::make_shared<GraphManager>("gm_async");
+    auto g1 = std::make_shared<GraphNode>("g1", small_config());
+    auto g2 = std::make_shared<GraphNode>("g2", small_config());
+    auto g3 = std::make_shared<GraphNode>("g3", small_config());
+
+    manager->add_graph_node(g1, "g1");
+    manager->add_graph_node(g2, "g2");
+    manager->add_graph_node(g3, "g3");
+
+    const std::string c1 = g1->add_node("Constant");
+    const std::string out1 = g1->add_node("NodeOut");
+    g1->new_link(c1, "output", out1, "value");
+
+    const std::string in2 = g2->add_node("NodeIn");
+    const std::string out2 = g2->add_node("NodeOut");
+    g2->new_link(in2, "value", out2, "value");
+
+    const std::string in3 = g3->add_node("NodeIn");
+    const std::string out3 = g3->add_node("NodeOut");
+    g3->new_link(in3, "value", out3, "value");
+
+    QVERIFY(manager->new_link("g1", "output_0", "g2", "input_0"));
+    QVERIFY(manager->new_link("g2", "output_0", "g3", "input_0"));
+
+    std::vector<std::string> finished_order;
+    g1->graph_update_finished = [&]() { finished_order.push_back("g1"); };
+    g2->graph_update_finished = [&]() { finished_order.push_back("g2"); };
+    g3->graph_update_finished = [&]() { finished_order.push_back("g3"); };
+
+    // 1. Full async update runs strictly in topological order g1 -> g2 -> g3
+    manager->update();
+    QTRY_COMPARE(finished_order.size(), size_t(3));
+    QCOMPARE(finished_order[0], std::string("g1"));
+    QCOMPARE(finished_order[1], std::string("g2"));
+    QCOMPARE(finished_order[2], std::string("g3"));
+
+    // 2. Direct single-graph edit on g1 propagates to g2 -> g3
+    finished_order.clear();
+    g1->update();
+    QTRY_COMPARE(finished_order.size(), size_t(3));
+    QCOMPARE(finished_order[0], std::string("g1"));
+    QCOMPARE(finished_order[1], std::string("g2"));
+    QCOMPARE(finished_order[2], std::string("g3"));
+
+    // 3. Unknown graph ID in update() is ignored without throwing
+    finished_order.clear();
+    manager->update("does_not_exist");
+    QCoreApplication::processEvents();
+    QCOMPARE(finished_order.size(), size_t(0));
+
+    // 4. Reseed triggers a single topological global update pass
+    finished_order.clear();
+    manager->reseed(false);
+    QTRY_COMPARE(finished_order.size(), size_t(3));
+    QCOMPARE(finished_order[0], std::string("g1"));
+    QCOMPARE(finished_order[1], std::string("g2"));
+    QCOMPARE(finished_order[2], std::string("g3"));
+
+    // 5. Deserialization keeps graphs in graph_nodes even if missing from graph_order
+    nlohmann::json j = manager->json_to();
+    j["graph_order"] = nlohmann::json::array({"g1"});
+    j["id_count"] = 42;
+    auto manager2 = std::make_shared<GraphManager>("gm_reload");
+    manager2->json_from(j);
+    QCOMPARE(manager2->get_graph_nodes().size(), size_t(3));
+    QCOMPARE(manager2->get_id_count(), uint(42));
+  }
+
+  void graph_node_boundary_ports_terrain_merge_and_config_resize()
+  {
+    auto manager = std::make_shared<GraphManager>("gm_boundary");
+    auto g = std::make_shared<GraphNode>("g", small_config());
+    manager->add_graph_node(g, "g");
+
+    // 1. Adding & removing TerrainMerge cleanly binds & unbinds merge_in_1..4
+    const std::string tm_id = g->add_node("TerrainMerge");
+    QCOMPARE(g->get_nports(), 4);
+    g->remove_node(tm_id);
+    QCOMPARE(g->get_nports(), 0);
+
+    // 2. Colliding NodeOut slot names: removing first rebinds surviving OutputBinding
+    const std::string c1 = g->add_node("Constant");
+    const std::string out_a = g->add_node("NodeOut");
+    const std::string out_b = g->add_node("NodeOut");
+    g->new_link(c1, "output", out_b, "value");
+    QCOMPARE(g->get_nports(), 2);
+
+    g->remove_node(out_a);
+    QCOMPARE(g->get_nports(), 1);
+    QVERIFY(g->has_port("output_0"));
+
+    // Updating should push out_b's value into output_0 without dangling to out_a
+    g->gnode::Graph::update();
+    g->push_outputs_to_parent();
+    auto *va = g->get_value_ref<hmap::VirtualArray>("output_0");
+    QVERIFY(va != nullptr);
+    QCOMPARE(va->shape, glm::ivec2(8, 8));
+
+    // 3. change_config_values(..., false) resizes GraphNode's own output ports
+    int update_calls = 0;
+    g->update_started = [&]() { ++update_calls; };
+    GraphConfig new_cfg = *g->get_config_ref();
+    new_cfg.set_shape({16, 16});
+    g->change_config_values(new_cfg, /*trigger_update=*/false);
+    QCOMPARE(update_calls, 0);
+    QCOMPARE(g->get_value_ref<hmap::VirtualArray>("output_0")->shape, glm::ivec2(16, 16));
+  }
+
+  void graph_manager_widget_links_deletion_and_layout()
+  {
+    auto old_enabled = gnode::GraphWorker::enabled;
+    auto restore = qScopeGuard([&]() { gnode::GraphWorker::set_enabled(old_enabled); });
+    gnode::GraphWorker::set_enabled([]() { return false; });
+
+    // Use IDs "b" (upstream) -> "a" (downstream) so alphabetical order differs
+    // from topological order, exercising the Sugiyama layout mapping fix.
+    auto manager = std::make_shared<GraphManager>("gm_widget");
+    auto gb = std::make_shared<GraphNode>("b", small_config());
+    auto ga = std::make_shared<GraphNode>("a", small_config());
+    manager->add_graph_node(gb, "b");
+    manager->add_graph_node(ga, "a");
+
+    const std::string cb = gb->add_node("Constant");
+    const std::string out_b = gb->add_node("NodeOut");
+    gb->new_link(cb, "output", out_b, "value");
+
+    const std::string in_a = ga->add_node("NodeIn");
+    const std::string out_a = ga->add_node("NodeOut");
+    ga->new_link(in_a, "value", out_a, "value");
+
+    const std::string in_b = gb->add_node("NodeIn");
+    Q_UNUSED(in_b);
+
+    GraphManagerWidget widget(manager);
+    auto              *viewer = widget.get_graph_viewer_ref();
+    auto              *coord = widget.get_coord_frame_widget_ref();
+    QVERIFY(viewer != nullptr);
+    QVERIFY(coord != nullptr);
+
+    auto *gn_b = viewer->get_graphics_node_by_id("b");
+    auto *gn_a = viewer->get_graphics_node_by_id("a");
+    QVERIFY(gn_b != nullptr);
+    QVERIFY(gn_a != nullptr);
+
+    // 1. Valid connection b/output_0 -> a/input_0 succeeds in both model and view
+    int a_updates = 0;
+    ga->update_started = [&]() { ++a_updates; };
+
+    const int out_b_idx = gn_b->get_port_index("output_0");
+    const int in_a_idx = gn_a->get_port_index("input_0");
+    QVERIFY(out_b_idx >= 0);
+    QVERIFY(in_a_idx >= 0);
+
+    gn_b->connection_started(gn_b, out_b_idx);
+    gn_b->connection_finished(gn_b, out_b_idx, gn_a, in_a_idx);
+    QCOMPARE(manager->get_links().size(), size_t(1));
+    QCOMPARE(viewer->get_links().size(), size_t(1));
+    QCOMPARE(a_updates, 1);
+
+    // 2. Cyclic connection a/output_0 -> b/input_0 is rejected with ZERO ghost links
+    const int out_a_idx = gn_a->get_port_index("output_0");
+    const int in_b_idx = gn_b->get_port_index("input_0");
+    QVERIFY(out_a_idx >= 0);
+    QVERIFY(in_b_idx >= 0);
+
+    gn_a->connection_started(gn_a, out_a_idx);
+    gn_a->connection_finished(gn_a, out_a_idx, gn_b, in_b_idx);
+    QCOMPARE(manager->get_links().size(), size_t(1));
+    QCOMPARE(viewer->get_links().size(), size_t(1));
+
+    // 3. Auto Layout maps Sugiyama points in get_nodes() order: upstream "b" left of "a"
+    QPushButton *layout_btn = nullptr;
+    for (auto *btn : widget.findChildren<QPushButton *>())
+      if (btn->text() == "Auto Layout")
+        layout_btn = btn;
+    QVERIFY(layout_btn != nullptr);
+    Q_EMIT layout_btn->pressed();
+    QVERIFY(gn_b->pos().x() < gn_a->pos().x());
+
+    // 4. Deleting one of 2 graphs succeeds, updates model/view/frames, emits signals
+    QSignalSpy removed_spy(&widget, &GraphManagerWidget::graph_removed);
+    QSignalSpy changed_spy(&widget, &GraphManagerWidget::has_changed);
+
+    widget.delete_graph("b");
+    QCOMPARE(manager->get_graph_nodes().size(), size_t(1));
+    QCOMPARE(viewer->get_graphics_node_by_id("b"), nullptr);
+    QCOMPARE(coord->get_frame_ref("b"), nullptr);
+    QCOMPARE(removed_spy.count(), 1);
+    QCOMPARE(changed_spy.count(), 1);
+
+    // 5. Deleting the LAST remaining graph is refused
+    widget.delete_graph("a");
+    QCOMPARE(manager->get_graph_nodes().size(), size_t(1));
+    QVERIFY(viewer->get_graphics_node_by_id("a") != nullptr);
+    QVERIFY(coord->get_frame_ref("a") != nullptr);
+    QCOMPARE(removed_spy.count(), 1);
+  }
+
+  void coord_frame_and_preview_layer_correctness()
+  {
+    auto old_enabled = gnode::GraphWorker::enabled;
+    auto restore = qScopeGuard([&]() { gnode::GraphWorker::set_enabled(old_enabled); });
+    gnode::GraphWorker::set_enabled([]() { return false; });
+
+    auto manager = std::make_shared<GraphManager>("gm_coord");
+    auto g1 = std::make_shared<GraphNode>("g1", small_config());
+    auto g2 = std::make_shared<GraphNode>("g2", small_config());
+    g1->set_origin(glm::vec2(0.13f, 0.27f)); // non-grid-aligned origin
+    g1->set_size(glm::vec2(1.f, 1.f));
+    g2->set_origin(glm::vec2(0.f, 0.f));
+    g2->set_size(glm::vec2(1.f, 1.f));
+    manager->add_graph_node(g1, "g1");
+    manager->add_graph_node(g2, "g2");
+
+    g1->add_node("Constant");
+    g2->add_node("Constant");
+
+    GraphManagerWidget widget(manager);
+    auto              *coord = widget.get_coord_frame_widget_ref();
+    QVERIFY(coord != nullptr);
+
+    // 1. Safe null lookup for missing frame ID
+    QCOMPARE(coord->get_frame_ref("missing"), nullptr);
+
+    // 2. Non-grid-aligned origin is NOT snapped during construction
+    FrameItem *f1 = coord->get_frame_ref("g1");
+    QVERIFY(f1 != nullptr);
+    QPointF origin_out, size_out;
+    float   angle_out = 0.f;
+    f1->get_frame_parameter(origin_out, size_out, angle_out);
+    QVERIFY(std::abs(origin_out.x() - 0.13) < 1e-4);
+    QVERIFY(std::abs(origin_out.y() - 0.27) < 1e-4);
+
+    // 3. Locked frame remains non-movable even after handle state resets
+    f1->set_locked(true);
+    f1->set_is_rotated(false);
+    f1->set_is_resized(false);
+    QVERIFY(!(f1->flags() & QGraphicsItem::ItemIsMovable));
+    f1->set_locked(false);
+    QVERIFY(bool(f1->flags() & QGraphicsItem::ItemIsMovable));
+
+    // 4. json_from does not spuriously emit has_changed
+    const nlohmann::json saved = widget.json_to();
+    QSignalSpy           changed_spy(&widget, &GraphManagerWidget::has_changed);
+    widget.json_from(saved);
+    QCoreApplication::processEvents();
+    QCOMPARE(changed_spy.count(), 0);
+
+    // 5. on_apply_changes updates only changed graphs and does not double-update
+    // even when sync_aspect_ratio_with_coordframe resizes shape
+    int g1_updates = 0;
+    int g2_updates = 0;
+    g1->update_started = [&]() { ++g1_updates; };
+    g2->update_started = [&]() { ++g2_updates; };
+
+    FrameItem *f2 = coord->get_frame_ref("g2");
+    QVERIFY(f2 != nullptr);
+    f2->set_size(QPointF(2.0, 1.0)); // aspect ratio change triggers config resize
+
+    widget.on_apply_changes();
+    QCOMPARE(g1_updates, 0);
+    QCOMPARE(g2_updates, 1);
   }
 };
 
