@@ -294,6 +294,41 @@ void AppSettings::json_from(nlohmann::json const &json)
   json_safe_get(json, "node_editor.show_build_border", node_editor.show_build_border);
   json_safe_get(json, "node_editor.port_radius", node_editor.port_radius);
 
+  // favorite nodes: optional so older configs stay silent, and read by hand
+  // so a malformed entry degrades cleanly instead of aborting settings load
+  {
+    node_editor.favorite_nodes.clear();
+
+    if (json.contains("node_editor.favorite_nodes"))
+    {
+      const nlohmann::json &entry = json.at("node_editor.favorite_nodes");
+
+      if (entry.is_array())
+      {
+        for (const auto &item : entry)
+        {
+          if (item.is_string())
+          {
+            const std::string node_type = item.get<std::string>();
+            if (!node_type.empty())
+              node_editor.favorite_nodes.push_back(node_type);
+          }
+        }
+
+        std::sort(node_editor.favorite_nodes.begin(), node_editor.favorite_nodes.end());
+        node_editor.favorite_nodes.erase(std::unique(node_editor.favorite_nodes.begin(),
+                                                     node_editor.favorite_nodes.end()),
+                                         node_editor.favorite_nodes.end());
+      }
+      else
+      {
+        Logger::log()->warn("AppSettings: node_editor.favorite_nodes is not an array "
+                            "({}), ignoring",
+                            entry.type_name());
+      }
+    }
+  }
+
   json_safe_get(json, "viewer.width", viewer.width);
   json_safe_get(json, "viewer.height", viewer.height);
   json_safe_get(json, "viewer.add_heighmap_skirt", viewer.add_heighmap_skirt);
@@ -396,6 +431,7 @@ nlohmann::json AppSettings::json_to() const
   json["node_editor.show_compute_time"] = node_editor.show_compute_time;
   json["node_editor.show_build_border"] = node_editor.show_build_border;
   json["node_editor.port_radius"] = node_editor.port_radius;
+  json["node_editor.favorite_nodes"] = node_editor.favorite_nodes;
 
   json["viewer.width"] = viewer.width;
   json["viewer.height"] = viewer.height;
@@ -432,6 +468,45 @@ nlohmann::json AppSettings::json_to() const
   json["window.show_node_inspector"] = window.show_node_inspector;
 
   return json;
+}
+
+bool AppSettings::NodeEditor::is_favorite_node(const std::string &node_type) const
+{
+  return std::find(this->favorite_nodes.begin(), this->favorite_nodes.end(), node_type) !=
+         this->favorite_nodes.end();
+}
+
+bool AppSettings::NodeEditor::add_favorite_node(const std::string &node_type)
+{
+  if (node_type.empty() || this->is_favorite_node(node_type))
+    return false;
+
+  this->favorite_nodes.push_back(node_type);
+  std::sort(this->favorite_nodes.begin(), this->favorite_nodes.end());
+  return true;
+}
+
+bool AppSettings::NodeEditor::remove_favorite_node(const std::string &node_type)
+{
+  const auto it = std::remove(this->favorite_nodes.begin(),
+                              this->favorite_nodes.end(),
+                              node_type);
+  if (it == this->favorite_nodes.end())
+    return false;
+
+  this->favorite_nodes.erase(it, this->favorite_nodes.end());
+  return true;
+}
+
+bool AppSettings::NodeEditor::toggle_favorite_node(const std::string &node_type)
+{
+  if (this->is_favorite_node(node_type))
+  {
+    this->remove_favorite_node(node_type);
+    return false;
+  }
+
+  return this->add_favorite_node(node_type);
 }
 
 } // namespace hesiod

@@ -48,6 +48,7 @@
 #include "hesiod/gui/widgets/dialogs/color_picker_dialog.hpp"
 #include "hesiod/gui/widgets/dialogs/message_dialog.hpp"
 #include "hesiod/gui/widgets/dialogs/node_preset_config_widget.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_library_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp"
 #include "hesiod/gui/widgets/shell/window_chrome.hpp"
 #include "hesiod/gui/widgets/utils/fuzzy_match.hpp"
@@ -1403,6 +1404,9 @@ void AppSettingsWindow::reset_everything()
     return;
 
   HSD_CTX.reset_settings();
+
+  NodePaletteSidebar::set_all_favorites(HSD_CTX.app_settings.node_editor.favorite_nodes);
+  NodeLibraryWidget::set_all_favorites(HSD_CTX.app_settings.node_editor.favorite_nodes);
 
   // every row now shows the reset value, with nothing pending
   for (const auto &row : this->rows)

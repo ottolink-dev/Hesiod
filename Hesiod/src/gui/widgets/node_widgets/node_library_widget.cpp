@@ -1,6 +1,8 @@
 /* Copyright (c) 2026 Otto Link. Distributed under the terms of the GNU General
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
+#include <algorithm>
+#include <functional>
 #include <utility>
 
 #include <QHeaderView>
@@ -9,6 +11,10 @@
 
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_library_widget.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_palette/category_glyph.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_palette/node_palette_style.hpp"
+#include "hesiod/gui/widgets/shell/menu_chrome.hpp"
+#include "hesiod/gui/widgets/utils/gui_utils.hpp"
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/node_factory.hpp"
 #include "hesiod/model/utils.hpp"
@@ -18,6 +24,19 @@
 
 namespace hesiod
 {
+
+namespace
+{
+
+constexpr int kHintRole = Qt::UserRole + 1;
+
+std::set<NodeLibraryWidget *> &live_libraries()
+{
+  static std::set<NodeLibraryWidget *> instances;
+  return instances;
+}
+
+} // namespace
 
 QColor helper_dim_color(const QColor &color, const QColor &bg, float amount)
 {
@@ -33,6 +52,8 @@ NodeLibraryWidget::NodeLibraryWidget(QWidget *parent) : QWidget(parent)
 {
   Logger::log()->trace("NodeLibraryWidget::NodeLibraryWidget");
 
+  live_libraries().insert(this);
+
   this->search_bar = new QLineEdit(this);
   this->tree_widget = new LibraryTreeWidget(this);
 
@@ -40,9 +61,12 @@ NodeLibraryWidget::NodeLibraryWidget(QWidget *parent) : QWidget(parent)
   this->setup_layout();
   this->setup_connections();
 
-  this->setToolTip("Double Click: New node\nCtrl + Double Click: Replace selected "
+  this->setToolTip("Double Click: New node\nRight Click: Add or remove from "
+                   "Favorites\nCtrl + Double Click: Replace selected "
                    "node\nShift + Double Click: Chain to selected node");
 }
+
+NodeLibraryWidget::~NodeLibraryWidget() { live_libraries().erase(this); }
 
 void NodeLibraryWidget::json_from(nlohmann::json const &json)
 {
@@ -76,7 +100,9 @@ nlohmann::json NodeLibraryWidget::json_to() const
   std::function<void(QTreeWidgetItem *, nlohmann::json &)> collect =
       [&](QTreeWidgetItem *item, nlohmann::json &obj)
   {
-    if (item->childCount() == 0)
+    const bool is_leaf = !item->data(0, Qt::UserRole).toString().isEmpty();
+    const bool is_hint = item->data(0, kHintRole).toBool();
+    if (is_leaf || is_hint)
       return;
 
     nlohmann::json entry;
@@ -95,29 +121,126 @@ nlohmann::json NodeLibraryWidget::json_to() const
   return json;
 }
 
+void NodeLibraryWidget::rebuild_favorites_section()
+{
+  if (!this->favorite_root)
+    return;
+
+  // clear old children
+  while (this->favorite_root->childCount() > 0)
+    delete this->favorite_root->takeChild(0);
+
+  const auto  &color_map = HSD_CTX.node_graph_palette.category_color_map;
+  const QColor base = HSD_CTX.app_settings.colors.bg_primary;
+  const QColor fav_color = favorite_category_color();
+  const QIcon  star_icon = favorite_star_icon(fav_color, true, 14);
+
+  // update star indicators on original category items (only touch changed rows)
+  for (const auto &[node_type, item] : this->original_leaf_items)
+  {
+    if (!item)
+      continue;
+
+    const bool is_fav = this->favorites.contains(node_type);
+    if (is_fav != !item->icon(0).isNull())
+      item->setIcon(0, is_fav ? star_icon : QIcon());
+  }
+
+  // populate Favorite category in sorted order, keeping only valid inventory nodes
+  bool any_favorite = false;
+  for (const std::string &node_type : this->favorites)
+  {
+    const auto inv_it = this->inventory.find(node_type);
+    if (inv_it == this->inventory.end())
+      continue;
+
+    any_favorite = true;
+
+    QColor                         cat_color = fav_color;
+    const std::vector<std::string> categories = split_string(inv_it->second, '/');
+    if (!categories.empty())
+    {
+      const auto color_it = color_map.find(categories.front());
+      if (color_it != color_map.end())
+        cat_color = color_it->second;
+    }
+    cat_color.setAlphaF(HSD_CAT_BASE_ALPHA);
+
+    auto *node_item = new QTreeWidgetItem(this->favorite_root);
+    node_item->setText(0, QString::fromStdString(node_type));
+    node_item->setIcon(0, star_icon);
+    node_item->setBackground(
+        0,
+        QBrush(helper_dim_color(cat_color, base, HSD_CAT_DIM_ALPHA)));
+    node_item->setData(0, Qt::UserRole, QString::fromStdString(node_type));
+    node_item->setFlags(node_item->flags() | Qt::ItemIsSelectable);
+  }
+
+  if (!any_favorite)
+  {
+    auto *hint_item = new QTreeWidgetItem(this->favorite_root);
+    hint_item->setText(0, "Right-click a node to add");
+    hint_item->setData(0, kHintRole, true);
+    hint_item->setFlags(Qt::NoItemFlags);
+    QFont font = hint_item->font(0);
+    font.setItalic(true);
+    hint_item->setFont(0, font);
+  }
+
+  if (this->search_bar)
+    this->filter_nodes(this->search_bar->text());
+}
+
+void NodeLibraryWidget::set_all_favorites(const std::vector<std::string> &new_favorites)
+{
+  for (NodeLibraryWidget *library : live_libraries())
+    library->set_favorites(new_favorites);
+}
+
+void NodeLibraryWidget::set_favorites(const std::vector<std::string> &new_favorites)
+{
+  std::set<std::string> next;
+  for (const std::string &node_type : new_favorites)
+    if (!node_type.empty())
+      next.insert(node_type);
+
+  if (next == this->favorites)
+    return;
+
+  this->favorites = std::move(next);
+  this->rebuild_favorites_section();
+}
+
 void NodeLibraryWidget::setup_connections()
 {
   Logger::log()->trace("NodeLibraryWidget::setup_connections");
 
   // emit signal when the user clicks a leaf node (actual node type, not a category)
-  this->connect(
-      this->tree_widget,
-      &QTreeWidget::itemDoubleClicked,
-      this,
-      [this](QTreeWidgetItem *item, int /*column*/)
-      {
-        if (item && item->childCount() == 0) // leaf = node type
-        {
-          std::string data = item->data(0, Qt::UserRole).toString().toStdString();
+  this->connect(this->tree_widget,
+                &QTreeWidget::itemDoubleClicked,
+                this,
+                [this](QTreeWidgetItem *item, int /*column*/)
+                {
+                  if (!item || item->childCount() > 0)
+                    return;
 
-          if (QApplication::keyboardModifiers() & Qt::ControlModifier)
-            Q_EMIT this->node_type_selected_ctrl(data);
-          else if (QApplication::keyboardModifiers() & Qt::ShiftModifier)
-            Q_EMIT this->node_type_selected_shift(data);
-          else
-            Q_EMIT this->node_type_selected(data);
-        }
-      });
+                  std::string data = item->data(0, Qt::UserRole).toString().toStdString();
+                  if (data.empty())
+                    return;
+
+                  if (QApplication::keyboardModifiers() & Qt::ControlModifier)
+                    Q_EMIT this->node_type_selected_ctrl(data);
+                  else if (QApplication::keyboardModifiers() & Qt::ShiftModifier)
+                    Q_EMIT this->node_type_selected_shift(data);
+                  else
+                    Q_EMIT this->node_type_selected(data);
+                });
+
+  this->tree_widget->setContextMenuPolicy(Qt::CustomContextMenu);
+  this->connect(this->tree_widget,
+                &QWidget::customContextMenuRequested,
+                this,
+                &NodeLibraryWidget::show_item_context_menu);
 
   // filter tree as the user types
   this->connect(this->search_bar,
@@ -149,20 +272,38 @@ void NodeLibraryWidget::setup_layout()
   this->tree_widget->header()->setStretchLastSection(true);
   this->tree_widget->header()->setSectionResizeMode(0, QHeaderView::Stretch);
 
+  // retrieve the category -> color map from the node graph palette
+  const auto  &color_map = HSD_CTX.node_graph_palette.category_color_map;
+  const QColor base = HSD_CTX.app_settings.colors.bg_primary;
+
+  // --- Favorite category first, independent of inventory categorization
+
+  this->inventory = get_node_inventory();
+  this->favorites.clear();
+  for (const std::string &node_type : HSD_CTX.app_settings.node_editor.favorite_nodes)
+    if (!node_type.empty())
+      this->favorites.insert(node_type);
+
+  {
+    QColor fav_color = favorite_category_color();
+    this->favorite_root = new QTreeWidgetItem(this->tree_widget);
+    this->favorite_root->setText(0, QString::fromLatin1(node_palette::favorite_category));
+    this->favorite_root->setIcon(0, favorite_star_icon(fav_color, true, 14));
+    this->favorite_root->setFlags(this->favorite_root->flags() & ~Qt::ItemIsSelectable);
+    fav_color.setAlphaF(HSD_CAT_BASE_ALPHA);
+    this->favorite_root->setBackground(0, QBrush(fav_color));
+    this->favorite_root->setExpanded(true);
+  }
+
   // build a nested map:  category_path -> [ node_types ]
   // e.g. "Math/Arithmetic" -> ["Add", "Subtract"]
   std::map<std::string, std::vector<std::string>> category_nodes;
 
-  std::map<std::string, std::string> inventory = get_node_inventory();
-  for (const auto &[node_type, categories_str] : inventory)
+  for (const auto &[node_type, categories_str] : this->inventory)
   {
     // use the full slash-joined path as the category key
     category_nodes[categories_str].push_back(node_type);
   }
-
-  // retrieve the category → color map from the node graph palette
-  const auto &color_map = HSD_CTX.node_graph_palette.category_color_map;
-  QColor      base = HSD_CTX.app_settings.colors.bg_primary;
 
   // keep track of QTreeWidgetItems per path so we can build the hierarchy
   std::map<std::string, QTreeWidgetItem *> path_to_item;
@@ -202,9 +343,6 @@ void NodeLibraryWidget::setup_layout()
         cat_item->setText(0, QString::fromStdString(categories[i]));
         cat_item->setFlags(cat_item->flags() & ~Qt::ItemIsSelectable);
 
-        // text color
-        // cat_item->setForeground(0, QBrush(color));
-
         // tinted background
         QColor bg = i == 0 ? color : helper_dim_color(color, base, HSD_CAT_DIM_ALPHA);
         cat_item->setBackground(0, QBrush(bg));
@@ -237,8 +375,12 @@ void NodeLibraryWidget::setup_layout()
       // store the canonical type id for retrieval in the signal
       node_item->setData(0, Qt::UserRole, QString::fromStdString(node_type));
       node_item->setFlags(node_item->flags() | Qt::ItemIsSelectable);
+
+      this->original_leaf_items[node_type] = node_item;
     }
   }
+
+  this->rebuild_favorites_section();
 
   // --- Fold / Expand buttons
 
@@ -274,27 +416,63 @@ void NodeLibraryWidget::setup_layout()
   setLayout(layout);
 }
 
+void NodeLibraryWidget::show_item_context_menu(const QPoint &pos)
+{
+  QTreeWidgetItem *item = this->tree_widget->itemAt(pos);
+  if (!item || item->childCount() > 0)
+    return;
+
+  const std::string node_type = item->data(0, Qt::UserRole).toString().toStdString();
+  if (node_type.empty())
+    return;
+
+  const bool   is_fav = this->favorites.contains(node_type);
+  const QColor fav_color = favorite_category_color();
+
+  HsdMenu menu(QString::fromStdString(node_type), this);
+  menu.add_header(QString::fromStdString(node_type));
+  menu.addSeparator();
+  QAction *toggle = menu.addAction(favorite_star_icon(fav_color, !is_fav, 16),
+                                   is_fav ? "Remove from Favorites" : "Add to Favorites");
+
+  QPointer<NodeLibraryWidget> guard(this);
+  QAction *chosen = menu.exec(this->tree_widget->viewport()->mapToGlobal(pos));
+  if (!guard || chosen != toggle)
+    return;
+
+  toggle_favorite_node(node_type);
+}
+
 void NodeLibraryWidget::filter_nodes(const QString &text)
 {
   // Walk every item; hide category rows that have no visible children
   std::function<bool(QTreeWidgetItem *)> set_visibility =
       [&](QTreeWidgetItem *item) -> bool
   {
-    bool any_visible = false;
+    if (item->data(0, kHintRole).toBool())
+    {
+      const bool show = text.isEmpty();
+      item->setHidden(!show);
+      return show;
+    }
 
-    if (item->childCount() == 0)
+    const bool is_leaf = !item->data(0, Qt::UserRole).toString().isEmpty();
+    if (is_leaf)
     {
       // leaf: show if name matches (case-insensitive)
-      bool match = text.isEmpty() || item->text(0).contains(text, Qt::CaseInsensitive);
+      const bool match = text.isEmpty() ||
+                         item->text(0).contains(text, Qt::CaseInsensitive);
       item->setHidden(!match);
       return match;
     }
 
+    bool any_visible = false;
     for (int i = 0; i < item->childCount(); ++i)
       any_visible |= set_visibility(item->child(i));
 
     item->setHidden(!any_visible);
-    item->setExpanded(any_visible && !text.isEmpty());
+    if (!text.isEmpty() && any_visible)
+      item->setExpanded(true);
     return any_visible;
   };
 

@@ -3,6 +3,7 @@
  * this software. */
 #pragma once
 #include <QColor>
+#include <QIcon>
 #include <QRectF>
 #include <QString>
 
@@ -36,5 +37,14 @@ void draw_node_glyph(QPainter      &painter,
                      const QColor  &color,
                      const QString &node_type,
                      const QString &category);
+
+/** @brief A 5-pointed favorite star drawn into @p box, filled or outlined. */
+void draw_favorite_star(QPainter     &painter,
+                        const QRectF &box,
+                        const QColor &color,
+                        bool          filled);
+
+/** @brief Renders the 5-pointed favorite star as a crisp QIcon. */
+QIcon favorite_star_icon(const QColor &color, bool filled, int size = 16);
 
 } // namespace hesiod

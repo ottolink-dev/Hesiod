@@ -1,6 +1,11 @@
 /* Copyright (c) 2026 Otto Link. Distributed under the terms of the GNU General Public
    License. The full license is in the file LICENSE, distributed with this software. */
 #pragma once
+#include <map>
+#include <set>
+#include <string>
+#include <vector>
+
 #include <QLineEdit>
 #include <QPointer>
 #include <QTreeWidget>
@@ -44,6 +49,11 @@ class NodeLibraryWidget : public QWidget
 public:
   // --- Constructor ---
   NodeLibraryWidget(QWidget *parent = nullptr);
+  ~NodeLibraryWidget() override;
+
+  // --- Favorites ---
+  void        set_favorites(const std::vector<std::string> &favorites);
+  static void set_all_favorites(const std::vector<std::string> &favorites);
 
   // --- Serialization ---
   void           json_from(nlohmann::json const &json);
@@ -58,14 +68,20 @@ signals:
 
 private:
   void filter_nodes(const QString &text);
+  void rebuild_favorites_section();
+  void show_item_context_menu(const QPoint &pos);
 
   // --- Setup ---
   void setup_connections();
   void setup_layout();
 
   // --- Members ---
-  LibraryTreeWidget *tree_widget = nullptr;
-  QLineEdit         *search_bar = nullptr;
+  LibraryTreeWidget                       *tree_widget = nullptr;
+  QLineEdit                               *search_bar = nullptr;
+  QTreeWidgetItem                         *favorite_root = nullptr;
+  std::map<std::string, std::string>       inventory;
+  std::set<std::string>                    favorites;
+  std::map<std::string, QTreeWidgetItem *> original_leaf_items;
 };
 
 } // namespace hesiod

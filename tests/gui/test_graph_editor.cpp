@@ -12,6 +12,7 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QTreeWidget>
 #include <QUrl>
 #include <QtTest>
 
@@ -24,8 +25,11 @@
 #include "hesiod/gui/hesiod_node_proxy.hpp"
 #include "hesiod/gui/widgets/dialogs/node_inspector_widget.hpp"
 #include "hesiod/gui/widgets/graph/graph_node_widget.hpp"
-#include "hesiod/model/graph_manager/graph_manager.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_library_widget.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp"
+#include "hesiod/gui/widgets/utils/gui_utils.hpp"
 #include "hesiod/model/graph/graph_node.hpp"
+#include "hesiod/model/graph_manager/graph_manager.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
 #include "hesiod/model/nodes/node_factory.hpp"
 #include "hesiod/model/utils.hpp"
@@ -1153,6 +1157,82 @@ private Q_SLOTS:
                QUrl::fromLocalFile(tmp_dir.path())},
               QPointF(250.0, 250.0));
     QCOMPARE(f.graph->get_nodes().size(), size_t(4));
+  }
+
+  void favorite_nodes_sync_and_persist()
+  {
+    qRegisterMetaType<std::string>("std::string");
+
+    // start clean
+    apply_favorite_nodes({});
+    QVERIFY(HSD_CTX.app_settings.node_editor.favorite_nodes.empty());
+
+    const auto inventory = get_node_inventory();
+    QVERIFY(inventory.contains("Thru"));
+    QVERIFY(inventory.contains("Gain"));
+
+    NodeLibraryWidget  library;
+    NodePaletteSidebar palette(inventory,
+                               HSD_CTX.node_graph_palette.category_color_map,
+                               current_node_palette_palette(),
+                               nullptr,
+                               HSD_CTX.app_settings.node_editor.favorite_nodes);
+
+    auto *tree = library.findChild<QTreeWidget *>();
+    QVERIFY(tree != nullptr);
+    QVERIFY(tree->topLevelItemCount() > 1);
+    QTreeWidgetItem *fav_root = tree->topLevelItem(0);
+    QCOMPARE(fav_root->text(0), QString("Favorite"));
+    QCOMPARE(palette.category_names().front(), QString("Favorite"));
+
+    // empty Favorite hint item must not emit a node selection on double-click
+    QSignalSpy lib_spy(&library, &NodeLibraryWidget::node_type_selected);
+    QCOMPARE(fav_root->childCount(), 1);
+    Q_EMIT tree->itemDoubleClicked(fav_root->child(0), 0);
+    QCOMPARE(lib_spy.count(), 0);
+
+    // toggle favorite: syncs both NodeLibraryWidget and NodePaletteSidebar, and saves
+    QVERIFY(toggle_favorite_node("Thru"));
+    QVERIFY(toggle_favorite_node("Gain"));
+
+    QCOMPARE(fav_root->childCount(), 2);
+    QCOMPARE(fav_root->child(0)->text(0), QString("Gain"));
+    QCOMPARE(fav_root->child(1)->text(0), QString("Thru"));
+    QCOMPARE(palette.node_types_at(0), (std::vector<std::string>{"Gain", "Thru"}));
+
+    // double-clicking a favorited node in the tree emits node_type_selected
+    Q_EMIT tree->itemDoubleClicked(fav_root->child(1), 0);
+    QCOMPARE(lib_spy.count(), 1);
+    QCOMPARE(lib_spy.front().front().value<std::string>(), std::string("Thru"));
+
+    // filtering hides non-matching favorites and keeps matching ones
+    auto *search = library.findChild<QLineEdit *>();
+    QVERIFY(search != nullptr);
+    search->setText("Thru");
+    QVERIFY(!fav_root->isHidden());
+    QVERIFY(fav_root->child(0)->isHidden());
+    QVERIFY(!fav_root->child(1)->isHidden());
+    search->clear();
+
+    // persistence across sessions: reload settings from disk into a fresh AppContext
+    AppContext fresh_ctx;
+    fresh_ctx.load_settings();
+    QCOMPARE(fresh_ctx.app_settings.node_editor.favorite_nodes,
+             (std::vector<std::string>{"Gain", "Thru"}));
+
+    // removing one favorite updates both widgets and persists
+    QVERIFY(!toggle_favorite_node("Gain"));
+    QCOMPARE(fav_root->childCount(), 1);
+    QCOMPARE(fav_root->child(0)->text(0), QString("Thru"));
+    QCOMPARE(palette.node_types_at(0), (std::vector<std::string>{"Thru"}));
+
+    AppContext reloaded_ctx;
+    reloaded_ctx.load_settings();
+    QCOMPARE(reloaded_ctx.app_settings.node_editor.favorite_nodes,
+             (std::vector<std::string>{"Thru"}));
+
+    // clean up
+    apply_favorite_nodes({});
   }
 };
 
