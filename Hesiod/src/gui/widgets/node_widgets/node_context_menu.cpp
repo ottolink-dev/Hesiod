@@ -6,7 +6,9 @@
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/gui/widgets/dialogs/documentation_popup.hpp"
 #include "hesiod/gui/widgets/graph/graph_node_widget.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_palette/category_glyph.hpp"
 #include "hesiod/gui/widgets/shell/menu_chrome.hpp"
+#include "hesiod/gui/widgets/utils/gui_utils.hpp"
 #include "hesiod/gui/widgets/viewers/viewer.hpp"
 #include "hesiod/model/graph/graph_node.hpp"
 
@@ -47,6 +49,8 @@ void GraphNodeWidget::show_node_context_menu(const std::string &node_id,
 
   const std::string node_type = p_node->get_label();
   const bool locked = this->preview_viewer && this->preview_viewer->is_locked_on(node_id);
+  const bool is_favorite = HSD_CTX.app_settings.node_editor.is_favorite_node(node_type);
+  const QColor fav_color = favorite_category_color();
 
   HsdMenu menu(QString::fromStdString(node_type), this);
   menu.add_header(QString::fromStdString(node_type));
@@ -58,6 +62,9 @@ void GraphNodeWidget::show_node_context_menu(const std::string &node_id,
   QAction *lock = menu.addAction(HSD_ICON("push_pin"),
                                  locked ? "Unlock Preview" : "Lock Preview");
   lock->setEnabled(this->preview_viewer != nullptr);
+  QAction *favorite = menu.addAction(favorite_star_icon(fav_color, !is_favorite, 16),
+                                     is_favorite ? "Remove from Favorites"
+                                                 : "Add to Favorites");
   menu.addSeparator();
   QAction *copy_props = menu.addAction("Copy Properties");
   QAction *paste_props = menu.addAction("Paste Properties");
@@ -103,6 +110,8 @@ void GraphNodeWidget::show_node_context_menu(const std::string &node_id,
   }
   else if (chosen == lock && this->preview_viewer)
     this->preview_viewer->toggle_lock_on(node_id);
+  else if (chosen == favorite)
+    toggle_favorite_node(node_type);
   else if (chosen == copy_props)
     properties_clipboard() = {node_type, container.json_to()};
   else if (chosen == paste_props)

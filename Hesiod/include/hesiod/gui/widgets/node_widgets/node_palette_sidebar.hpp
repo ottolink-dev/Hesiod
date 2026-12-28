@@ -3,6 +3,7 @@
 #pragma once
 #include <map>
 #include <memory>
+#include <set>
 #include <string>
 #include <vector>
 
@@ -56,12 +57,23 @@ public:
   /** @param inventory node type -> slash-separated category path
    *  @param category_colors top-level category -> accent; unlisted categories
    *         get a deterministic hue derived from their name
+   *  @param favorites initial list of favorited node types
    */
   NodePaletteSidebar(const std::map<std::string, std::string> &inventory,
                      const std::map<std::string, QColor>      &category_colors,
                      const NodePalettePalette                 &style,
-                     QWidget                                  *parent = nullptr);
+                     QWidget                                  *parent = nullptr,
+                     const std::vector<std::string>           &favorites = {});
   ~NodePaletteSidebar() override;
+
+  // --- Favorites
+  void                     set_favorites(const std::vector<std::string> &favorites);
+  std::vector<std::string> get_favorites() const;
+  bool                     is_favorite(const std::string &node_type) const;
+  void                     toggle_favorite(const std::string &node_type);
+
+  /// Update favorites on every sidebar alive in this process (one per graph tab).
+  static void set_all_favorites(const std::vector<std::string> &favorites);
 
   // --- Style
   void                      set_style(const NodePalettePalette &style);
@@ -123,6 +135,9 @@ signals:
   void node_type_selected_ctrl(const std::string &node_type);
   void node_type_selected_shift(const std::string &node_type);
 
+  /// The user toggled a favorite from this sidebar's flyout.
+  void favorites_changed(const std::vector<std::string> &favorites);
+
 protected:
   /// While a card is open it watches the application: a click outside the
   /// rail and the cards, Escape, or the window going inactive closes it, and
@@ -134,6 +149,8 @@ protected:
 
 private:
   void   build_rail(const std::map<std::string, std::string> &inventory);
+  void   rebuild_favorite_tree();
+  void   refresh_open_flyout();
   void   setup_search(const std::map<std::string, std::string> &inventory);
   void   emit_for_type(const QString &node_type);
   void   refresh_search_icons();
@@ -150,8 +167,10 @@ private:
   bool   fly_fold(double target);
   void   land_fold();
 
-  std::map<std::string, QColor> category_colors;
-  NodePalettePalette            style;
+  std::map<std::string, std::string> inventory;
+  std::map<std::string, QColor>      category_colors;
+  std::set<std::string>              favorites;
+  NodePalettePalette                 style;
 
   QWidget        *header_bar = nullptr;
   QWidget        *search_clip = nullptr;

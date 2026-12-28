@@ -136,7 +136,13 @@ void PaletteFlyoutCard::commit_pending_child()
     return;
 
   if (!this->child)
+  {
     this->child = new PaletteFlyoutCard(this->style, this->on_pick, this->parentWidget());
+    if (this->is_favorite || this->on_toggle_favorite)
+      this->child->set_favorite_handlers(this->is_favorite,
+                                         this->on_toggle_favorite,
+                                         this->favorite_accent);
+  }
 
   this->open_child_row = row;
   const QRectF lr = this->list_rect();
@@ -181,11 +187,16 @@ QRect PaletteFlyoutCard::compute_geometry(const QPoint &anchor_global, bool pref
   int list_cap = np::flyout_max_list_height;
   if (!avail.isNull())
     list_cap = std::min(list_cap, avail.height() - np::flyout_header_height);
+
+  int min_list_h = row_h + 2 * pad;
+  if (this->rows.empty() && this->current_node &&
+      !this->current_node->empty_hint.isEmpty())
+    min_list_h = std::max(min_list_h, np::flyout_empty_min_height);
+
   const int list_h = std::max(
       0,
-      std::min(
-          list_cap,
-          std::max(row_h + 2 * pad, static_cast<int>(std::ceil(this->total_content_h)))));
+      std::min(list_cap,
+               std::max(min_list_h, static_cast<int>(std::ceil(this->total_content_h)))));
   const int card_h = np::flyout_header_height + list_h;
   const int win_w = card_w + 2 * shadow;
   const int win_h = card_h + 2 * shadow;
@@ -240,6 +251,7 @@ void PaletteFlyoutCard::dismiss()
   this->sub_close_timer.stop();
   this->pending_child_row = -1;
   this->open_child_row = -1;
+  this->star_hovered = false;
 
   if (this->child)
     this->child->dismiss();
@@ -336,6 +348,7 @@ bool PaletteFlyoutCard::key(int key)
 void PaletteFlyoutCard::leaveEvent(QEvent *event)
 {
   this->hovered = false;
+  this->star_hovered = false;
   this->scrollbar_timer.start();
 
   // the row stays lit while the pointer is on the sub-list it opened
@@ -366,6 +379,20 @@ void PaletteFlyoutCard::mouseMoveEvent(QMouseEvent *event)
   const int row = this->row_at_pos(event->position());
   if (row != this->active_row)
     this->set_active_row(row);
+
+  bool next_star_hovered = false;
+  if (row >= 0 && row < static_cast<int>(this->rows.size()) &&
+      !this->rows[size_t(row)].submenu && !this->rows[size_t(row)].separator &&
+      this->on_toggle_favorite)
+  {
+    next_star_hovered = this->star_hit_rect_for_row(row).contains(event->position());
+  }
+
+  if (next_star_hovered != this->star_hovered)
+  {
+    this->star_hovered = next_star_hovered;
+    this->update();
+  }
 
   if (row >= 0 && row < static_cast<int>(this->rows.size()))
   {
@@ -414,7 +441,18 @@ void PaletteFlyoutCard::mousePressEvent(QMouseEvent *event)
   }
   else if (!r.separator && !r.label.isEmpty())
   {
-    this->pick(r.label);
+    // copy label before invoking callbacks: toggling a favorite on the open
+    // Favorite card rebuilds `this->rows`
+    const QString label = r.label;
+    if (this->on_toggle_favorite &&
+        this->star_hit_rect_for_row(row).contains(event->position()))
+    {
+      this->on_toggle_favorite(label);
+    }
+    else
+    {
+      this->pick(label);
+    }
   }
   event->accept();
 }
@@ -468,10 +506,63 @@ void PaletteFlyoutCard::paint_row(QPainter     &painter,
     }
   }
 
+  const bool has_favorite_star = !row.submenu && !row.separator &&
+                                 static_cast<bool>(this->is_favorite);
+
+  if (has_favorite_star)
+  {
+    const QRectF star_hit = this->star_hit_rect_in_row(row_rect);
+    const bool   fav = this->is_favorite(row.label);
+    const bool   star_hot = active && this->star_hovered;
+
+    if (fav || active)
+    {
+      if (star_hot)
+      {
+        const QRectF pill = star_hit.adjusted(np::flyout_star_pill_inset,
+                                              np::flyout_star_pill_inset,
+                                              -np::flyout_star_pill_inset,
+                                              -np::flyout_star_pill_inset);
+        painter.setPen(Qt::NoPen);
+        painter.setBrush(with_alpha(this->style.text_active, np::flyout_star_pill_alpha));
+        painter.drawRoundedRect(pill,
+                                np::flyout_star_pill_radius,
+                                np::flyout_star_pill_radius);
+      }
+
+      const QRectF star_box(star_hit.center().x() - np::flyout_star_size * 0.5,
+                            star_hit.center().y() - np::flyout_star_size * 0.5,
+                            np::flyout_star_size,
+                            np::flyout_star_size);
+      const QColor base_gold = this->favorite_accent.isValid()
+                                   ? this->favorite_accent
+                                   : QColor(np::favorite_color_r,
+                                            np::favorite_color_g,
+                                            np::favorite_color_b);
+      const QColor star_color = fav ? with_alpha(base_gold,
+                                                 star_hot ? np::flyout_star_hover_ink
+                                                 : active ? np::flyout_star_active_ink
+                                                          : np::flyout_star_rest_ink)
+                                    : (star_hot
+                                           ? with_alpha(base_gold,
+                                                        np::flyout_star_active_ink)
+                                           : with_alpha(this->style.text,
+                                                        np::flyout_star_outline_ink));
+      draw_favorite_star(painter, star_box, star_color, fav);
+    }
+
+    right_edge = star_hit.left() - np::flyout_star_right;
+  }
+
   // the glyph ahead of the name carries the category color held back, like
   // the rail's glyphs, and comes forward on the row under the pointer
-  const QColor accent = this->current_node ? this->current_node->accent
-                                           : this->style.text;
+  QColor accent = this->current_node ? this->current_node->accent : this->style.text;
+  if (!row.submenu && this->current_node)
+  {
+    const auto it = this->current_node->leaf_accents.find(row.label);
+    if (it != this->current_node->leaf_accents.end() && it->second.isValid())
+      accent = it->second;
+  }
   const qreal  pull = std::clamp<qreal>(this->style.accent_strength *
                                            (active ? 1.0 : np::flyout_rest_ink),
                                        0.0,
@@ -483,10 +574,18 @@ void PaletteFlyoutCard::paint_row(QPainter     &painter,
                         np::flyout_icon);
   // a row wears its node's icon or its sub-list's; failing that, the glyph
   // of its top-level category, as on the rail
-  const QString glyph_of = row.submenu
-                               ? row.submenu->category
-                               : (this->current_node ? this->current_node->category
-                                                     : QString());
+  QString glyph_of;
+  if (row.submenu)
+  {
+    glyph_of = row.submenu->category;
+  }
+  else if (this->current_node)
+  {
+    const auto it = this->current_node->leaf_categories.find(row.label);
+    glyph_of = (it != this->current_node->leaf_categories.end())
+                   ? it->second
+                   : this->current_node->category;
+  }
   draw_node_glyph(painter, icon_box, ink, row.icon, glyph_of);
 
   const QFontMetrics fm(this->font());
@@ -604,6 +703,19 @@ void PaletteFlyoutCard::paintEvent(QPaintEvent *)
     }
   }
 
+  if (this->rows.empty() && this->current_node &&
+      !this->current_node->empty_hint.isEmpty())
+  {
+    QFont hint_font = this->font();
+    if (hint_font.pointSizeF() > 0)
+      hint_font.setPointSizeF(hint_font.pointSizeF() * np::flyout_title_font);
+    painter.setFont(hint_font);
+    painter.setPen(with_alpha(this->style.text, np::flyout_empty_ink));
+    painter.drawText(lr.adjusted(pad + 6.0, pad, -(pad + 6.0), -pad),
+                     Qt::AlignCenter | Qt::TextWordWrap,
+                     this->current_node->empty_hint);
+  }
+
   for (size_t i = 0; i < this->rows.size(); ++i)
   {
     const Row  &r = this->rows[i];
@@ -688,11 +800,14 @@ void PaletteFlyoutCard::present(const std::shared_ptr<PaletteTreeNode> &node,
   }
 
   this->current_node = node;
+  this->last_anchor = anchor_global;
+  this->last_prefer_left = prefer_left;
   this->rebuild_rows();
 
   const QRect target = this->compute_geometry(anchor_global, prefer_left);
   this->open_state = true;
   this->active_row = -1;
+  this->star_hovered = false;
   this->highlight_alpha.set(0.0);
   this->scroll_y.set(0.0);
 
@@ -733,6 +848,85 @@ void PaletteFlyoutCard::present(const std::shared_ptr<PaletteTreeNode> &node,
 
   this->raise();
   this->update();
+}
+
+void PaletteFlyoutCard::refresh_node(const std::shared_ptr<PaletteTreeNode> &node)
+{
+  if (!node || !this->open_state)
+    return;
+
+  this->current_node = node;
+  this->rebuild_rows();
+
+  const QRect target = this->compute_geometry(this->last_anchor, this->last_prefer_left);
+  this->geom_from = target;
+  this->geom_to = target;
+  this->geom_t.set(1.0);
+  this->setGeometry(target);
+
+  const qreal clamped_scroll = std::clamp(this->scroll_y.value(),
+                                          0.0,
+                                          this->max_scroll());
+  this->scroll_y.set(clamped_scroll);
+
+  const QPointF cursor_pos(this->mapFromGlobal(QCursor::pos()));
+  const int     row = this->row_at_pos(cursor_pos);
+  this->set_active_row(row);
+
+  this->star_hovered = row >= 0 && row < static_cast<int>(this->rows.size()) &&
+                       !this->rows[size_t(row)].submenu &&
+                       !this->rows[size_t(row)].separator &&
+                       static_cast<bool>(this->on_toggle_favorite) &&
+                       this->star_hit_rect_for_row(row).contains(cursor_pos);
+
+  this->update();
+}
+
+void PaletteFlyoutCard::repaint_tree()
+{
+  this->update();
+  if (this->child)
+    this->child->repaint_tree();
+}
+
+void PaletteFlyoutCard::set_favorite_handlers(
+    std::function<bool(const QString &)> new_is_favorite,
+    std::function<void(const QString &)> new_on_toggle_favorite,
+    const QColor                        &new_favorite_accent)
+{
+  this->is_favorite = std::move(new_is_favorite);
+  this->on_toggle_favorite = std::move(new_on_toggle_favorite);
+  this->favorite_accent = new_favorite_accent;
+
+  if (this->child)
+    this->child->set_favorite_handlers(this->is_favorite,
+                                       this->on_toggle_favorite,
+                                       this->favorite_accent);
+  this->update();
+}
+
+QRectF PaletteFlyoutCard::star_hit_rect_in_row(const QRectF &row_rect) const
+{
+  return QRectF(row_rect.right() - np::flyout_star_right - np::flyout_star_hit_w,
+                row_rect.top(),
+                np::flyout_star_hit_w,
+                row_rect.height());
+}
+
+QRectF PaletteFlyoutCard::star_hit_rect_for_row(int row) const
+{
+  if (row < 0 || row >= static_cast<int>(this->rows.size()))
+    return QRectF();
+
+  const Row &r = this->rows[size_t(row)];
+  if (r.separator || r.submenu)
+    return QRectF();
+
+  const QRectF lr = this->list_rect();
+  const qreal  pad = this->padding();
+  const qreal  ry = lr.top() + r.y - this->scroll_y.value();
+  const QRectF row_rect(lr.left() + pad, ry, lr.width() - 2.0 * pad, r.h);
+  return this->star_hit_rect_in_row(row_rect);
 }
 
 void PaletteFlyoutCard::rebuild_rows()
@@ -815,6 +1009,8 @@ bool PaletteFlyoutCard::scrolls() const { return this->max_scroll() > 0.0; }
 
 void PaletteFlyoutCard::set_active_row(int row)
 {
+  if (row != this->active_row)
+    this->star_hovered = false;
   this->active_row = row;
   this->setCursor(row >= 0 ? Qt::PointingHandCursor : Qt::ArrowCursor);
 

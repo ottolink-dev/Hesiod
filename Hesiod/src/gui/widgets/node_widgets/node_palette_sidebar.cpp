@@ -96,10 +96,16 @@ NodePaletteSidebar::NodePaletteSidebar(
     const std::map<std::string, std::string> &inventory,
     const std::map<std::string, QColor>      &category_colors,
     const NodePalettePalette                 &style,
-    QWidget                                  *parent)
-    : QWidget(parent), category_colors(category_colors), style(style)
+    QWidget                                  *parent,
+    const std::vector<std::string>           &initial_favorites)
+    : QWidget(parent), inventory(inventory), category_colors(category_colors),
+      style(style)
 {
   live_sidebars().insert(this);
+
+  for (const std::string &node_type : initial_favorites)
+    if (!node_type.empty())
+      this->favorites.insert(node_type);
 
   auto *layout = new QVBoxLayout(this);
   layout->setSpacing(this->style.rail_padding); // margins: see set_style
@@ -174,6 +180,7 @@ NodePaletteSidebar::NodePaletteSidebar(
   layout->addStretch(1);
 
   this->setToolTip("Click a category for its nodes.\n"
+                   "Click the star on a node to add or remove it from Favorites.\n"
                    "Ctrl + click a node: replace the selected node\n"
                    "Shift + click a node: chain to the selected node");
 
@@ -205,6 +212,9 @@ QColor NodePaletteSidebar::accent_for(const QString &category) const
 
     return color;
   }
+
+  if (category == QString::fromLatin1(np::favorite_category))
+    return QColor(np::favorite_color_r, np::favorite_color_g, np::favorite_color_b);
 
   return derived_accent(category);
 }
@@ -276,29 +286,17 @@ void NodePaletteSidebar::build_rail(const std::map<std::string, std::string> &in
     return out;
   };
 
-  for (const auto &[category, tree] : roots)
+  auto add_rail_button = [&](const QString                   &category,
+                             const QColor                    &accent,
+                             std::shared_ptr<PaletteTreeNode> tree_node,
+                             std::vector<std::string>         types)
   {
-    const QColor accent = this->accent_for(category);
-
     auto *button = new CategoryRailButton(category, accent, this->style, this->rail);
     rail_layout->addWidget(button);
 
-    // collect every leaf under this category, for the tests and for the search
-    std::vector<std::string>              types;
-    std::function<void(const TreeNode &)> collect = [&](const TreeNode &node)
-    {
-      for (const QString &leaf : node.leaves)
-        types.push_back(leaf.toStdString());
-      for (const auto &[_, child] : node.children)
-        collect(child);
-    };
-    collect(tree);
-    std::sort(types.begin(), types.end());
-
     const int index = static_cast<int>(this->buttons.size());
-
     this->buttons.push_back(button);
-    this->trees.push_back(build_tree(category, category, category, tree, accent));
+    this->trees.push_back(std::move(tree_node));
     this->node_types.push_back(std::move(types));
 
     this->connect(button,
@@ -322,6 +320,38 @@ void NodePaletteSidebar::build_rail(const std::map<std::string, std::string> &in
                     if (this->open_index >= 0 && this->open_index != index)
                       this->open_category(index);
                   });
+  };
+
+  // --- Favorite category first, independent of inventory categorization
+  {
+    const QString fav_name = QString::fromLatin1(np::favorite_category);
+    add_rail_button(fav_name,
+                    this->accent_for(fav_name),
+                    std::make_shared<PaletteTreeNode>(),
+                    {});
+    this->rebuild_favorite_tree();
+  }
+
+  for (const auto &[category, tree] : roots)
+  {
+    const QColor accent = this->accent_for(category);
+
+    // collect every leaf under this category, for the tests and for the search
+    std::vector<std::string>              types;
+    std::function<void(const TreeNode &)> collect = [&](const TreeNode &node)
+    {
+      for (const QString &leaf : node.leaves)
+        types.push_back(leaf.toStdString());
+      for (const auto &[_, child] : node.children)
+        collect(child);
+    };
+    collect(tree);
+    std::sort(types.begin(), types.end());
+
+    add_rail_button(category,
+                    accent,
+                    build_tree(category, category, category, tree, accent),
+                    std::move(types));
   }
 
   rail_layout->addStretch(1);
@@ -683,6 +713,12 @@ void NodePaletteSidebar::open_category(int index)
         this->style,
         [this](const QString &node_type) { this->emit_for_type(node_type); },
         this->window());
+    this->flyout->set_favorite_handlers(
+        [this](const QString &node_type)
+        { return this->is_favorite(node_type.toStdString()); },
+        [this](const QString &node_type)
+        { this->toggle_favorite(node_type.toStdString()); },
+        this->accent_for(QString::fromLatin1(np::favorite_category)));
     // however the card closes, by a pick, a click elsewhere, Escape or on its
     // own, the rail follows it from this one place
     this->connect(this->flyout,
@@ -1114,6 +1150,107 @@ void NodePaletteSidebar::apply_visibility(double amount)
   this->visibility = std::clamp(amount, 0.0, 1.0);
   this->sync_overlay_bounds();
   this->update();
+}
+
+std::vector<std::string> NodePaletteSidebar::get_favorites() const
+{
+  return std::vector<std::string>(this->favorites.begin(), this->favorites.end());
+}
+
+bool NodePaletteSidebar::is_favorite(const std::string &node_type) const
+{
+  return this->favorites.contains(node_type);
+}
+
+void NodePaletteSidebar::rebuild_favorite_tree()
+{
+  if (this->trees.empty() || this->node_types.empty())
+    return;
+
+  const QString fav_name = QString::fromLatin1(np::favorite_category);
+  const QColor  fav_accent = this->accent_for(fav_name);
+
+  auto tree = std::make_shared<PaletteTreeNode>();
+  tree->title = fav_name;
+  tree->path = fav_name;
+  tree->category = fav_name;
+  tree->accent = fav_accent;
+  tree->empty_hint = "No favorites yet\nClick the star on any node";
+
+  std::vector<std::string> types;
+
+  for (const std::string &node_type : this->favorites)
+  {
+    const auto inv_it = this->inventory.find(node_type);
+    if (inv_it == this->inventory.end())
+      continue;
+
+    const QString qtype = QString::fromStdString(node_type);
+    tree->leaves.push_back(qtype);
+    types.push_back(node_type);
+
+    const QStringList parts = split_path(QString::fromStdString(inv_it->second));
+    if (!parts.isEmpty())
+    {
+      const QString orig_cat = parts.front();
+      tree->leaf_categories[qtype] = orig_cat;
+      tree->leaf_accents[qtype] = this->accent_for(orig_cat);
+    }
+  }
+
+  std::sort(tree->leaves.begin(), tree->leaves.end());
+  std::sort(types.begin(), types.end());
+
+  this->trees[0] = std::move(tree);
+  this->node_types[0] = std::move(types);
+}
+
+void NodePaletteSidebar::refresh_open_flyout()
+{
+  if (!this->flyout || !this->flyout->is_open())
+    return;
+
+  if (this->open_index == 0 && !this->trees.empty())
+    this->flyout->refresh_node(this->trees[0]);
+  else
+    this->flyout->repaint_tree();
+}
+
+void NodePaletteSidebar::set_all_favorites(const std::vector<std::string> &new_favorites)
+{
+  for (NodePaletteSidebar *sidebar : live_sidebars())
+    sidebar->set_favorites(new_favorites);
+}
+
+void NodePaletteSidebar::set_favorites(const std::vector<std::string> &new_favorites)
+{
+  std::set<std::string> next;
+  for (const std::string &node_type : new_favorites)
+    if (!node_type.empty())
+      next.insert(node_type);
+
+  if (next == this->favorites)
+    return;
+
+  this->favorites = std::move(next);
+  this->rebuild_favorite_tree();
+  this->refresh_open_flyout();
+}
+
+void NodePaletteSidebar::toggle_favorite(const std::string &node_type)
+{
+  if (node_type.empty())
+    return;
+
+  if (this->favorites.contains(node_type))
+    this->favorites.erase(node_type);
+  else
+    this->favorites.insert(node_type);
+
+  this->rebuild_favorite_tree();
+  this->refresh_open_flyout();
+
+  Q_EMIT this->favorites_changed(this->get_favorites());
 }
 
 } // namespace hesiod

@@ -39,8 +39,8 @@ void setup_ridge_accentuate_node(BaseNode &node)
 
   // attribute(s)
   node.set_current_category("Main Parameters");
-  add_float(node, A_STRENGTH, "Strength", 0.02f, 0.f, 0.1f);
-  add_float(node, A_RADIUS, "Radius", 0.05f, 0.f, 0.2f);
+  add_float(node, A_STRENGTH, "Strength", 0.1f, 0.f, 1.f);
+  add_float(node, A_RADIUS, "Radius", 0.f, 0.f, 0.2f);
   add_bool(node, A_REVERSE, "Reverse", false);
 
   setup_pre_process_mask_attributes(node);
@@ -77,13 +77,13 @@ void compute_ridge_accentuate_node(BaseNode &node)
       {p_out},
       [strength, ir, reverse](std::vector<const hmap::Array *> p_arrays_in,
                               std::vector<hmap::Array *>       p_arrays_out,
-                              const hmap::UvTile &)
+                              const hmap::UvTile              &tile)
       {
         const auto [pa_in, pa_mask] = unpack<2>(p_arrays_in);
         auto [pa_out]               = unpack<1>(p_arrays_out);
         *pa_out                     = *pa_in;
 
-        hmap::gpu::ridge_accentuate(*pa_out, pa_mask, strength, ir, reverse);
+        hmap::gpu::ridge_accentuate(*pa_out, pa_mask, strength, ir, reverse, tile);
       },
       node.cfg().cm_gpu);
 

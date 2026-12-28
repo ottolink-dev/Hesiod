@@ -21,6 +21,8 @@
 #include "hesiod/gui/motion/motion.hpp"
 #include "hesiod/gui/theme/oklch.hpp"
 #include "hesiod/gui/widgets/controls/control_tones.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_library_widget.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_palette/node_palette_style.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp"
 #include "hesiod/gui/widgets/rail/rail_style.hpp"
 #include "hesiod/gui/widgets/utils/gui_utils.hpp"
@@ -124,6 +126,53 @@ NodePalettePalette current_node_palette_palette()
   style.text = colors.text_secondary;
   style.text_active = colors.text_primary;
   return style;
+}
+
+QColor favorite_category_color()
+{
+  const auto &color_map = HSD_CTX.node_graph_palette.category_color_map;
+  const auto  it = color_map.find(node_palette::favorite_category);
+  if (it != color_map.end() && it->second.isValid())
+    return it->second;
+
+  return QColor(node_palette::favorite_color_r,
+                node_palette::favorite_color_g,
+                node_palette::favorite_color_b);
+}
+
+void apply_favorite_nodes(const std::vector<std::string> &favorites)
+{
+  auto &stored = HSD_CTX.app_settings.node_editor.favorite_nodes;
+  stored.clear();
+  stored.reserve(favorites.size());
+
+  for (const std::string &node_type : favorites)
+    if (!node_type.empty())
+      stored.push_back(node_type);
+
+  std::sort(stored.begin(), stored.end());
+  stored.erase(std::unique(stored.begin(), stored.end()), stored.end());
+
+  NodePaletteSidebar::set_all_favorites(stored);
+  NodeLibraryWidget::set_all_favorites(stored);
+
+  // persist now so favorites survive crashes and project switches
+  HSD_CTX.save_settings();
+}
+
+bool toggle_favorite_node(const std::string &node_type)
+{
+  if (node_type.empty())
+    return false;
+
+  const bool  is_fav = HSD_CTX.app_settings.node_editor.toggle_favorite_node(node_type);
+  const auto &stored = HSD_CTX.app_settings.node_editor.favorite_nodes;
+
+  NodePaletteSidebar::set_all_favorites(stored);
+  NodeLibraryWidget::set_all_favorites(stored);
+
+  HSD_CTX.save_settings();
+  return is_fav;
 }
 
 void add_qmenu_spacer(QMenu *menu, int height)

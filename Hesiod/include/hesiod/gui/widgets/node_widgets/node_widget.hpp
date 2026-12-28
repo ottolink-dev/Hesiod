@@ -77,6 +77,33 @@ public:
                    QWidget                  *parent = nullptr);
 };
 
+// RemapNodeWidget
+class RemapNodeWidget : public NodeWidget
+{
+public:
+  RemapNodeWidget(std::weak_ptr<BaseNode>   model,
+                  QPointer<GraphNodeWidget> p_gnw,
+                  const std::string        &msg = "",
+                  QWidget                  *parent = nullptr);
+
+  void  on_compute_finished() override;
+  QSize sizeHint() const override;
+
+  QString mode_text() const;
+  bool    is_inverse_badge_visible() const;
+  QString input_range_text() const;
+  QString output_range_text() const;
+
+private:
+  void update_display();
+
+  QWidget *info_widget = nullptr;
+  QLabel  *mode_badge = nullptr;
+  QLabel  *inverse_badge = nullptr;
+  QLabel  *input_label = nullptr;
+  QLabel  *output_label = nullptr;
+};
+
 // ThruNodeWidget
 class ThruNodeWidget : public NodeWidget
 {
