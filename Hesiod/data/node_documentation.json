@@ -4516,9 +4516,11 @@
                 "keys": [
                     "gradient1",
                     "reverse_colormap1",
+                    "normalize_input1",
                     "sat_percentile1",
                     "gradient2",
                     "reverse_colormap2",
+                    "normalize_input2",
                     "sat_percentile2",
                     "mix_method",
                     "sharpness"
@@ -4544,6 +4546,18 @@
                 "key": "mix_method",
                 "label": "Color Mix Method",
                 "type": "Enumeration"
+            },
+            "normalize_input1": {
+                "description": "Normalize and clip input 1 to [0, 1] before color mapping.",
+                "key": "normalize_input1",
+                "label": "Normalize Input",
+                "type": "Bool"
+            },
+            "normalize_input2": {
+                "description": "Normalize and clip input 2 to [0, 1] before color mapping.",
+                "key": "normalize_input2",
+                "label": "Normalize Input",
+                "type": "Bool"
             },
             "reverse_colormap1": {
                 "description": "Reverse the colormap 1 range.",
@@ -4613,7 +4627,9 @@
                     "gradient",
                     "reverse_colormap",
                     "reverse_alpha",
-                    "clamp_alpha"
+                    "clamp_alpha",
+                    "normalize_input",
+                    "normalize_alpha"
                 ],
                 "name": "main"
             }
@@ -4630,6 +4646,18 @@
                 "key": "gradient",
                 "label": "gradient",
                 "type": "Color gradient"
+            },
+            "normalize_alpha": {
+                "description": "Normalize and clip the input alpha map to [0, 1].",
+                "key": "normalize_alpha",
+                "label": "Normalize Alpha",
+                "type": "Bool"
+            },
+            "normalize_input": {
+                "description": "Normalize and clip the input values to [0, 1] before color mapping.",
+                "key": "normalize_input",
+                "label": "Normalize Input",
+                "type": "Bool"
             },
             "reverse_alpha": {
                 "description": "Reverse the input alpha map.",
