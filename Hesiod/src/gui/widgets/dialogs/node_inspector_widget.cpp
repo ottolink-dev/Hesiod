@@ -234,6 +234,22 @@ bool NodeInspectorModel::setData(const QModelIndex &index,
     }
   }
 
+  // refresh graphics node geometry so the updated comment renders immediately
+  if (ProjectUI *ui = HSD_APP->get_project_ui_ref())
+  {
+    if (GraphTabsWidget *tabs = ui->get_graph_tabs_widget_ref())
+    {
+      if (GraphWorkspaceWidget *gww = tabs->get_workspace_widget(item.graph_id))
+      {
+        if (GraphNodeWidget *gnw = gww->get_graph_node_widget())
+        {
+          if (auto *gfx = gnw->get_graphics_node_by_id(item.node_id))
+            gfx->refresh_geometry();
+        }
+      }
+    }
+  }
+
   // Mark project as changed
   if (HSD_CTX.project_model)
     HSD_CTX.project_model->on_has_changed();

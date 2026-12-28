@@ -74,6 +74,7 @@ void NodeInfoDialog::on_comment_text_changed()
     return;
 
   ptrs.node->set_comment(this->editor->toPlainText().toStdString());
+  ptrs.gfx->refresh_geometry();
 }
 
 void NodeInfoDialog::setup_connections()
