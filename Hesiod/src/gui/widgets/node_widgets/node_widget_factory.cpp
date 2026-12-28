@@ -40,8 +40,7 @@ void apply_node_status_icons(const std::string      &node_type,
 
   // --- WIP
 
-  static const std::vector<std::string> wip_nodes = {"AeolianErosion",
-                                                     "BasinUplift",
+  static const std::vector<std::string> wip_nodes = {"BasinUplift",
                                                      "CoastalErosionDiffusion",
                                                      "CraterField",
                                                      "HydraulicProcedural",
@@ -100,8 +99,7 @@ void apply_node_status_icons(const std::string      &node_type,
 
   // --- Expensive
 
-  static const std::vector<std::string> expensive_nodes = {"AeolianErosion",
-                                                           "ExportAsCubemap"};
+  static const std::vector<std::string> expensive_nodes = {"ExportAsCubemap"};
 
   const bool is_expensive = contains<std::string>(expensive_nodes, node_type);
 

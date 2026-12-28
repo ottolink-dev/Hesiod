@@ -141,7 +141,7 @@ std::map<std::string, std::string> get_node_inventory()
   std::map<std::string, std::string> node_inventory = {
       {"Abs", "Math/Base"},
       {"AbsSmooth", "Math/Base"},
-      {"AeolianErosion", "WIP"}, // "Erosion"
+      {"AeolianErosion", "Erosion"},
       {"AreaRemove", "Terrain Features/Morphology"},
       {"Badlands", "Primitive/Geological"},
       {"Band", "Primitive/Function"},
