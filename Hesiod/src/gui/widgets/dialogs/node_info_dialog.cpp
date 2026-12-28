@@ -75,6 +75,9 @@ void NodeInfoDialog::on_comment_text_changed()
 
   ptrs.node->set_comment(this->editor->toPlainText().toStdString());
   ptrs.gfx->refresh_geometry();
+
+  if (HSD_CTX.project_model)
+    HSD_CTX.project_model->on_has_changed();
 }
 
 void NodeInfoDialog::setup_connections()

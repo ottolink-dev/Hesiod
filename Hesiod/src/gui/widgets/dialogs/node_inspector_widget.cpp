@@ -235,19 +235,16 @@ bool NodeInspectorModel::setData(const QModelIndex &index,
   }
 
   // refresh graphics node geometry so the updated comment renders immediately
-  if (ProjectUI *ui = HSD_APP->get_project_ui_ref())
+  if (HSD_APP)
   {
-    if (GraphTabsWidget *tabs = ui->get_graph_tabs_widget_ref())
-    {
-      if (GraphWorkspaceWidget *gww = tabs->get_workspace_widget(item.graph_id))
-      {
-        if (GraphNodeWidget *gnw = gww->get_graph_node_widget())
-        {
-          if (auto *gfx = gnw->get_graphics_node_by_id(item.node_id))
-            gfx->refresh_geometry();
-        }
-      }
-    }
+    ProjectUI              *ui = HSD_APP->get_project_ui_ref();
+    GraphTabsWidget        *tabs = ui ? ui->get_graph_tabs_widget_ref() : nullptr;
+    GraphWorkspaceWidget   *gww = tabs ? tabs->get_workspace_widget(item.graph_id) : nullptr;
+    GraphNodeWidget        *gnw = gww ? gww->get_graph_node_widget() : nullptr;
+    gngui::GraphicsNode    *gfx = gnw ? gnw->get_graphics_node_by_id(item.node_id) : nullptr;
+
+    if (gfx)
+      gfx->refresh_geometry();
   }
 
   // Mark project as changed
