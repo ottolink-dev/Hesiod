@@ -30,7 +30,7 @@ FrameItem::FrameItem(const std::string &id, QPointF origin, QPointF size, float 
   this->setOpacity(0.7f);
   this->setZValue(0);
 
-  this->update_item_geometry();
+  this->update_item_geometry(/*emit_changed=*/false);
 }
 
 void FrameItem::get_frame_parameter(QPointF &origin_out,
@@ -70,7 +70,7 @@ void FrameItem::hoverMoveEvent(QGraphicsSceneHoverEvent *event)
 
 QVariant FrameItem::itemChange(GraphicsItemChange change, const QVariant &value)
 {
-  if (change == QGraphicsItem::ItemPositionChange)
+  if (change == QGraphicsItem::ItemPositionChange && !this->is_updating_geometry)
   {
     QPointF new_pos = value.toPointF();
     if (this->snap_enabled && !(QApplication::keyboardModifiers() & Qt::AltModifier))
@@ -79,13 +79,20 @@ QVariant FrameItem::itemChange(GraphicsItemChange change, const QVariant &value)
       new_pos.setX(std::round(new_pos.x() / snap) * snap);
       new_pos.setY(std::round(new_pos.y() / snap) * snap);
     }
-    this->origin = new_pos / COORD_SCALE;
-    Q_EMIT this->has_changed(this->id);
+
+    const QPointF new_origin = new_pos / COORD_SCALE;
+    if (new_origin != this->origin)
+    {
+      this->origin = new_origin;
+      Q_EMIT this->has_changed(this->id);
+    }
+
     return new_pos;
   }
   else if (change == QGraphicsItem::ItemSelectedHasChanged)
   {
-    this->setZValue(value.toBool() ? 10000.0 : static_cast<qreal>(this->z_depth));
+    this->update_z_value();
+    Q_EMIT this->selection_changed(this->id, value.toBool());
   }
 
   return QGraphicsRectItem::itemChange(change, value);
@@ -94,21 +101,32 @@ QVariant FrameItem::itemChange(GraphicsItemChange change, const QVariant &value)
 void FrameItem::set_is_hovered(bool hovered)
 {
   this->is_hovered = hovered;
-  this->setZValue(
-      hovered ? 10001.0
-              : (this->isSelected() ? 10000.0 : static_cast<qreal>(this->z_depth)));
+  this->update_z_value();
   this->update();
 }
 
 void FrameItem::set_locked(bool new_locked)
 {
   this->locked = new_locked;
-  this->setFlag(QGraphicsItem::ItemIsMovable, !new_locked);
+  this->is_resized = false;
+  this->is_rotated = false;
   this->setFlag(QGraphicsItem::ItemIsSelectable, !new_locked);
   this->setAcceptedMouseButtons(new_locked ? Qt::NoButton : Qt::AllButtons);
   this->setAcceptHoverEvents(!new_locked);
   if (new_locked)
     this->setSelected(false);
+  this->update_cursor_and_flags();
+  this->update();
+}
+
+void FrameItem::set_view_scale(qreal scale)
+{
+  const qreal clamped = std::max(1e-4, scale);
+  if (std::abs(clamped - this->view_scale) <= 1e-4 * this->view_scale)
+    return;
+
+  this->view_scale = clamped;
+  this->update_handle_rects(this->view_scale);
   this->update();
 }
 
@@ -133,6 +151,8 @@ void FrameItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
       new_angle = std::round(new_angle / 5.f) * 5.f;
 
     this->set_angle(new_angle);
+    event->accept();
+    return;
   }
   else if (this->is_resized && left_button)
   {
@@ -154,9 +174,22 @@ void FrameItem::mouseMoveEvent(QGraphicsSceneMouseEvent *event)
     new_size = QPointF(std::max(0.1, new_size.x()), std::max(0.1, new_size.y()));
 
     this->set_size(new_size);
+    event->accept();
+    return;
   }
 
   QGraphicsRectItem::mouseMoveEvent(event);
+}
+
+void FrameItem::mouseReleaseEvent(QGraphicsSceneMouseEvent *event)
+{
+  QGraphicsRectItem::mouseReleaseEvent(event);
+
+  if (this->is_rotated || this->is_resized)
+  {
+    this->set_is_rotated(this->rotation_rect.contains(event->pos()));
+    this->set_is_resized(this->resize_rect.contains(event->pos()));
+  }
 }
 
 QRectF FrameItem::boundingRect() const
@@ -179,7 +212,7 @@ void FrameItem::paint(QPainter                       *painter,
   Q_UNUSED(option);
   Q_UNUSED(widget);
 
-  QRect base_rect(0.f, 0.f, COORD_SCALE * this->size.x(), COORD_SCALE * this->size.y());
+  const QRectF base_rect = this->rect();
 
   // colors
   AppContext &ctx = HSD_CTX;
@@ -192,9 +225,9 @@ void FrameItem::paint(QPainter                       *painter,
   if (!this->pixmap.isNull())
   {
     painter->save();
-    painter->translate(0, this->rect().height());
+    painter->translate(0, base_rect.height());
     painter->scale(1.0, -1.0);
-    painter->drawPixmap(this->rect(), this->pixmap, this->pixmap.rect());
+    painter->drawPixmap(base_rect, this->pixmap, this->pixmap.rect());
     painter->restore();
   }
   else
@@ -211,34 +244,22 @@ void FrameItem::paint(QPainter                       *painter,
 
   // contour
   painter->setBrush(Qt::NoBrush);
-  painter->setPen(QPen(is_hovered ? QColor(220, 220, 220, 255) : color_border,
-                       (is_hovered ? 2.0 : 1.5) * inv_lod));
+  painter->setPen(QPen(this->is_hovered ? QColor(220, 220, 220, 255) : color_border,
+                       (this->is_hovered ? 2.0 : 1.5) * inv_lod));
   painter->drawRect(base_rect);
 
-  // screen-invariant handle geometry
-  const qreal   h_px = 12.0 * inv_lod;
-  const qreal   stem_px = 22.0 * inv_lod;
+  // rotation stem + circular knob (geometry kept in sync via update_handle_rects)
   const QPointF top_mid(0.5 * base_rect.width(), base_rect.height());
-  const QPointF rot_center(top_mid.x(), top_mid.y() + stem_px);
+  const QPointF rot_center = this->rotation_rect.center();
 
-  this->rotation_rect = QRectF(rot_center.x() - 0.5 * h_px,
-                               rot_center.y() - 0.5 * h_px,
-                               h_px,
-                               h_px);
-  this->resize_rect = QRectF(base_rect.width() - h_px,
-                             base_rect.height() - h_px,
-                             h_px,
-                             h_px);
-
-  // rotation stem + circular knob
-  painter->setPen(QPen(is_rotated ? color_hovered : color_border, 1.5 * inv_lod));
+  painter->setPen(QPen(this->is_rotated ? color_hovered : color_border, 1.5 * inv_lod));
   painter->drawLine(top_mid, rot_center);
-  painter->setBrush(is_rotated ? color_hovered : QColor(80, 160, 255, 220));
+  painter->setBrush(this->is_rotated ? color_hovered : QColor(80, 160, 255, 220));
   painter->drawEllipse(this->rotation_rect);
 
   // resize corner grip
-  painter->setPen(QPen(is_resized ? color_hovered : color_border, 1.5 * inv_lod));
-  painter->setBrush(is_resized ? color_hovered : QColor(255, 170, 60, 220));
+  painter->setPen(QPen(this->is_resized ? color_hovered : color_border, 1.5 * inv_lod));
+  painter->setBrush(this->is_resized ? color_hovered : QColor(255, 170, 60, 220));
   painter->drawRect(this->resize_rect);
 
   // screen-invariant label
@@ -263,6 +284,7 @@ void FrameItem::set_background_image(QImage new_image)
   if (new_image.isNull() || new_image.bits() == nullptr)
   {
     this->pixmap = QPixmap();
+    this->update();
     return;
   }
 
@@ -271,7 +293,7 @@ void FrameItem::set_background_image(QImage new_image)
   this->pixmap = QPixmap::fromImage(safe_image);
   this->pixmap = this->pixmap.transformed(QTransform().scale(1.f, -1.f));
   this->update();
-};
+}
 
 void FrameItem::set_geometry(QPointF new_origin, QPointF new_size, float new_angle)
 {
@@ -308,46 +330,79 @@ void FrameItem::set_size(QPointF new_size)
 void FrameItem::set_z_depth(int new_z_depth)
 {
   this->z_depth = new_z_depth;
-  this->setZValue(static_cast<qreal>(this->z_depth));
+  this->update_z_value();
   this->update();
 }
 
 void FrameItem::update_cursor_and_flags()
 {
-  if (is_resized)
+  if (this->locked)
   {
-    setFlag(QGraphicsItem::ItemIsMovable, false);
-    setCursor(Qt::SizeBDiagCursor);
+    this->setFlag(QGraphicsItem::ItemIsMovable, false);
+    this->setCursor(Qt::ArrowCursor);
   }
-  else if (is_rotated)
+  else if (this->is_resized)
   {
-    setFlag(QGraphicsItem::ItemIsMovable, false);
-    setCursor(Qt::CrossCursor);
+    this->setFlag(QGraphicsItem::ItemIsMovable, false);
+    this->setCursor(Qt::SizeBDiagCursor);
+  }
+  else if (this->is_rotated)
+  {
+    this->setFlag(QGraphicsItem::ItemIsMovable, false);
+    this->setCursor(Qt::CrossCursor);
   }
   else
   {
-    setFlag(QGraphicsItem::ItemIsMovable, true);
-    setCursor(Qt::ArrowCursor);
+    this->setFlag(QGraphicsItem::ItemIsMovable, true);
+    this->setCursor(Qt::ArrowCursor);
   }
 }
 
-void FrameItem::update_item_geometry()
+void FrameItem::update_handle_rects(qreal lod)
 {
-  this->setRect(0.f, 0.f, COORD_SCALE * this->size.x(), COORD_SCALE * this->size.y());
+  const qreal   inv_lod = 1.0 / std::max(1e-4, lod);
+  const qreal   h_px = 12.0 * inv_lod;
+  const qreal   stem_px = 22.0 * inv_lod;
+  const QRectF  base_rect = this->rect();
+  const QPointF top_mid(0.5 * base_rect.width(), base_rect.height());
+  const QPointF rot_center(top_mid.x(), top_mid.y() + stem_px);
+
+  const QRectF new_rot(rot_center.x() - 0.5 * h_px,
+                       rot_center.y() - 0.5 * h_px,
+                       h_px,
+                       h_px);
+  const QRectF new_res(base_rect.width() - h_px, base_rect.height() - h_px, h_px, h_px);
+
+  if (new_rot != this->rotation_rect)
+    this->prepareGeometryChange();
+
+  this->rotation_rect = new_rot;
+  this->resize_rect = new_res;
+}
+
+void FrameItem::update_item_geometry(bool emit_changed)
+{
+  this->is_updating_geometry = true;
+  this->setRect(0.0, 0.0, COORD_SCALE * this->size.x(), COORD_SCALE * this->size.y());
   this->setPos(COORD_SCALE * this->origin);
   this->setRotation(this->angle);
   this->setToolTip(QString::fromStdString(this->id));
-
-  // corners (warning, y-scale is reversed...)
-  this->rotation_rect = QRectF(this->rect().topRight() - QPointF(this->handle_size, 0.f),
-                               QSizeF(this->handle_size, this->handle_size));
-
-  this->resize_rect = QRectF(this->rect().bottomRight() -
-                                 QPointF(this->handle_size, this->handle_size),
-                             QSizeF(this->handle_size, this->handle_size));
+  this->update_handle_rects(this->view_scale);
+  this->is_updating_geometry = false;
 
   this->update();
-  Q_EMIT this->has_changed(this->id);
+
+  if (emit_changed)
+    Q_EMIT this->has_changed(this->id);
+}
+
+void FrameItem::update_z_value()
+{
+  const qreal z = this->is_hovered
+                      ? 10001.0
+                      : (this->isSelected() ? 10000.0
+                                            : static_cast<qreal>(this->z_depth));
+  this->setZValue(z);
 }
 
 } // namespace hesiod

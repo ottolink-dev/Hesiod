@@ -1,7 +1,10 @@
 /* Copyright (c) 2025 Otto Link. Distributed under the terms of the GNU General Public
    License. The full license is in the file LICENSE, distributed with this software. */
 #pragma once
+#include <map>
 #include <memory>
+#include <string>
+#include <vector>
 
 #include <QGraphicsRectItem>
 #include <QGraphicsView>
@@ -47,6 +50,7 @@ public:
 
   // --- Appearance ---
   void set_background_image(QImage new_image);
+  void set_view_scale(qreal scale);
 
   // --- Interaction state setters ---
   void set_is_resized(bool resized);
@@ -57,14 +61,16 @@ public:
   void set_locked(bool new_locked);
 
   // --- Layout/Geometry update ---
-  void update_item_geometry();
+  void update_item_geometry(bool emit_changed = true);
 
 signals:
   void has_changed(const std::string &id);
+  void selection_changed(const std::string &id, bool selected);
 
 protected:
   // --- Interaction overrides ---
   void mouseMoveEvent(QGraphicsSceneMouseEvent *event) override;
+  void mouseReleaseEvent(QGraphicsSceneMouseEvent *event) override;
   void hoverEnterEvent(QGraphicsSceneHoverEvent *event) override;
   void hoverLeaveEvent(QGraphicsSceneHoverEvent *event) override;
   void hoverMoveEvent(QGraphicsSceneHoverEvent *event) override;
@@ -74,6 +80,8 @@ protected:
 
 private:
   void update_cursor_and_flags();
+  void update_handle_rects(qreal lod);
+  void update_z_value();
 
   // --- Identity ---
   std::string id = "UNDEFINED";
@@ -86,18 +94,19 @@ private:
 
   // --- Visuals ---
   QPixmap pixmap;
+  qreal   view_scale = 1.0;
 
   // --- Interaction state ---
   bool is_hovered = false;
   bool is_rotated = false;
   bool is_resized = false;
+  bool is_updating_geometry = false;
   bool snap_enabled = true;
   bool locked = false;
 
   // --- Handles ---
   QRectF rotation_rect;
   QRectF resize_rect;
-  float  handle_size = 0.2f * COORD_SCALE;
 };
 
 // =====================================
@@ -114,9 +123,10 @@ public:
   void clear();
 
   // --- Frame management ---
-  void       add_frame(const std::string &id);
-  FrameItem *get_frame_ref(const std::string &id) { return frames.at(id); }
-  void       remove_frame(const std::string &id);
+  void                     add_frame(const std::string &id, int z_depth = -1);
+  FrameItem               *get_frame_ref(const std::string &id) const;
+  std::vector<std::string> get_selected_frame_ids() const;
+  void                     remove_frame(const std::string &id);
 
 public slots:
   void on_zoom_to_content();
@@ -127,6 +137,7 @@ public slots:
   void reset();
 
 signals:
+  void frame_selected(const std::string &id);
   void has_changed();
 
 protected:
@@ -137,9 +148,12 @@ protected:
   void wheelEvent(QWheelEvent *event) override;
 
 private:
+  void sync_frames_view_scale();
+
   std::weak_ptr<GraphManager>        p_graph_manager;
   std::map<std::string, FrameItem *> frames;
   bool                               snap_enabled = true;
+  bool                               is_syncing_selection = false;
 };
 
 } // namespace hesiod

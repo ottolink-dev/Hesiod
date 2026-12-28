@@ -300,8 +300,16 @@ void GraphNode::auto_bind_ports()
                 else
                   this->add_port<T>(gnode::PortType::OUT, slot_name);
               });
-          this->outputs.push_back({slot_name, output_node});
         }
+
+        auto it = std::find_if(this->outputs.begin(),
+                               this->outputs.end(),
+                               [&slot_name](const OutputBinding &b)
+                               { return b.name == slot_name; });
+        if (it != this->outputs.end())
+          it->node = output_node;
+        else
+          this->outputs.push_back({slot_name, output_node});
       }
     }
     else if (auto merge_node = std::dynamic_pointer_cast<TerrainMergeNode>(node_ptr))
@@ -311,6 +319,16 @@ void GraphNode::auto_bind_ports()
         const std::string slot_name = make_unique_label("merge_in_" +
                                                         std::to_string(slot + 1));
         active_inputs.insert(slot_name);
+
+        if (this->has_port(slot_name) &&
+            this->gnode::Node::get_data_type(this->get_port_index(slot_name)) !=
+                typeid(hmap::VirtualArray).name())
+        {
+          this->remove_port(slot_name);
+          std::erase_if(this->inputs,
+                        [&slot_name](const InputBinding &b)
+                        { return b.name == slot_name; });
+        }
 
         if (!this->has_port(slot_name))
           this->add_port<hmap::VirtualArray>(gnode::PortType::IN, slot_name);
@@ -529,27 +547,30 @@ void GraphNode::pull_inputs_from_parent()
                 p_dst->sync_overlap_buffers();
               }
 
-              Logger::log()->trace(
-                  "pull_inputs_from_parent[VA]: {} port={} p_src={} ({}, {}), "
-                  "src_frame=({},{}; {},{}; {}), dst_frame=({},{}; {},{}; {}), "
-                  "p_dst=({}, {})",
-                  this->get_id(),
-                  port_name,
-                  p_src ? "ok" : "null",
-                  p_src ? p_src->min(src_cfg->cm_cpu) : 0.f,
-                  p_src ? p_src->max(src_cfg->cm_cpu) : 0.f,
-                  src_frame ? src_frame->get_origin().x : 0.f,
-                  src_frame ? src_frame->get_origin().y : 0.f,
-                  src_frame ? src_frame->get_size().x : 0.f,
-                  src_frame ? src_frame->get_size().y : 0.f,
-                  src_frame ? src_frame->get_rotation_angle() : 0.f,
-                  dst_frame ? dst_frame->get_origin().x : 0.f,
-                  dst_frame ? dst_frame->get_origin().y : 0.f,
-                  dst_frame ? dst_frame->get_size().x : 0.f,
-                  dst_frame ? dst_frame->get_size().y : 0.f,
-                  dst_frame ? dst_frame->get_rotation_angle() : 0.f,
-                  p_dst->min(this->config->cm_cpu),
-                  p_dst->max(this->config->cm_cpu));
+              if (Logger::log()->should_log(spdlog::level::trace))
+              {
+                Logger::log()->trace(
+                    "pull_inputs_from_parent[VA]: {} port={} p_src={} ({}, {}), "
+                    "src_frame=({},{}; {},{}; {}), dst_frame=({},{}; {},{}; {}), "
+                    "p_dst=({}, {})",
+                    this->get_id(),
+                    port_name,
+                    p_src ? "ok" : "null",
+                    p_src ? p_src->min(src_cfg->cm_cpu) : 0.f,
+                    p_src ? p_src->max(src_cfg->cm_cpu) : 0.f,
+                    src_frame ? src_frame->get_origin().x : 0.f,
+                    src_frame ? src_frame->get_origin().y : 0.f,
+                    src_frame ? src_frame->get_size().x : 0.f,
+                    src_frame ? src_frame->get_size().y : 0.f,
+                    src_frame ? src_frame->get_rotation_angle() : 0.f,
+                    dst_frame ? dst_frame->get_origin().x : 0.f,
+                    dst_frame ? dst_frame->get_origin().y : 0.f,
+                    dst_frame ? dst_frame->get_size().x : 0.f,
+                    dst_frame ? dst_frame->get_size().y : 0.f,
+                    dst_frame ? dst_frame->get_rotation_angle() : 0.f,
+                    p_dst->min(this->config->cm_cpu),
+                    p_dst->max(this->config->cm_cpu));
+              }
             }
           }
         });
@@ -595,15 +616,18 @@ void GraphNode::push_outputs_to_parent()
                                     nullptr);
             if constexpr (std::is_same_v<T, hmap::VirtualArray>)
             {
-              Logger::log()->trace("push_outputs_to_parent[VA]: {} port={} p_src={} "
-                                   "({}, {}), p_dst=({}, {})",
-                                   this->get_id(),
-                                   port_name,
-                                   p_src ? "ok" : "null",
-                                   p_src ? p_src->min(this->config->cm_cpu) : 0.f,
-                                   p_src ? p_src->max(this->config->cm_cpu) : 0.f,
-                                   p_dst->min(this->config->cm_cpu),
-                                   p_dst->max(this->config->cm_cpu));
+              if (Logger::log()->should_log(spdlog::level::trace))
+              {
+                Logger::log()->trace("push_outputs_to_parent[VA]: {} port={} p_src={} "
+                                     "({}, {}), p_dst=({}, {})",
+                                     this->get_id(),
+                                     port_name,
+                                     p_src ? "ok" : "null",
+                                     p_src ? p_src->min(this->config->cm_cpu) : 0.f,
+                                     p_src ? p_src->max(this->config->cm_cpu) : 0.f,
+                                     p_dst->min(this->config->cm_cpu),
+                                     p_dst->max(this->config->cm_cpu));
+              }
             }
           }
         });
@@ -637,7 +661,7 @@ void GraphNode::handle_inner_update_finished()
     this->global_output_updated(this->get_id());
 }
 
-void GraphNode::change_config_values(const GraphConfig &new_config)
+void GraphNode::change_config_values(const GraphConfig &new_config, bool trigger_update)
 {
   Logger::log()->trace("GraphNode::change_config_values");
 
@@ -645,12 +669,50 @@ void GraphNode::change_config_values(const GraphConfig &new_config)
 
   *this->config = new_config;
 
+  // resize GraphNode's own external output ports to match the new configuration
+  for (int k = 0; k < this->get_nports(); ++k)
+  {
+    if (this->get_port_type(this->get_port_label(k)) != gnode::PortType::OUT)
+      continue;
+
+    const std::string type = this->gnode::Node::get_data_type(k);
+
+    if (type == typeid(hmap::VirtualArray).name())
+    {
+      if (auto *p_v = this->get_value_ref<hmap::VirtualArray>(k))
+      {
+        auto va = hmap::VirtualArray(this->config->shape,
+                                     this->config->tile_shape,
+                                     this->config->halo,
+                                     this->config->storage_mode);
+        p_v->copy_from(va, this->config->cm_cpu, false);
+      }
+    }
+    else if (type == typeid(hmap::VirtualTexture).name())
+    {
+      if (auto *p_v = this->get_value_ref<hmap::VirtualTexture>(k))
+        *p_v = hmap::VirtualTexture(this->config->shape,
+                                    this->config->tile_shape,
+                                    this->config->halo,
+                                    4,
+                                    this->config->storage_mode);
+    }
+    else if (type == typeid(hmap::Array).name())
+    {
+      if (auto *p_v = this->get_value_ref<hmap::Array>(k))
+        *p_v = hmap::Array(this->config->shape);
+    }
+  }
+
   for (auto &[id, p_node] : this->get_nodes())
     if (BaseNode *p_basenode = dynamic_cast<BaseNode *>(p_node.get()))
       p_basenode->propagate_config_change();
 
-  this->pull_inputs_from_parent();
-  this->update();
+  if (trigger_update)
+  {
+    this->pull_inputs_from_parent();
+    this->update();
+  }
 }
 
 GraphConfig *GraphNode::get_config_ref() { return this->config.get(); }
@@ -879,7 +941,7 @@ void GraphNode::remove_node(const std::string &id)
 
   gnode::Graph::remove_node(id);
 
-  if (node_type == "NodeIn" || node_type == "NodeOut")
+  if (node_type == "NodeIn" || node_type == "NodeOut" || node_type == "TerrainMerge")
     this->auto_bind_ports();
 }
 
@@ -901,9 +963,11 @@ std::string GraphNode::runtime_info_to_string(const char separator) const
   return result;
 }
 
-void GraphNode::reseed(bool backward)
+void GraphNode::reseed(bool backward, bool trigger_update)
 {
   Logger::log()->trace("GraphNode::reseed: {}", this->get_id());
+
+  this->stop_update();
 
   for (auto &[key, p_node] : this->nodes)
   {
@@ -911,7 +975,8 @@ void GraphNode::reseed(bool backward)
       dynamic_cast<BaseNode *>(p_node.get())->reseed(backward);
   }
 
-  this->update();
+  if (trigger_update)
+    this->update();
 }
 
 void GraphNode::stop_update()

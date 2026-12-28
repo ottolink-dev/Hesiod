@@ -71,10 +71,12 @@ public:
   std::function<void(bool held)>              update_held;
 
 private:
-  void on_graph_node_output_updated(const std::string &graph_id);
-  void on_update_progress(const std::string &node_id, float progress);
-  void on_update_failed(std::exception_ptr error);
   void advance_global_queue();
+  void enqueue_global_graphs(const std::vector<std::string> &graph_ids);
+  void on_graph_node_output_updated(const std::string &graph_id);
+  void on_update_failed(std::exception_ptr error);
+  void on_update_progress(const std::string &node_id, float progress);
+  void update_graphs(const std::vector<std::string> &order, bool cancel_existing);
 
   std::deque<std::string> pending_global_queue;
   std::string             active_global_graph_id;
