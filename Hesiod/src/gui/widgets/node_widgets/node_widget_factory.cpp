@@ -151,6 +151,10 @@ QWidget *node_widget_factory(const std::string        &node_type,
   {
     return new DebugNodeWidget(model, p_gnw, msg, parent);
   }
+  else if (node_type == "Remap")
+  {
+    return new RemapNodeWidget(model, p_gnw, msg, parent);
+  }
   else if (node_type == "Toggle")
   {
     return new ToggleNodeWidget(model, p_gnw, msg, parent);
