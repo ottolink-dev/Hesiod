@@ -18,6 +18,8 @@
 
 #include "nlohmann/json.hpp"
 
+#include "hesiod/model/biomes/virtual_biome_field.hpp"
+
 namespace hesiod
 {
 
@@ -37,6 +39,7 @@ struct NodeGraphColorPalette
       {typeid(hmap::RockField).name(), QColor(158, 158, 158, 255)},
       {typeid(hmap::VirtualArray).name(), QColor(248, 248, 242, 255)},
       {typeid(hmap::VirtualTexture).name(), QColor(189, 147, 249, 255)},
+      {typeid(VirtualBiomeField).name(), QColor(163, 190, 140, 255)},
       {typeid(hmap::Path).name(), QColor(255, 184, 108, 255)},
       {typeid(std::vector<float>).name(), QColor(98, 114, 164, 255)},
   };

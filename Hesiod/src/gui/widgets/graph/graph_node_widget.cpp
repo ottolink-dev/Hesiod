@@ -47,6 +47,7 @@
 #include "hesiod/logger.hpp"
 #include "hesiod/model/graph/graph_node.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
+#include "hesiod/model/nodes/biome_texture_node.hpp"
 #include "hesiod/model/nodes/legacy/legacy_converter.hpp"
 #include "hesiod/model/nodes/node_factory.hpp"
 #include "hesiod/model/nodes/node_in_node.hpp"
@@ -931,6 +932,14 @@ void GraphNodeWidget::on_new_graphics_node_request(const std::string &node_id,
   else if (auto *p_out = dynamic_cast<NodeOutNode *>(p_node))
   {
     p_out->ports_updated = [safe_proxy = QPointer(p_proxy)]()
+    {
+      if (safe_proxy)
+        Q_EMIT safe_proxy->ports_changed();
+    };
+  }
+  else if (auto *p_btex = dynamic_cast<BiomeTextureNode *>(p_node))
+  {
+    p_btex->ports_updated = [safe_proxy = QPointer(p_proxy)]()
     {
       if (safe_proxy)
         Q_EMIT safe_proxy->ports_changed();

@@ -14,6 +14,7 @@ namespace hesiod
 {
 
 // forward
+class BiomeLibraryWidget;
 class Project;
 class GraphManagerWidget;
 class GraphTabsWidget;
@@ -40,6 +41,7 @@ public:
   void setup_connections();
 
   QWidget                *get_widget();
+  BiomeLibraryWidget     *get_biome_library_widget_ref();
   GraphManagerWidget     *get_graph_manager_widget_ref();
   GraphTabsWidget        *get_graph_tabs_widget_ref();
   HeightmapperWidget     *get_heightmapper_widget_ref();
@@ -52,6 +54,7 @@ private:
   QPointer<qtd::TextureDownloader> texture_downloader;
   QPointer<HeightmapperWidget>     heightmapper_widget;
   QPointer<NodeInspectorWidget>    node_inspector_widget;
+  QPointer<BiomeLibraryWidget>     biome_library_widget;
 };
 
 } // namespace hesiod

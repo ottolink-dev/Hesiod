@@ -12,6 +12,8 @@ namespace hesiod
 {
 
 class BaseNode; // forward decl.
+class BiomeLutEditorWidget;
+class BiomeTextureEditorWidget;
 class ExportActionsWidget;
 class GraphNodeWidget;
 class PostProcessDock;
@@ -64,7 +66,9 @@ private:
   // it over with release_post_dock() deletes it on its own schedule
   QPointer<PostProcessDock> post_dock;
 
-  ExportActionsWidget *export_actions = nullptr; // export nodes only
+  ExportActionsWidget      *export_actions = nullptr;       // export nodes only
+  BiomeLutEditorWidget     *biome_lut_editor = nullptr;     // BiomeMap nodes only
+  BiomeTextureEditorWidget *biome_texture_editor = nullptr; // BiomeTexture nodes only
 };
 
 } // namespace hesiod

@@ -6,6 +6,7 @@
 #include <stdexcept>
 
 #include "hesiod/logger.hpp"
+#include "hesiod/model/nodes/biome_texture_node.hpp"
 #include "hesiod/model/nodes/node_factory.hpp"
 #include "hesiod/model/utils.hpp"
 
@@ -147,6 +148,10 @@ std::map<std::string, std::string> get_node_inventory()
       {"Band", "Primitive/Function"},
       {"BasaltField", "Primitive/Geological"},
       {"BasinUplift", "Erosion/Stratify"},
+      {"BiomeMap", "Biomes"},
+      {"BiomeMask", "Biomes"},
+      {"BiomeScalar", "Biomes"},
+      {"BiomeTexture", "Biomes"},
       {"Blend", "Operator/Blend"},
       {"Blend3", "Operator/Blend"},
       {"BlenderBridge", "Bridges"},
@@ -447,6 +452,14 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     sptr->finalize_attributes();
     return sptr;
   }
+  else if (node_type == "BiomeTexture")
+  {
+    auto sptr = std::make_shared<hesiod::BiomeTextureNode>(node_type, config);
+    setup_biome_texture_node(*sptr);
+    sptr->set_compute_fct(&compute_biome_texture_node);
+    sptr->finalize_attributes();
+    return sptr;
+  }
 
   // --- generic nodes
 
@@ -476,6 +489,9 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(Band, band);
     SETUP_NODE(BasaltField, basalt_field);
     SETUP_NODE(BasinUplift, basin_uplift);
+    SETUP_NODE(BiomeMap, biome_map);
+    SETUP_NODE(BiomeMask, biome_mask);
+    SETUP_NODE(BiomeScalar, biome_scalar);
     SETUP_NODE(Blend, blend);
     SETUP_NODE(Blend3, blend3);
     SETUP_NODE(BlendPoissonBf, blend_poisson_bf);
