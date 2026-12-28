@@ -12,10 +12,14 @@
 #include <QSignalSpy>
 #include <QTemporaryDir>
 #include <QTimer>
+#include <QTreeWidget>
 #include <QUrl>
 #include <QtTest>
 
 #include <opencv2/imgcodecs.hpp>
+
+#include "highmap/range.hpp"
+#include "highmap/virtual_array/virtual_array.hpp"
 
 #include "gnode/graph_worker.hpp"
 #include "gnodegui/style.hpp"
@@ -26,8 +30,13 @@
 #include "hesiod/gui/widgets/dialogs/node_inspector_widget.hpp"
 #include "hesiod/gui/widgets/graph/coord_frame_widget.hpp"
 #include "hesiod/gui/widgets/graph/graph_node_widget.hpp"
-#include "hesiod/model/graph_manager/graph_manager.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_attributes_widget.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_library_widget.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp"
+#include "hesiod/gui/widgets/node_widgets/node_widget.hpp"
+#include "hesiod/gui/widgets/utils/gui_utils.hpp"
 #include "hesiod/model/graph/graph_node.hpp"
+#include "hesiod/model/graph_manager/graph_manager.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
 #include "hesiod/model/nodes/node_factory.hpp"
 #include "hesiod/model/utils.hpp"
@@ -1043,17 +1052,14 @@ private Q_SLOTS:
                                  Qt::LeftButton,
                                  Qt::NoModifier);
       QApplication::sendEvent(widget.viewport(), &drag_enter);
-      QDropEvent event(widget_pos,
-                       Qt::CopyAction,
-                       &mime,
-                       Qt::LeftButton,
-                       Qt::NoModifier);
+      QDropEvent event(widget_pos, Qt::CopyAction, &mime, Qt::LeftButton, Qt::NoModifier);
       QApplication::sendEvent(widget.viewport(), &event);
     };
 
     // 1. Grayscale 1-channel PNG -> ImportHeightmap
-    const std::filesystem::path gray_path =
-        std::filesystem::path(tmp_dir.path().toStdString()) / "gray.png";
+    const std::filesystem::path gray_path = std::filesystem::path(
+                                                tmp_dir.path().toStdString()) /
+                                            "gray.png";
     cv::Mat gray_img(16, 16, CV_8UC1, cv::Scalar(128));
     QVERIFY(cv::imwrite(gray_path.string(), gray_img));
 
@@ -1068,8 +1074,9 @@ private Q_SLOTS:
     }
 
     // 2. RGB image with identical channels (R == G == B) -> ImportHeightmap
-    const std::filesystem::path rgb_gray_path =
-        std::filesystem::path(tmp_dir.path().toStdString()) / "rgb_gray.png";
+    const std::filesystem::path rgb_gray_path = std::filesystem::path(
+                                                    tmp_dir.path().toStdString()) /
+                                                "rgb_gray.png";
     cv::Mat rgb_gray_img(16, 16, CV_8UC3, cv::Scalar(64, 64, 64));
     QVERIFY(cv::imwrite(rgb_gray_path.string(), rgb_gray_img));
 
@@ -1088,8 +1095,9 @@ private Q_SLOTS:
     }
 
     // 3. Colored RGB image (R != G) -> ImportTexture
-    const std::filesystem::path color_path =
-        std::filesystem::path(tmp_dir.path().toStdString()) / "color.png";
+    const std::filesystem::path color_path = std::filesystem::path(
+                                                 tmp_dir.path().toStdString()) /
+                                             "color.png";
     cv::Mat color_img(16, 16, CV_8UC3, cv::Scalar(10, 120, 220));
     QVERIFY(cv::imwrite(color_path.string(), color_img));
 
@@ -1108,8 +1116,9 @@ private Q_SLOTS:
     }
 
     // 4. Valid .hsd file drop -> imports nodes
-    const std::filesystem::path hsd_path =
-        std::filesystem::path(tmp_dir.path().toStdString()) / "sample.hsd";
+    const std::filesystem::path hsd_path = std::filesystem::path(
+                                               tmp_dir.path().toStdString()) /
+                                           "sample.hsd";
     {
       nlohmann::json hsd_json;
       hsd_json["graph_manager"]["graph_nodes"]["graph_0"]["nodes"] = {
@@ -1119,8 +1128,8 @@ private Q_SLOTS:
            {"caption", "Constant"},
            {"scene_position.x", 1000.0},
            {"scene_position.y", 1000.0}}};
-      hsd_json["graph_tabs_widget"]["graph_node_widgets"]["graph_0"]["links"] =
-          nlohmann::json::array();
+      hsd_json["graph_tabs_widget"]["graph_node_widgets"]["graph_0"]
+              ["links"] = nlohmann::json::array();
       std::ofstream out(hsd_path);
       out << hsd_json.dump(2);
     }
@@ -1130,20 +1139,23 @@ private Q_SLOTS:
     QCOMPARE(f.graph->get_nodes().size(), size_t(4));
 
     // 5. Unsupported / corrupt / missing files -> gracefully ignored
-    const std::filesystem::path txt_path =
-        std::filesystem::path(tmp_dir.path().toStdString()) / "notes.txt";
+    const std::filesystem::path txt_path = std::filesystem::path(
+                                               tmp_dir.path().toStdString()) /
+                                           "notes.txt";
     {
       std::ofstream out(txt_path);
       out << "hello";
     }
-    const std::filesystem::path corrupt_png =
-        std::filesystem::path(tmp_dir.path().toStdString()) / "corrupt.png";
+    const std::filesystem::path corrupt_png = std::filesystem::path(
+                                                  tmp_dir.path().toStdString()) /
+                                              "corrupt.png";
     {
       std::ofstream out(corrupt_png);
       out << "not a png";
     }
-    const std::filesystem::path corrupt_hsd =
-        std::filesystem::path(tmp_dir.path().toStdString()) / "corrupt.hsd";
+    const std::filesystem::path corrupt_hsd = std::filesystem::path(
+                                                  tmp_dir.path().toStdString()) /
+                                              "corrupt.hsd";
     {
       std::ofstream out(corrupt_hsd);
       out << "{broken json";
@@ -1435,6 +1447,258 @@ private Q_SLOTS:
     widget.on_apply_changes();
     QCOMPARE(g1_updates, 0);
     QCOMPARE(g2_updates, 1);
+  }
+
+  void favorite_nodes_sync_and_persist()
+  {
+    qRegisterMetaType<std::string>("std::string");
+
+    // restore original favorites even if an assertion fails midway
+    const std::vector<std::string> original_favorites =
+        HSD_CTX.app_settings.node_editor.favorite_nodes;
+    struct RestoreFavorites
+    {
+      std::vector<std::string> saved;
+      ~RestoreFavorites() { apply_favorite_nodes(saved); }
+    } restore{original_favorites};
+
+    // start clean
+    apply_favorite_nodes({});
+    QVERIFY(HSD_CTX.app_settings.node_editor.favorite_nodes.empty());
+
+    const auto inventory = get_node_inventory();
+    QVERIFY(inventory.contains("Thru"));
+    QVERIFY(inventory.contains("Gain"));
+
+    NodeLibraryWidget  library;
+    NodePaletteSidebar palette(inventory,
+                               HSD_CTX.node_graph_palette.category_color_map,
+                               current_node_palette_palette(),
+                               nullptr,
+                               HSD_CTX.app_settings.node_editor.favorite_nodes);
+
+    auto *tree = library.findChild<QTreeWidget *>();
+    QVERIFY(tree != nullptr);
+    QVERIFY(tree->topLevelItemCount() > 1);
+    QTreeWidgetItem *fav_root = tree->topLevelItem(0);
+    QCOMPARE(fav_root->text(0), QString("Favorite"));
+    QCOMPARE(palette.category_names().front(), QString("Favorite"));
+
+    // empty Favorite hint item must not emit a node selection on double-click
+    QSignalSpy lib_spy(&library, &NodeLibraryWidget::node_type_selected);
+    QCOMPARE(fav_root->childCount(), 1);
+    Q_EMIT tree->itemDoubleClicked(fav_root->child(0), 0);
+    QCOMPARE(lib_spy.count(), 0);
+
+    // toggle favorite: syncs both NodeLibraryWidget and NodePaletteSidebar, and saves
+    QVERIFY(toggle_favorite_node("Thru"));
+    QVERIFY(toggle_favorite_node("Gain"));
+
+    QCOMPARE(fav_root->childCount(), 2);
+    QCOMPARE(fav_root->child(0)->text(0), QString("Gain"));
+    QCOMPARE(fav_root->child(1)->text(0), QString("Thru"));
+    QCOMPARE(palette.node_types_at(0), (std::vector<std::string>{"Gain", "Thru"}));
+
+    // double-clicking a favorited node in the tree emits node_type_selected
+    Q_EMIT tree->itemDoubleClicked(fav_root->child(1), 0);
+    QCOMPARE(lib_spy.count(), 1);
+    QCOMPARE(lib_spy.front().front().value<std::string>(), std::string("Thru"));
+
+    // filtering hides non-matching favorites and keeps matching ones
+    auto *search = library.findChild<QLineEdit *>();
+    QVERIFY(search != nullptr);
+    search->setText("Thru");
+    QVERIFY(!fav_root->isHidden());
+    QVERIFY(fav_root->child(0)->isHidden());
+    QVERIFY(!fav_root->child(1)->isHidden());
+    search->clear();
+
+    // persistence across sessions: reload settings from disk into a fresh AppContext
+    AppContext fresh_ctx;
+    fresh_ctx.load_settings();
+    QCOMPARE(fresh_ctx.app_settings.node_editor.favorite_nodes,
+             (std::vector<std::string>{"Gain", "Thru"}));
+
+    // removing one favorite updates both widgets and persists
+    QVERIFY(!toggle_favorite_node("Gain"));
+    QCOMPARE(fav_root->childCount(), 1);
+    QCOMPARE(fav_root->child(0)->text(0), QString("Thru"));
+    QCOMPARE(palette.node_types_at(0), (std::vector<std::string>{"Thru"}));
+
+    AppContext reloaded_ctx;
+    reloaded_ctx.load_settings();
+    QCOMPARE(reloaded_ctx.app_settings.node_editor.favorite_nodes,
+             (std::vector<std::string>{"Thru"}));
+
+    // clean up
+    apply_favorite_nodes({});
+  }
+
+  void remap_modes_and_inversion()
+  {
+    auto config = small_config();
+    auto graph = std::make_shared<GraphNode>("remap_test", config);
+
+    const std::string src_id = graph->add_node("Constant");
+    const std::string remap_id = graph->add_node("Remap");
+    graph->new_link(src_id, "output", remap_id, "input");
+
+    auto *src_node = graph->get_node_ref_by_id<BaseNode>(src_id);
+    auto *remap_node = graph->get_node_ref_by_id<BaseNode>(remap_id);
+    QVERIFY(src_node != nullptr);
+    QVERIFY(remap_node != nullptr);
+
+    // populate source output with a known ramp plus two outliers
+    hmap::Array input_arr(config->shape);
+    for (int j = 0; j < config->shape.y; ++j)
+      for (int i = 0; i < config->shape.x; ++i)
+        input_arr(i, j) = 10.f + static_cast<float>(i + j);
+
+    input_arr(0, 0) = -50.f;
+    input_arr(config->shape.x - 1, config->shape.y - 1) = 120.f;
+
+    auto *p_src_out = src_node->get_value_ref<hmap::VirtualArray>("output");
+    QVERIFY(p_src_out != nullptr);
+    p_src_out->from_array(input_arr, config->cm_cpu);
+
+    // 1. Standard linear remap to [0.2, 0.8]
+    remap_node->set_value<glm::vec2>("remap", {0.2f, 0.8f});
+    remap_node->set_value<bool>("inverse", false);
+    remap_node->set_value<bool>("clamp_and_normalize", false);
+    remap_node->compute();
+
+    auto *p_out = remap_node->get_value_ref<hmap::VirtualArray>("output");
+    QVERIFY(p_out != nullptr);
+    hmap::Array out_linear = p_out->to_array(config->cm_cpu);
+
+    QVERIFY(std::abs(out_linear(0, 0) - 0.2f) < 1e-4f);
+    QVERIFY(std::abs(out_linear(config->shape.x - 1, config->shape.y - 1) - 0.8f) <
+            1e-4f);
+    QVERIFY(out_linear.min() >= 0.2f - 1e-5f);
+    QVERIFY(out_linear.max() <= 0.8f + 1e-5f);
+
+    // 2. Inverted linear remap preserves target range [0.2, 0.8] and flips values
+    remap_node->set_value<bool>("inverse", true);
+    remap_node->compute();
+
+    hmap::Array out_inv = p_out->to_array(config->cm_cpu);
+    QVERIFY(std::abs(out_inv(0, 0) - 0.8f) < 1e-4f);
+    QVERIFY(std::abs(out_inv(config->shape.x - 1, config->shape.y - 1) - 0.2f) < 1e-4f);
+    for (int j = 0; j < config->shape.y; ++j)
+      for (int i = 0; i < config->shape.x; ++i)
+        QVERIFY(std::abs((out_linear(i, j) + out_inv(i, j)) - 1.0f) < 1e-4f);
+
+    // 3. Clamp & normalize (smooth transition) followed by min-max remap
+    remap_node->set_value<bool>("inverse", false);
+    remap_node->set_value<bool>("clamp_and_normalize", true);
+    remap_node->set_value<float>("multiplier", 1.5f);
+    remap_node->set_value<bool>("smooth_transition", true);
+    remap_node->compute();
+
+    hmap::Array out_cn = p_out->to_array(config->cm_cpu);
+
+    hmap::Array expected_cn = input_arr;
+    hmap::normalize_and_clip(expected_cn, 1.5f, true, true);
+    hmap::remap(expected_cn, 0.2f, 0.8f);
+
+    QVERIFY(std::abs(out_cn.min() - 0.2f) < 1e-4f);
+    QVERIFY(std::abs(out_cn.max() - 0.8f) < 1e-4f);
+    for (int j = 0; j < config->shape.y; ++j)
+      for (int i = 0; i < config->shape.x; ++i)
+        QVERIFY(std::abs(out_cn(i, j) - expected_cn(i, j)) < 1e-4f);
+
+    // 4. Clamp & normalize (hard transition + inverse before remap)
+    remap_node->set_value<bool>("smooth_transition", false);
+    remap_node->set_value<bool>("inverse", true);
+    remap_node->compute();
+
+    hmap::Array out_cn_inv = p_out->to_array(config->cm_cpu);
+
+    hmap::Array expected_cn_inv = input_arr;
+    hmap::normalize_and_clip(expected_cn_inv, 1.5f, false, true);
+    expected_cn_inv = expected_cn_inv.max() - expected_cn_inv;
+    hmap::remap(expected_cn_inv, 0.2f, 0.8f);
+
+    QVERIFY(std::abs(out_cn_inv.min() - 0.2f) < 1e-4f);
+    QVERIFY(std::abs(out_cn_inv.max() - 0.8f) < 1e-4f);
+    for (int j = 0; j < config->shape.y; ++j)
+      for (int i = 0; i < config->shape.x; ++i)
+        QVERIFY(std::abs(out_cn_inv(i, j) - expected_cn_inv(i, j)) < 1e-4f);
+
+    // 5. Even without outliers (large multiplier), remap ensures full target range
+    hmap::Array ramp_arr(config->shape);
+    for (int j = 0; j < config->shape.y; ++j)
+      for (int i = 0; i < config->shape.x; ++i)
+        ramp_arr(i, j) = 10.f + static_cast<float>(i + j);
+
+    p_src_out->from_array(ramp_arr, config->cm_cpu);
+    remap_node->set_value<bool>("inverse", false);
+    remap_node->set_value<bool>("clamp_and_normalize", true);
+    remap_node->set_value<float>("multiplier", 4.0f);
+    remap_node->set_value<bool>("smooth_transition", true);
+    remap_node->compute();
+
+    hmap::Array out_ramp_cn = p_out->to_array(config->cm_cpu);
+    QVERIFY(std::abs(out_ramp_cn.min() - 0.2f) < 1e-4f);
+    QVERIFY(std::abs(out_ramp_cn.max() - 0.8f) < 1e-4f);
+  }
+
+  void remap_widgets_display_mode_and_ranges()
+  {
+    auto            config = small_config();
+    auto            graph = std::make_shared<GraphNode>("remap_ui_test", config);
+    GraphNodeWidget gnw(graph);
+
+    const std::string src_id = graph->add_node("Constant");
+    const std::string remap_id = graph->add_node("Remap");
+
+    auto *src_node = graph->get_node_ref_by_id<BaseNode>(src_id);
+    auto *remap_node = graph->get_node_ref_by_id<BaseNode>(remap_id);
+    QVERIFY(src_node != nullptr);
+    QVERIFY(remap_node != nullptr);
+
+    // Create node body widget through the factory
+    QWidget *raw_widget = node_widget_factory("Remap", remap_node->get_shared(), &gnw);
+    auto    *body_widget = dynamic_cast<RemapNodeWidget *>(raw_widget);
+    QVERIFY(body_widget != nullptr);
+    std::unique_ptr<QWidget> body_owner(raw_widget);
+
+    QVERIFY(body_widget->sizeHint().height() >
+            HSD_CTX.app_settings.node_editor.preview_h);
+    QCOMPARE(body_widget->mode_text(), QString("REMAP"));
+    QVERIFY(!body_widget->is_inverse_badge_visible());
+    QVERIFY(body_widget->input_range_text().contains("—"));
+    QVERIFY(body_widget->output_range_text().contains("—"));
+
+    // Connect input with known range [2.0, 6.0] and compute in linear remap [0.0, 1.0]
+    graph->new_link(src_id, "output", remap_id, "input");
+    hmap::Array input_arr(config->shape);
+    for (int j = 0; j < config->shape.y; ++j)
+      for (int i = 0; i < config->shape.x; ++i)
+        input_arr(i, j) = 2.f + 4.f * static_cast<float>(i) /
+                                    static_cast<float>(config->shape.x - 1);
+
+    src_node->get_value_ref<hmap::VirtualArray>("output")->from_array(input_arr,
+                                                                      config->cm_cpu);
+    remap_node->set_value<glm::vec2>("remap", {0.f, 1.f});
+    remap_node->compute();
+
+    body_widget->on_compute_finished();
+
+    QCOMPARE(body_widget->input_range_text(), QString("In  [2.00, 6.00]"));
+    QCOMPARE(body_widget->output_range_text(), QString("Out [0.00, 1.00]"));
+
+    // Switch to Clamp & Normalize + Inverse and target range [-0.5, 0.5]
+    remap_node->set_value<glm::vec2>("remap", {-0.5f, 0.5f});
+    remap_node->set_value<bool>("clamp_and_normalize", true);
+    remap_node->set_value<bool>("inverse", true);
+    remap_node->set_value<float>("multiplier", 2.0f);
+    remap_node->compute();
+
+    body_widget->on_compute_finished();
+
+    QCOMPARE(body_widget->mode_text(), QString("CLAMP+NORM"));
+    QVERIFY(body_widget->is_inverse_badge_visible());
   }
 };
 

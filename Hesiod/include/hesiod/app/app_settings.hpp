@@ -171,6 +171,12 @@ struct AppSettings
     bool  show_compute_time = true;  // on each node, see Style::Node
     bool  show_build_border = false; // around the editor while it updates
     float port_radius = 7.f;
+    std::vector<std::string> favorite_nodes = {};
+
+    bool is_favorite_node(const std::string &node_type) const;
+    bool add_favorite_node(const std::string &node_type);
+    bool remove_favorite_node(const std::string &node_type);
+    bool toggle_favorite_node(const std::string &node_type);
   } node_editor;
 
   struct Viewer

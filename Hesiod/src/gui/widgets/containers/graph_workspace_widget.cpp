@@ -188,7 +188,9 @@ void GraphWorkspaceWidget::setup_layout()
     this->node_palette_sidebar = new NodePaletteSidebar(
         get_node_inventory(),
         HSD_CTX.node_graph_palette.category_color_map,
-        current_node_palette_palette());
+        current_node_palette_palette(),
+        nullptr,
+        HSD_CTX.app_settings.node_editor.favorite_nodes);
     this->node_palette_sidebar->set_compact(
         HSD_CTX.app_settings.node_editor.node_library_compact,
         false);
@@ -202,6 +204,13 @@ void GraphWorkspaceWidget::setup_layout()
                     HSD_CTX.app_settings.node_editor.node_library_compact = state;
                     NodePaletteSidebar::set_all_compact(state);
                   });
+
+    // favoriting a node in one graph's rail updates every tab and persists
+    this->connect(this->node_palette_sidebar,
+                  &NodePaletteSidebar::favorites_changed,
+                  this,
+                  [](const std::vector<std::string> &favorites)
+                  { apply_favorite_nodes(favorites); });
   }
   else
   {

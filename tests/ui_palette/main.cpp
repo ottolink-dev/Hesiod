@@ -32,20 +32,21 @@
 #include <QGridLayout>
 #include <QPushButton>
 
+#include "hesiod/app/app_settings.hpp"
 #include "hesiod/app/ui_scale.hpp"
 #include "hesiod/gui/widgets/controls/control_tones.hpp"
+#include "hesiod/gui/widgets/dialogs/scrollable_dialog.hpp"
 #include "hesiod/gui/widgets/dialogs/start_screen/brand_mark.hpp"
-#include "hesiod/gui/widgets/shell/focus_navigator.hpp"
-#include "hesiod/gui/widgets/viewers/viewport/sun_dome.hpp"
-#include "hesiod/gui/widgets/viewers/viewport/viewport_style.hpp"
-#include "hesiod/gui/widgets/utils/fractional_repaint_filter.hpp"
-#include "hesiod/gui/widgets/utils/gui_utils.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_icons.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/category_glyph.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_flyout_card.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette/palette_tree_node.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_palette_sidebar.hpp"
-#include "hesiod/gui/widgets/dialogs/scrollable_dialog.hpp"
+#include "hesiod/gui/widgets/shell/focus_navigator.hpp"
+#include "hesiod/gui/widgets/utils/fractional_repaint_filter.hpp"
+#include "hesiod/gui/widgets/utils/gui_utils.hpp"
+#include "hesiod/gui/widgets/viewers/viewport/sun_dome.hpp"
+#include "hesiod/gui/widgets/viewers/viewport/viewport_style.hpp"
 #include "hesiod/model/nodes/node_factory.hpp"
 
 using namespace hesiod;
@@ -488,13 +489,15 @@ void test_category_completeness()
     expected.insert(QString::fromStdString(path).split('/').front());
 
   const QStringList names = sidebar.category_names();
-  check(names.size() == static_cast<int>(expected.size()),
-        "one rail button per top-level category");
+  check(!names.isEmpty() && names.front() == "Favorite",
+        "Favorite is displayed first in the category rail");
+  check(names.size() == static_cast<int>(expected.size()) + 1,
+        "one rail button for Favorite plus one per top-level category");
 
   bool all_named = true;
-  for (const QString &name : names)
-    all_named &= expected.count(name) > 0;
-  check(all_named, "every rail button names a real category");
+  for (int i = 1; i < names.size(); ++i)
+    all_named &= expected.count(names.at(i)) > 0;
+  check(all_named, "every non-Favorite rail button names a real category");
 
   // no node may be unreachable: that is the failure mode of a hand-written menu
   const std::vector<std::string> reachable = sidebar.all_node_types();
@@ -507,9 +510,9 @@ void test_category_completeness()
                           reachable.end();
   check(every_node_present, "no node type is missing from the flyouts");
 
-  // and the cards' trees hold those nodes, not just the bookkeeping vectors
+  // and the non-Favorite cards' trees hold those nodes, not just the bookkeeping vectors
   int leaves = 0;
-  for (int i = 0; i < sidebar.category_count(); ++i)
+  for (int i = 1; i < sidebar.category_count(); ++i)
     leaves += count_leaves(sidebar.tree_at(i));
   check(leaves == static_cast<int>(inventory.size()),
         "the flyout cards list exactly the inventory's nodes");
@@ -649,13 +652,17 @@ void test_flyout_geometry()
 
   const QRect available = QApplication::primaryScreen()->availableGeometry();
 
-  sidebar.open_category(0);
+  const int primitive = sidebar.category_names().indexOf("Primitive");
+  check(primitive > 0, "Primitive sits after Favorite in the rail");
+  sidebar.open_category(primitive);
   QApplication::processEvents();
 
   PaletteFlyoutCard *card = sidebar.flyout_card();
   check(card != nullptr && card->isVisible(), "the flyout opened");
-  check(sidebar.open_category_index() == 0, "the rail knows which flyout is open");
-  check(sidebar.button_at(0)->is_open(), "the open category is marked on the rail");
+  check(sidebar.open_category_index() == primitive,
+        "the rail knows which flyout is open");
+  check(sidebar.button_at(primitive)->is_open(),
+        "the open category is marked on the rail");
   if (!card)
     return;
 
@@ -673,7 +680,8 @@ void test_flyout_geometry()
   QApplication::processEvents();
   check(!card->is_open(), "closing the flyout closes its card");
   check(sidebar.open_category_index() == -1, "the rail forgets the closed flyout");
-  check(!sidebar.button_at(0)->is_open(), "the rail button returns to its resting state");
+  check(!sidebar.button_at(primitive)->is_open(),
+        "the rail button returns to its resting state");
 
   // the rail itself has to stay reachable in a short panel
   auto *scroll = sidebar.findChild<QScrollArea *>();
@@ -702,11 +710,11 @@ void test_flyout_close_paths()
   sidebar.show();
   QApplication::processEvents();
 
-  sidebar.open_category(0);
+  sidebar.open_category(1);
   QApplication::processEvents();
 
   PaletteFlyoutCard  *card = sidebar.flyout_card();
-  CategoryRailButton *button = sidebar.button_at(0);
+  CategoryRailButton *button = sidebar.button_at(1);
   check(card != nullptr && card->is_open(), "the flyout opened");
   if (!card || !button)
     return;
@@ -714,7 +722,7 @@ void test_flyout_close_paths()
   QTest::mouseClick(card, Qt::RightButton, Qt::NoModifier, card->rect().center());
   QApplication::processEvents();
   check(card->is_open(), "a right-click inside the card keeps it open");
-  check(sidebar.open_category_index() == 0 && button->is_open(),
+  check(sidebar.open_category_index() == 1 && button->is_open(),
         "after a right-click inside the card the rail still marks its category");
 
   // the card closing on its own, not through the library
@@ -724,16 +732,16 @@ void test_flyout_close_paths()
         "the card closing on its own clears the open category");
   check(!button->is_open(), "the card closing on its own lets the rail button rest");
 
-  sidebar.open_category(0);
+  sidebar.open_category(1);
   QApplication::processEvents();
   QTest::keyClick(&sidebar, Qt::Key_Escape);
   QApplication::processEvents();
   check(!card->is_open() && !button->is_open() && sidebar.open_category_index() == -1,
         "Escape closes the card and clears the rail");
 
-  sidebar.open_category(0);
+  sidebar.open_category(1);
   QApplication::processEvents();
-  const std::vector<std::string> types = sidebar.node_types_at(0);
+  const std::vector<std::string> types = sidebar.node_types_at(1);
   if (!types.empty())
     card->pick(QString::fromStdString(types.front()));
   QApplication::processEvents();
@@ -1459,6 +1467,190 @@ void test_menu_repainting()
   qApp->removeEventFilter(&filter);
 }
 
+void test_favorite_category()
+{
+  section("sidebar: Favorite category");
+
+  NodePalettePalette style;
+  style.animations = false;
+
+  const auto         inventory = sample_inventory();
+  NodePaletteSidebar sidebar(inventory, sample_colors(), style);
+  sidebar.resize(240, 600);
+  sidebar.show();
+  QApplication::processEvents();
+
+  check(has_node_icon("Favorite/"), "Favorite/ has a dedicated category icon");
+  check(sidebar.category_names().front() == "Favorite",
+        "Favorite is the first category in the rail");
+  check(sidebar.node_types_at(0).empty(), "Favorite starts empty");
+
+  // opening empty Favorite shows an empty state and handles keys without crashing
+  sidebar.open_category(0);
+  QApplication::processEvents();
+  PaletteFlyoutCard *card = sidebar.flyout_card();
+  check(card != nullptr && card->is_open(), "empty Favorite flyout opens cleanly");
+  if (card)
+  {
+    check(card->node() && !card->node()->empty_hint.isEmpty(),
+          "empty Favorite flyout carries an empty-state hint");
+    check(!card->key(Qt::Key_Return), "Return on empty Favorite does not pick anything");
+    card->key(Qt::Key_Down);
+    card->key(Qt::Key_Up);
+  }
+  sidebar.close_flyout();
+
+  // star click inside an original category adds to Favorite without creating the node
+  QSignalSpy pick_spy(&sidebar, &NodePaletteSidebar::node_type_selected);
+  QSignalSpy fav_spy(&sidebar, &NodePaletteSidebar::favorites_changed);
+
+  const int bridges = sidebar.category_names().indexOf("Bridges");
+  check(bridges > 0, "Bridges category exists after Favorite");
+  sidebar.open_category(bridges);
+  QApplication::processEvents();
+  card = sidebar.flyout_card();
+  check(card != nullptr && card->is_open(), "Bridges flyout opened");
+  if (card)
+  {
+    const QRectF star_rect = card->star_hit_rect_for_row(0);
+    check(!star_rect.isEmpty(), "leaf row exposes a star click target");
+    QTest::mouseClick(card, Qt::LeftButton, Qt::NoModifier, star_rect.center().toPoint());
+    QApplication::processEvents();
+
+    check(sidebar.is_favorite("BlenderBridge"),
+          "clicking the star adds the node to Favorites");
+    check(pick_spy.count() == 0, "clicking the star does not emit node_type_selected");
+    check(card->is_open(), "clicking the star keeps the flyout open");
+    check(fav_spy.count() == 1, "toggling a favorite emits favorites_changed");
+  }
+
+  // also favorite nodes from nested categories and verify original categories remain
+  // intact
+  sidebar.toggle_favorite("Thermal");
+  sidebar.toggle_favorite("Clamp");
+  check(sidebar.node_types_at(0) ==
+            (std::vector<std::string>{"BlenderBridge", "Clamp", "Thermal"}),
+        "Favorite lists favorited nodes sorted alphabetically regardless of original "
+        "category");
+
+  const int erosion = sidebar.category_names().indexOf("Erosion");
+  const int filter = sidebar.category_names().indexOf("Filter");
+  check(find_leaf(sidebar.tree_at(erosion), "Thermal"),
+        "Thermal remains in its original Erosion category");
+  check(find_leaf(sidebar.tree_at(filter), "Clamp"),
+        "Clamp remains in its original Filter category");
+  check(sidebar.all_node_types().size() == inventory.size(),
+        "all_node_types stays deduplicated when favorites are set");
+
+  // picking from Favorite creates the node and closes the flyout
+  sidebar.open_category(0);
+  QApplication::processEvents();
+  card = sidebar.flyout_card();
+  if (card)
+  {
+    card->pick("Thermal");
+    check(pick_spy.count() == 1 &&
+              pick_spy.front().front().value<std::string>() == "Thermal",
+          "picking a node from Favorite creates that node");
+    check(!card->is_open(), "picking from Favorite closes the flyout");
+  }
+
+  // removing a favorite directly from the open Favorite flyout updates in place
+  sidebar.open_category(0);
+  QApplication::processEvents();
+  card = sidebar.flyout_card();
+  if (card)
+  {
+    const QRectF first_star = card->star_hit_rect_for_row(0); // BlenderBridge
+    QTest::mouseClick(card,
+                      Qt::LeftButton,
+                      Qt::NoModifier,
+                      first_star.center().toPoint());
+    QApplication::processEvents();
+
+    check(!sidebar.is_favorite("BlenderBridge"),
+          "clicking the star inside Favorite removes the node");
+    check(card->is_open(), "removing a favorite keeps the Favorite flyout open");
+    check(sidebar.node_types_at(0) == (std::vector<std::string>{"Clamp", "Thermal"}),
+          "Favorite list updates immediately after removal");
+    check(find_leaf(sidebar.tree_at(bridges), "BlenderBridge"),
+          "unfavorited node stays accessible in its original category");
+  }
+  sidebar.close_flyout();
+
+  // multi-sidebar sync: set_all_favorites updates peers without re-emitting
+  // favorites_changed
+  NodePaletteSidebar peer(inventory, sample_colors(), style);
+  QSignalSpy         peer_spy(&peer, &NodePaletteSidebar::favorites_changed);
+  NodePaletteSidebar::set_all_favorites({"Thermal", "UnknownLegacyNode"});
+  check(peer.node_types_at(0) == (std::vector<std::string>{"Thermal"}),
+        "set_all_favorites syncs peer sidebars and ignores unknown node types in UI");
+  check(peer.get_favorites() ==
+            (std::vector<std::string>{"Thermal", "UnknownLegacyNode"}),
+        "unknown persisted favorites are preserved in storage order without loss");
+  check(peer_spy.count() == 0,
+        "set_all_favorites does not re-emit favorites_changed (no feedback loop)");
+
+  sidebar.hide();
+}
+
+void test_favorite_settings_persistence()
+{
+  section("settings: favorite nodes persistence");
+
+  AppSettings settings;
+  check(settings.node_editor.favorite_nodes.empty(), "favorites default to empty");
+  check(settings.node_editor.add_favorite_node("Thermal"),
+        "adding a favorite returns true");
+  check(!settings.node_editor.add_favorite_node("Thermal"),
+        "adding a duplicate favorite is a no-op");
+  check(!settings.node_editor.add_favorite_node(""), "empty node name is ignored");
+  check(settings.node_editor.add_favorite_node("Abs"),
+        "adding another favorite keeps sorted");
+  check(settings.node_editor.favorite_nodes ==
+            (std::vector<std::string>{"Abs", "Thermal"}),
+        "favorite_nodes stays sorted");
+  check(settings.node_editor.is_favorite_node("Thermal"), "is_favorite_node finds entry");
+
+  // round-trip through JSON
+  const nlohmann::json saved = settings.json_to();
+  AppSettings          reloaded;
+  reloaded.json_from(saved);
+  check(reloaded.node_editor.favorite_nodes == settings.node_editor.favorite_nodes,
+        "favorite_nodes round-trips through AppSettings JSON");
+
+  // toggle removes then re-adds
+  check(!reloaded.node_editor.toggle_favorite_node("Thermal"),
+        "toggle removes an existing favorite");
+  check(!reloaded.node_editor.is_favorite_node("Thermal"), "removed favorite is absent");
+  check(reloaded.node_editor.toggle_favorite_node("Thermal"),
+        "toggle re-adds a removed favorite");
+
+  // malformed JSON degrades safely instead of throwing
+  AppSettings malformed;
+  malformed.node_editor.favorite_nodes = {"KeepMe"};
+  nlohmann::json bad = saved;
+  bad["node_editor.favorite_nodes"] = 42;
+  malformed.json_from(bad);
+  check(malformed.node_editor.favorite_nodes.empty(),
+        "non-array favorite_nodes resets cleanly without throwing");
+
+  nlohmann::json mixed = saved;
+  mixed["node_editor.favorite_nodes"] = nlohmann::json::array(
+      {"Thermal", 123, "", "Abs", "Thermal", nullptr});
+  malformed.json_from(mixed);
+  check(malformed.node_editor.favorite_nodes ==
+            (std::vector<std::string>{"Abs", "Thermal"}),
+        "malformed entries and duplicates are filtered and sorted on load");
+
+  // older config without the key loads cleanly as empty
+  nlohmann::json legacy = saved;
+  legacy.erase("node_editor.favorite_nodes");
+  malformed.json_from(legacy);
+  check(malformed.node_editor.favorite_nodes.empty(),
+        "missing favorite_nodes key in legacy config clears to empty cleanly");
+}
+
 int main(int argc, char *argv[])
 {
   // Startup resolves the portable config before Qt has an application object.
@@ -1472,6 +1664,7 @@ int main(int argc, char *argv[])
 
   // the sidebar's activation signals carry std::string, like the library tree's
   qRegisterMetaType<std::string>("std::string");
+  qRegisterMetaType<std::vector<std::string>>("std::vector<std::string>");
 
   test_scale_sanitizing();
   test_scale_never_compounds();
@@ -1484,6 +1677,8 @@ int main(int argc, char *argv[])
   test_menu_repainting();
 
   test_category_completeness();
+  test_favorite_category();
+  test_favorite_settings_persistence();
   test_node_creation_signal();
   test_search();
   test_flyout_geometry();
