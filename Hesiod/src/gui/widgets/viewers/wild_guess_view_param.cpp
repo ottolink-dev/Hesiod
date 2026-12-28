@@ -3,6 +3,7 @@
  * this software. */
 #include <algorithm>
 #include <typeinfo>
+#include <unordered_map>
 
 #include "highmap/geometry/cloud.hpp"
 #include "highmap/geometry/path.hpp"
@@ -107,6 +108,60 @@ std::string helper_get_preferred_port_label(
   return value;
 }
 
+bool node_has_port(const BaseNode &node, const std::string &port_label)
+{
+  for (int k = 0; k < node.get_nports(); ++k)
+  {
+    if (node.get_port_label(k) == port_label)
+      return true;
+  }
+
+  return false;
+}
+
+void apply_view_param_overrides(ViewerNodeParam &view_param, const BaseNode &node)
+{
+  using PortOverrides = std::map<std::string, std::string>;
+
+  static const std::unordered_map<std::string, PortOverrides> overrides = {
+      {"ClimateSimulation", {{"color", "temperature"}}},
+      {"WindSimulation", {{"color", "speed"}}},
+      {"SnowMeltingMap", {{"color", "melting_map"}}},
+      {"WaterElevationFromDepth", {{"elevation", "elevation"}}},
+      {"WaterDepthDryOut", {{"elevation", "water_depth"}, {"water_depth", ""}}},
+      {"MergeWaterDepths", {{"elevation", "water_depth"}, {"water_depth", ""}}},
+      {"SelectMultiband3", {{"color", "mid"}}},
+      {"SelectTransitions", {{"elevation", "blend"}}},
+      {"ColorizeSolid", {{"elevation", ""}}},
+      {"SetAlpha", {{"elevation", ""}}},
+      {"HeightmapToRGBA", {{"elevation", ""}}},
+  };
+
+  const std::string node_type = node.get_node_type();
+  const auto        it = overrides.find(node_type);
+
+  if (it == overrides.end())
+    return;
+
+  for (const auto &[slot, port_label] : it->second)
+  {
+    if (!view_param.port_ids.contains(slot))
+      continue;
+
+    if (port_label.empty() || node_has_port(node, port_label))
+    {
+      view_param.port_ids[slot] = port_label;
+    }
+    else
+    {
+      Logger::log()->warn(
+          "wild_guess_view_param: override port '{}' not found on node type '{}'",
+          port_label,
+          node_type);
+    }
+  }
+}
+
 } // namespace
 
 void wild_guess_view_param(ViewerNodeParam &view_param,
@@ -155,10 +210,11 @@ void wild_guess_view_param(ViewerNodeParam &view_param,
         continue;
       }
 
-      value = find_preferred_port_of_direction(node,
-                                               typeid(hmap::VirtualArray),
-                                               gnode::PortType::OUT,
-                                               {"output", "elevation", "heightmap", "out"});
+      value = find_preferred_port_of_direction(
+          node,
+          typeid(hmap::VirtualArray),
+          gnode::PortType::OUT,
+          {"output", "elevation", "heightmap", "out"});
 
       if (value.empty())
       {
@@ -254,6 +310,8 @@ void wild_guess_view_param(ViewerNodeParam &view_param,
         value = helper_get_preferred_port_inout(node, typeid(hmap::RockField), {});
     }
   }
+
+  apply_view_param_overrides(view_param, node);
 }
 
 } // namespace hesiod
