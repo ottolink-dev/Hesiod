@@ -16,40 +16,72 @@
 namespace hesiod
 {
 
-std::string helper_get_preferred_port_inout(const BaseNode                 &node,
-                                            const std::type_info           &type,
-                                            const std::vector<std::string> &exclude_names)
+namespace
 {
-  std::string value;
-  int         in_candidate = -1;
 
-  auto is_excluded = [&](const std::string &name)
-  {
-    return std::find(exclude_names.begin(), exclude_names.end(), name) !=
-           exclude_names.end();
-  };
+bool is_excluded_label(const std::string              &name,
+                       const std::vector<std::string> &exclude_names)
+{
+  return std::find(exclude_names.begin(), exclude_names.end(), name) !=
+         exclude_names.end();
+}
 
+std::string find_port_of_direction(const BaseNode                 &node,
+                                   const std::type_info           &type,
+                                   gnode::PortType                 port_type,
+                                   const std::vector<std::string> &exclude_names)
+{
   for (int k = 0; k < node.get_nports(); ++k)
   {
-    if (node.get_data_type(k) == type.name())
-    {
-      const std::string port_label = node.get_port_label(k);
+    if (node.get_data_type(k) != type.name())
+      continue;
 
-      if (node.get_port_type(k) == gnode::PortType::OUT && !is_excluded(port_label))
+    if (node.get_port_type(k) != port_type)
+      continue;
+
+    const std::string port_label = node.get_port_label(k);
+
+    if (!is_excluded_label(port_label, exclude_names))
+      return port_label;
+  }
+
+  return {};
+}
+
+std::string find_preferred_port_of_direction(
+    const BaseNode                 &node,
+    const std::type_info           &type,
+    gnode::PortType                 port_type,
+    const std::vector<std::string> &preferred_labels)
+{
+  for (const std::string &label : preferred_labels)
+  {
+    for (int k = 0; k < node.get_nports(); ++k)
+    {
+      if (node.get_port_label(k) == label && node.get_data_type(k) == type.name() &&
+          node.get_port_type(k) == port_type)
       {
-        value = port_label;
-        break; // OUT has priority
-      }
-      else if (in_candidate == -1 && node.get_port_type(k) == gnode::PortType::IN &&
-               !is_excluded(port_label))
-      {
-        in_candidate = k;
+        return label;
       }
     }
   }
 
-  if (value.empty() && in_candidate != -1)
-    value = node.get_port_label(in_candidate);
+  return {};
+}
+
+std::string helper_get_preferred_port_inout(const BaseNode                 &node,
+                                            const std::type_info           &type,
+                                            const std::vector<std::string> &exclude_names)
+{
+  std::string value = find_port_of_direction(node,
+                                             type,
+                                             gnode::PortType::OUT,
+                                             exclude_names);
+
+  if (value.empty())
+  {
+    value = find_port_of_direction(node, type, gnode::PortType::IN, exclude_names);
+  }
 
   return value;
 }
@@ -59,22 +91,46 @@ std::string helper_get_preferred_port_label(
     const std::type_info           &type,
     const std::vector<std::string> &preferred_labels)
 {
-  for (const std::string &label : preferred_labels)
+  std::string value = find_preferred_port_of_direction(node,
+                                                       type,
+                                                       gnode::PortType::OUT,
+                                                       preferred_labels);
+
+  if (value.empty())
   {
-    for (int k = 0; k < node.get_nports(); ++k)
-    {
-      if (node.get_port_label(k) == label && node.get_data_type(k) == type.name())
-        return label; // first preferred match
-    }
+    value = find_preferred_port_of_direction(node,
+                                             type,
+                                             gnode::PortType::IN,
+                                             preferred_labels);
   }
 
-  return {};
+  return value;
 }
+
+} // namespace
 
 void wild_guess_view_param(ViewerNodeParam &view_param,
                            const ViewerType & /* viewer_type */,
                            const BaseNode &node)
 {
+  static const std::vector<std::string> normal_map_labels = {"normal map",
+                                                             "normal map details",
+                                                             "normal map base",
+                                                             "normal map detail"};
+
+  static const std::vector<std::string> non_elevation_labels = {"water_depth",
+                                                                "mask",
+                                                                "alpha",
+                                                                "density",
+                                                                "dx",
+                                                                "dy",
+                                                                "u",
+                                                                "v",
+                                                                "R",
+                                                                "G",
+                                                                "B",
+                                                                "A"};
+
   std::string cat = node.get_category();
 
   for (auto &[key, value] : view_param.port_ids)
@@ -83,13 +139,42 @@ void wild_guess_view_param(ViewerNodeParam &view_param,
     {
       if (cat.find("Selector") != std::string::npos)
       {
-        value = "input";
+        value = find_preferred_port_of_direction(node,
+                                                 typeid(hmap::VirtualArray),
+                                                 gnode::PortType::IN,
+                                                 {"input", "blend", "input 1"});
+
+        if (value.empty())
+        {
+          value = find_port_of_direction(node,
+                                         typeid(hmap::VirtualArray),
+                                         gnode::PortType::IN,
+                                         {});
+        }
+
         continue;
       }
 
-      value = helper_get_preferred_port_inout(node,
-                                              typeid(hmap::VirtualArray),
-                                              {"water_depth", "mask"});
+      value = find_preferred_port_of_direction(node,
+                                               typeid(hmap::VirtualArray),
+                                               gnode::PortType::OUT,
+                                               {"output", "elevation", "heightmap", "out"});
+
+      if (value.empty())
+      {
+        value = find_preferred_port_of_direction(
+            node,
+            typeid(hmap::VirtualArray),
+            gnode::PortType::IN,
+            {"elevation", "heightmap", "input", "elevation_in", "input 1"});
+      }
+
+      if (value.empty())
+      {
+        value = helper_get_preferred_port_inout(node,
+                                                typeid(hmap::VirtualArray),
+                                                non_elevation_labels);
+      }
     }
 
     if (key == "water_depth")
@@ -103,27 +188,42 @@ void wild_guess_view_param(ViewerNodeParam &view_param,
     {
       if (cat.find("Selector") != std::string::npos)
       {
-        value = "output";
+        value = find_preferred_port_of_direction(node,
+                                                 typeid(hmap::VirtualArray),
+                                                 gnode::PortType::OUT,
+                                                 {"output"});
+
+        if (value.empty())
+        {
+          value = find_port_of_direction(node,
+                                         typeid(hmap::VirtualArray),
+                                         gnode::PortType::OUT,
+                                         {});
+        }
+
         continue;
       }
 
-      // try textures first
-      value = helper_get_preferred_port_label(node,
+      // try textures first, preferring outputs and skipping normal maps
+      value = helper_get_preferred_port_inout(node,
                                               typeid(hmap::VirtualTexture),
-                                              {"texture"});
+                                              normal_map_labels);
 
-      // fallback to mask if any
+      // fallback to output mask only
       if (value.empty())
-        value = helper_get_preferred_port_label(node,
-                                                typeid(hmap::VirtualArray),
-                                                {"mask"});
+      {
+        value = find_preferred_port_of_direction(node,
+                                                 typeid(hmap::VirtualArray),
+                                                 gnode::PortType::OUT,
+                                                 {"mask"});
+      }
     }
 
     if (key == "normal_map")
     {
       value = helper_get_preferred_port_label(node,
                                               typeid(hmap::VirtualTexture),
-                                              {"normal map"});
+                                              {"normal map", "normal map details"});
     }
 
     if (key == "points")
@@ -139,6 +239,7 @@ void wild_guess_view_param(ViewerNodeParam &view_param,
     if (key == "trees")
     {
       value = helper_get_preferred_port_label(node, typeid(hmap::Forest), {"forest"});
+
       if (value.empty())
         value = helper_get_preferred_port_inout(node, typeid(hmap::Forest), {});
     }
@@ -148,6 +249,7 @@ void wild_guess_view_param(ViewerNodeParam &view_param,
       value = helper_get_preferred_port_label(node,
                                               typeid(hmap::RockField),
                                               {"rock_field", "rocks"});
+
       if (value.empty())
         value = helper_get_preferred_port_inout(node, typeid(hmap::RockField), {});
     }
