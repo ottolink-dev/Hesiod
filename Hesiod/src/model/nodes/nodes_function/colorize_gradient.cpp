@@ -60,9 +60,9 @@ void setup_colorize_gradient_node(BaseNode &node)
       meta::keys::ui::presets,
       meta::GradientPresets{ColorGradientManager::get_instance().get_as_attr_presets()});
 
-  add_bool(node, A_REVERSE_COLORMAP, "reverse_colormap", false);
-  add_bool(node, A_REVERSE_ALPHA, "reverse_alpha", false);
-  add_bool(node, A_CLAMP_ALPHA, "clamp_alpha", true);
+  add_bool(node, A_REVERSE_COLORMAP, "Reverse Colormap", false);
+  add_bool(node, A_REVERSE_ALPHA, "Reverse Alpha", false);
+  add_bool(node, A_CLAMP_ALPHA, "Clamp Alpha", true);
   add_bool(node, A_NORMALIZE_INPUT, "Normalize Input", false);
   add_bool(node, A_NORMALIZE_ALPHA, "Normalize Alpha", false);
 
