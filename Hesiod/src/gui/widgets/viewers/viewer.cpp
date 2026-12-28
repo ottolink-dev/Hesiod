@@ -301,7 +301,8 @@ void Viewer::set_current_node_id(const std::string &new_id)
     }
     else if (BaseNode *p_node = this->safe_get_node())
     {
-      // wild guess a default view setup... (none for a node gone meanwhile)
+      // reset before guessing so no stale binding carries over from the previous node
+      this->view_param = this->get_default_view_param();
       wild_guess_view_param(this->view_param, viewer_type, *p_node);
     }
 

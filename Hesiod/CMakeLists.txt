@@ -245,4 +245,12 @@ if(HESIOD_ENABLE_TESTS)
   set_tests_properties(
     brush_storage PROPERTIES WORKING_DIRECTORY ${EXECUTABLE_OUTPUT_PATH}
                              ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
+
+  add_executable(test_wild_guess_view_param
+                 ${CMAKE_SOURCE_DIR}/tests/gui/test_wild_guess_view_param.cpp)
+  target_link_libraries(test_wild_guess_view_param PRIVATE hesiod_core Qt6::Test)
+  add_test(NAME wild_guess_view_param COMMAND test_wild_guess_view_param)
+  set_tests_properties(
+    wild_guess_view_param PROPERTIES WORKING_DIRECTORY ${EXECUTABLE_OUTPUT_PATH}
+                                     ENVIRONMENT "QT_QPA_PLATFORM=offscreen")
 endif()
