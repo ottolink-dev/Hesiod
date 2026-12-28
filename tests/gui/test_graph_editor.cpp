@@ -29,7 +29,6 @@
 #include "hesiod/gui/widgets/graph/graph_node_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_attributes_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_widget.hpp"
-#include "hesiod/gui/widgets/node_widgets/remap_range_widget.hpp"
 #include "hesiod/model/graph/graph_node.hpp"
 #include "hesiod/model/graph_manager/graph_manager.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
@@ -1287,9 +1286,6 @@ private Q_SLOTS:
     QVERIFY(src_node != nullptr);
     QVERIFY(remap_node != nullptr);
 
-    QVERIFY(RemapRangeWidget::is_needed(*remap_node));
-    QVERIFY(!RemapRangeWidget::is_needed(*src_node));
-
     // Create node body widget through the factory
     QWidget *raw_widget = node_widget_factory("Remap", remap_node->get_shared(), &gnw);
     auto    *body_widget = dynamic_cast<RemapNodeWidget *>(raw_widget);
@@ -1302,10 +1298,6 @@ private Q_SLOTS:
     QVERIFY(!body_widget->is_inverse_badge_visible());
     QVERIFY(body_widget->input_range_text().contains("—"));
     QVERIFY(body_widget->output_range_text().contains("—"));
-
-    // Settings panel no longer embeds RemapRangeWidget (only node face widget is shown)
-    NodeAttributesWidget attr_widget(graph, remap_id, &gnw, false);
-    QVERIFY(attr_widget.findChild<RemapRangeWidget *>() == nullptr);
 
     // Connect input with known range [2.0, 6.0] and compute in linear remap [0.0, 1.0]
     graph->new_link(src_id, "output", remap_id, "input");

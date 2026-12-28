@@ -7,20 +7,94 @@
 #include <QLabel>
 #include <QVBoxLayout>
 
+#include "highmap/virtual_array/virtual_array.hpp"
+
+#include "meta/core/attribute_container.hpp"
 #include "meta_qt/ui/theme.hpp"
 
 #include "hesiod/app/hesiod_application.hpp"
 #include "hesiod/gui/widgets/graph/data_preview.hpp"
 #include "hesiod/gui/widgets/graph/graph_node_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_widget.hpp"
-#include "hesiod/gui/widgets/node_widgets/remap_range_widget.hpp"
 #include "hesiod/logger.hpp"
+#include "hesiod/model/nodes/base_node.hpp"
 
 namespace hesiod
 {
 
 namespace
 {
+
+constexpr const char *P_INPUT = "input";
+constexpr const char *P_OUTPUT = "output";
+
+constexpr const char *A_REMAP = "remap";
+constexpr const char *A_INVERSE = "inverse";
+constexpr const char *A_CLAMP_AND_NORMALIZE = "clamp_and_normalize";
+constexpr const char *A_MULTIPLIER = "multiplier";
+constexpr const char *A_SMOOTH_TRANSITION = "smooth_transition";
+
+struct RemapDisplayInfo
+{
+  glm::vec2 target_range = {0.f, 1.f};
+  bool      inverse = false;
+  bool      clamp_and_normalize = false;
+  float     multiplier = 2.5f;
+  bool      smooth_transition = true;
+
+  bool      has_input = false;
+  glm::vec2 input_range = {0.f, 0.f};
+
+  bool      has_output = false;
+  glm::vec2 output_range = {0.f, 0.f};
+};
+
+RemapDisplayInfo read_remap_display_info(const BaseNode &node)
+{
+  RemapDisplayInfo info;
+
+  const auto &container = node.get_meta_group().current();
+
+  if (container.find(A_REMAP))
+    info.target_range = container.value<glm::vec2>(A_REMAP);
+
+  if (container.find(A_INVERSE))
+    info.inverse = container.value<bool>(A_INVERSE);
+
+  if (container.find(A_CLAMP_AND_NORMALIZE))
+    info.clamp_and_normalize = container.value<bool>(A_CLAMP_AND_NORMALIZE);
+
+  if (container.find(A_MULTIPLIER))
+    info.multiplier = container.value<float>(A_MULTIPLIER);
+
+  if (container.find(A_SMOOTH_TRANSITION))
+    info.smooth_transition = container.value<bool>(A_SMOOTH_TRANSITION);
+
+  const auto *p_in = node.get_value_ref<hmap::VirtualArray>(P_INPUT);
+  const auto *p_out = node.get_value_ref<hmap::VirtualArray>(P_OUTPUT);
+
+  if (p_in && !p_in->empty())
+  {
+    info.has_input = true;
+    info.input_range = p_in->range(node.cfg().cm_cpu);
+  }
+
+  if (info.has_input && p_out && !p_out->empty())
+  {
+    info.has_output = true;
+    info.output_range = p_out->range(node.cfg().cm_cpu);
+  }
+
+  return info;
+}
+
+QString format_remap_range(const glm::vec2 &range, int precision = 3)
+{
+  if (precision == 2)
+    return QString::fromStdString(std::format("[{:.2f}, {:.2f}]", range.x, range.y));
+
+  return QString::fromStdString(std::format("[{:.3f}, {:.3f}]", range.x, range.y));
+}
 
 QString badge_style(const QColor &bg, const QColor &fg, const QColor &border)
 {
@@ -53,13 +127,13 @@ RemapNodeWidget::RemapNodeWidget(std::weak_ptr<BaseNode>   model,
   const int                  w = HSD_CTX.app_settings.node_editor.preview_w;
 
   this->info_widget = new QWidget(this);
+  this->info_widget->setObjectName("remap_info_panel");
   this->info_widget->setFixedWidth(w);
   this->info_widget->setStyleSheet(QString("QWidget#remap_info_panel {"
                                            "  background-color: %1;"
                                            "  border-top: 1px solid %2;"
                                            "}")
                                        .arg(colors.bg_deep.name(), colors.border.name()));
-  this->info_widget->setObjectName("remap_info_panel");
 
   auto *info_layout = new QVBoxLayout(this->info_widget);
   info_layout->setContentsMargins(4, 4, 4, 4);
