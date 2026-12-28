@@ -45,6 +45,7 @@ constexpr const char *A_EVAP_RATE                 = "evap_rate";
 constexpr const char *A_TALUS_SLOPE               = "talus_slope";
 constexpr const char *A_COLLAPSE_RATE             = "collapse_rate";
 constexpr const char *A_RIDGE_SHARPENING          = "ridge_sharpening";
+constexpr const char *A_RIDGE_REVERSE             = "ridge_reverse";
 constexpr const char *A_FLOW_NOISE                = "flow_noise";
 constexpr const char *A_ENABLE_DEFAULT_BEDROCK    = "enable_default_bedrock";
 constexpr const char *A_BD_ELEVATION_STRENGTH     = "bd_elevation_strength";
@@ -79,6 +80,7 @@ static void setup_common_particle_attributes(BaseNode &node)
   node.set_current_category("Ridge Sharpening & Flow Noise");
   add_float(node, A_RIDGE_SHARPENING, "Ridge Sharpening", 0.35f, 0.f, 1.f);
   add_float(node, A_FLOW_NOISE, "Flow Noise", 0.35f, 0.f, 1.f);
+  add_bool(node, A_RIDGE_REVERSE, "Reverse Ridge Sharpening", false);
 
   node.set_current_category("Bedrock");
   add_bool(node, A_ENABLE_DEFAULT_BEDROCK, "Enable Bedrock Resistance", true);
@@ -176,16 +178,17 @@ void compute_hydraulic_particle_node(BaseNode &node)
   const std::uint32_t seed = static_cast<std::uint32_t>(node.val<int>(A_SEED));
   const float         particle_density = node.val<float>(A_PARTICLE_DENSITY);
 
-  const float c_capacity    = node.val<float>(A_C_CAPACITY);
-  const float c_erosion     = node.val<float>(A_C_EROSION);
-  const float c_deposition  = node.val<float>(A_C_DEPOSITION);
-  const float c_inertia     = node.val<float>(A_C_INERTIA);
-  const float c_gravity     = 1.f;
-  const float drag_rate     = node.val<float>(A_DRAG_RATE);
-  const float evap_rate     = node.val<float>(A_EVAP_RATE);
+  const float c_capacity       = node.val<float>(A_C_CAPACITY);
+  const float c_erosion        = node.val<float>(A_C_EROSION);
+  const float c_deposition     = node.val<float>(A_C_DEPOSITION);
+  const float c_inertia        = node.val<float>(A_C_INERTIA);
+  const float c_gravity        = 1.f;
+  const float drag_rate        = node.val<float>(A_DRAG_RATE);
+  const float evap_rate        = node.val<float>(A_EVAP_RATE);
   const float talus_slope      = node.val<float>(A_TALUS_SLOPE);
   const float collapse_rate    = node.val<float>(A_COLLAPSE_RATE);
   const float ridge_sharpening = node.val<float>(A_RIDGE_SHARPENING);
+  const bool  ridge_reverse    = node.val<bool>(A_RIDGE_REVERSE);
   const float flow_noise       = node.val<float>(A_FLOW_NOISE);
 
   const bool  enable_default_bedrock = node.val<bool>(A_ENABLE_DEFAULT_BEDROCK);
@@ -321,7 +324,8 @@ void compute_hydraulic_particle_node(BaseNode &node)
                                                    mix,
                                                    /* warp */ 0.35f,
                                                    ridge_sharpening,
-                                                   flow_noise);
+                                                   flow_noise,
+                                                   ridge_reverse);
         }
         else
         {
@@ -348,7 +352,8 @@ void compute_hydraulic_particle_node(BaseNode &node)
                                         collapse_rate,
                                         /* iterations */ 1,
                                         ridge_sharpening,
-                                        flow_noise);
+                                        flow_noise,
+                                        ridge_reverse);
         }
       },
       node.cfg().cm_gpu);
