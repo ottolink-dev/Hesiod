@@ -1171,6 +1171,15 @@ private Q_SLOTS:
   {
     qRegisterMetaType<std::string>("std::string");
 
+    // restore original favorites even if an assertion fails midway
+    const std::vector<std::string> original_favorites =
+        HSD_CTX.app_settings.node_editor.favorite_nodes;
+    struct RestoreFavorites
+    {
+      std::vector<std::string> saved;
+      ~RestoreFavorites() { apply_favorite_nodes(saved); }
+    } restore{original_favorites};
+
     // start clean
     apply_favorite_nodes({});
     QVERIFY(HSD_CTX.app_settings.node_editor.favorite_nodes.empty());
