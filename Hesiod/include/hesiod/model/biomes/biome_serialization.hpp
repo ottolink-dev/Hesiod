@@ -13,6 +13,8 @@
 #include "highmap/world/biome/biome.hpp"
 #include "highmap/world/biome/biome_lut.hpp"
 
+#include "hesiod/model/biomes/biome_surface_style.hpp"
+
 namespace hesiod
 {
 
@@ -40,6 +42,7 @@ struct BiomeRecord
   hmap::Biome              biome;
   std::vector<std::string> tags;
   std::optional<glm::vec3> display_color;
+  BiomeSurfaceStyle        surface;
   bool                     is_bundled = false;
 };
 
@@ -56,6 +59,7 @@ struct BiomeLutEntryData
   glm::vec2                centroid = {0.5f, 0.5f};
   float                    weight = 1.0f;
   std::optional<glm::vec3> display_color;
+  BiomeSurfaceStyle        surface;
 };
 
 /**

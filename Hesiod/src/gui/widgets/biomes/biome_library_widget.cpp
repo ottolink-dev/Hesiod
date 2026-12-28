@@ -34,6 +34,7 @@
 #include "hesiod/gui/widgets/dialogs/color_picker_dialog.hpp"
 #include "hesiod/logger.hpp"
 #include "hesiod/model/biomes/biome_library_manager.hpp"
+#include "hesiod/model/constants/color_gradient.hpp"
 
 namespace hesiod
 {
@@ -371,11 +372,150 @@ void BiomeLibraryWidget::setup_biomes_tab(QWidget *tab)
 
                     target = qcolor_to_glm(picked);
                     this->role_swatches[r]->set_color(picked);
-                    this->swatch_preview->set_biome(this->active_record.biome);
+                    this->swatch_preview->set_biome(this->active_record.biome,
+                                                    this->active_record.surface);
                     this->commit_current_biome_edit();
                   });
   }
   ed_layout->addLayout(color_grid);
+
+  // surface style section (Palette / Gradient / PNG Texture)
+  auto *style_row = new QHBoxLayout;
+  auto *style_lbl = new QLabel("Surface Mode:", this->editor_container);
+  style_lbl->setFont(bold_f);
+  this->surface_mode_combo = new QComboBox(this->editor_container);
+  this->surface_mode_combo->addItem("Terrain Palette",
+                                    static_cast<int>(BiomeSurfaceMode::PALETTE));
+  this->surface_mode_combo->addItem("Color Gradient",
+                                    static_cast<int>(BiomeSurfaceMode::GRADIENT));
+  this->surface_mode_combo->addItem("PNG Texture",
+                                    static_cast<int>(BiomeSurfaceMode::TEXTURE));
+  style_row->addWidget(style_lbl);
+  style_row->addWidget(this->surface_mode_combo, 1);
+  ed_layout->addLayout(style_row);
+
+  this->gradient_panel = new QWidget(this->editor_container);
+  auto *grad_row = new QHBoxLayout(this->gradient_panel);
+  grad_row->setContentsMargins(0, 0, 0, 0);
+  this->gradient_preset_combo = new QComboBox(this->gradient_panel);
+  this->gradient_preset_combo->addItem("(Default Biome Gradient)");
+  for (const auto &p : ColorGradientManager::get_instance().get_as_attr_presets())
+    this->gradient_preset_combo->addItem(QString::fromStdString(p.name));
+  grad_row->addWidget(new QLabel("Preset:", this->gradient_panel));
+  grad_row->addWidget(this->gradient_preset_combo, 1);
+  ed_layout->addWidget(this->gradient_panel);
+
+  this->texture_panel = new QWidget(this->editor_container);
+  auto *tex_vbox = new QVBoxLayout(this->texture_panel);
+  tex_vbox->setContentsMargins(0, 0, 0, 0);
+  tex_vbox->setSpacing(4);
+  auto *tex_file_row = new QHBoxLayout;
+  this->texture_path_edit = new QLineEdit(this->texture_panel);
+  this->texture_path_edit->setPlaceholderText("Path to PNG/JPG texture...");
+  this->texture_browse_btn = new QPushButton("Browse...", this->texture_panel);
+  tex_file_row->addWidget(this->texture_path_edit, 1);
+  tex_file_row->addWidget(this->texture_browse_btn);
+  tex_vbox->addLayout(tex_file_row);
+
+  auto *tex_scale_row = new QHBoxLayout;
+  this->texture_scale_spin = new QDoubleSpinBox(this->texture_panel);
+  this->texture_scale_spin->setRange(0.1, 64.0);
+  this->texture_scale_spin->setSingleStep(0.5);
+  this->texture_scale_spin->setValue(4.0);
+  tex_scale_row->addWidget(new QLabel("UV Scale:", this->texture_panel));
+  tex_scale_row->addWidget(this->texture_scale_spin);
+  tex_scale_row->addStretch();
+  tex_vbox->addLayout(tex_scale_row);
+  ed_layout->addWidget(this->texture_panel);
+
+  this->connect(this->surface_mode_combo,
+                &QComboBox::currentIndexChanged,
+                this,
+                [this](int idx)
+                {
+                  if (this->syncing_ui || this->active_record.is_bundled ||
+                      this->active_biome_id.empty())
+                    return;
+                  this->active_record.surface.mode = static_cast<BiomeSurfaceMode>(
+                      this->surface_mode_combo->itemData(idx).toInt());
+                  this->gradient_panel->setVisible(this->active_record.surface.mode ==
+                                                   BiomeSurfaceMode::GRADIENT);
+                  this->texture_panel->setVisible(this->active_record.surface.mode ==
+                                                  BiomeSurfaceMode::TEXTURE);
+                  this->swatch_preview->set_biome(this->active_record.biome,
+                                                  this->active_record.surface);
+                  this->commit_current_biome_edit();
+                });
+
+  this->connect(
+      this->gradient_preset_combo,
+      &QComboBox::currentIndexChanged,
+      this,
+      [this](int idx)
+      {
+        if (this->syncing_ui || this->active_record.is_bundled ||
+            this->active_biome_id.empty())
+          return;
+        if (idx == 0)
+        {
+          this->active_record.surface.gradient_preset.clear();
+          this->active_record.surface.gradient_stops.clear();
+        }
+        else
+        {
+          const std::string name = this->gradient_preset_combo->itemText(idx)
+                                       .toStdString();
+          this->active_record.surface.gradient_preset = name;
+          for (const auto &p : ColorGradientManager::get_instance().get_as_attr_presets())
+          {
+            if (p.name != name)
+              continue;
+            this->active_record.surface.gradient_stops.clear();
+            for (const auto &s : p.stops)
+              this->active_record.surface.gradient_stops.push_back(
+                  BiomeGradientStop{s.position, {s.color[0], s.color[1], s.color[2]}});
+            break;
+          }
+        }
+        this->swatch_preview->set_biome(this->active_record.biome,
+                                        this->active_record.surface);
+        this->commit_current_biome_edit();
+      });
+
+  this->connect(this->texture_browse_btn,
+                &QPushButton::clicked,
+                this,
+                [this]()
+                {
+                  if (this->active_record.is_bundled || this->active_biome_id.empty())
+                    return;
+                  QString fname = QFileDialog::getOpenFileName(
+                      this,
+                      "Select Biome Texture",
+                      "",
+                      "Images (*.png *.jpg *.jpeg *.tif *.tiff *.bmp)");
+                  if (fname.isEmpty())
+                    return;
+                  this->texture_path_edit->setText(fname);
+                  this->active_record.surface.image_path = fname.toStdString();
+                  this->swatch_preview->set_biome(this->active_record.biome,
+                                                  this->active_record.surface);
+                  this->commit_current_biome_edit();
+                });
+
+  this->connect(this->texture_scale_spin,
+                QOverload<double>::of(&QDoubleSpinBox::valueChanged),
+                this,
+                [this](double val)
+                {
+                  if (this->syncing_ui || this->active_record.is_bundled ||
+                      this->active_biome_id.empty())
+                    return;
+                  this->active_record.surface.uv_scale = static_cast<float>(val);
+                  this->swatch_preview->set_biome(this->active_record.biome,
+                                                  this->active_record.surface);
+                  this->commit_current_biome_edit();
+                });
 
   // scalars section
   auto *scalar_hdr = new QHBoxLayout;
@@ -756,10 +896,24 @@ void BiomeLibraryWidget::load_biome_into_editor(const std::string &biome_id)
   this->display_color_swatch->setEnabled(editable);
   this->add_scalar_btn->setEnabled(editable);
 
-  this->swatch_preview->set_biome(rec->biome);
+  this->swatch_preview->set_biome(rec->biome, rec->surface);
   this->name_edit->setText(QString::fromStdString(rec->biome.label));
   this->tags_edit->setText(QString::fromStdString(join_tags(rec->tags)));
   this->display_color_swatch->set_color(glm_to_qcolor(get_biome_display_color(*rec)));
+
+  this->surface_mode_combo->setCurrentIndex(static_cast<int>(rec->surface.mode));
+  this->surface_mode_combo->setEnabled(editable);
+  this->gradient_panel->setVisible(rec->surface.mode == BiomeSurfaceMode::GRADIENT);
+  this->gradient_preset_combo->setEnabled(editable);
+  int preset_idx = this->gradient_preset_combo->findText(
+      QString::fromStdString(rec->surface.gradient_preset));
+  this->gradient_preset_combo->setCurrentIndex(preset_idx >= 0 ? preset_idx : 0);
+  this->texture_panel->setVisible(rec->surface.mode == BiomeSurfaceMode::TEXTURE);
+  this->texture_path_edit->setText(QString::fromStdString(rec->surface.image_path));
+  this->texture_path_edit->setReadOnly(!editable);
+  this->texture_browse_btn->setEnabled(editable);
+  this->texture_scale_spin->setValue(rec->surface.uv_scale);
+  this->texture_scale_spin->setEnabled(editable);
 
   hmap::BiomeColors colors = rec->biome.colors;
   for (int r = 0; r < 7; ++r)

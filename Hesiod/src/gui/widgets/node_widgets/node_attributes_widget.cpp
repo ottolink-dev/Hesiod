@@ -27,6 +27,7 @@
 #include "hesiod/gui/undo/undo_manager.hpp"
 #include "hesiod/gui/widgets/biomes/biome_library_widget.hpp"
 #include "hesiod/gui/widgets/biomes/biome_lut_editor_widget.hpp"
+#include "hesiod/gui/widgets/biomes/biome_texture_editor_widget.hpp"
 #include "hesiod/gui/widgets/dialogs/documentation_popup.hpp"
 #include "hesiod/gui/widgets/node_widgets/export_actions_widget.hpp"
 #include "hesiod/gui/widgets/node_widgets/node_attributes_widget.hpp"
@@ -340,6 +341,9 @@ void NodeAttributesWidget::sync_from_model()
   if (this->biome_lut_editor)
     this->biome_lut_editor->sync_from_model();
 
+  if (this->biome_texture_editor)
+    this->biome_texture_editor->sync_from_model();
+
   this->is_switching_container_programmatically = false;
 }
 
@@ -530,10 +534,11 @@ void NodeAttributesWidget::setup_layout()
   // which the node documentation still reads the category from.
   const bool has_output_chain = PostProcessDock::is_needed(*p_node);
   const bool has_biome_lut = BiomeLutEditorWidget::is_needed(*p_node);
+  const bool has_biome_tex = BiomeTextureEditorWidget::is_needed(*p_node);
 
-  if (has_output_chain || has_biome_lut)
+  if (has_output_chain || has_biome_lut || has_biome_tex)
     options.row_renderer =
-        [design = panel.design, row_ctx, has_output_chain, has_biome_lut](
+        [design = panel.design, row_ctx, has_output_chain, has_biome_lut, has_biome_tex](
             meta::AbstractAttribute *p_attr) -> meta::qt::MetaWidget *
     {
       if (!p_attr)
@@ -543,6 +548,9 @@ void NodeAttributesWidget::setup_layout()
         return nullptr;
 
       if (has_biome_lut && BiomeLutEditorWidget::is_hidden_attribute(p_attr->name()))
+        return nullptr;
+
+      if (has_biome_tex && BiomeTextureEditorWidget::is_hidden_attribute(p_attr->name()))
         return nullptr;
 
       return meta::qt::render_row(p_attr, design, row_ctx);
@@ -763,6 +771,40 @@ void NodeAttributesWidget::setup_layout()
                   });
   }
 
+  // --- biome texture editor (BiomeTexture nodes)
+
+  if (has_biome_tex)
+  {
+    this->biome_texture_editor = new BiomeTextureEditorWidget(
+        [graph = this->p_graph_node, id = this->node_id]() -> BaseNode *
+        {
+          auto gno = graph.lock();
+          return gno ? gno->get_node_ref_by_id<BaseNode>(id) : nullptr;
+        },
+        this);
+
+    this->connect(this->biome_texture_editor,
+                  &BiomeTextureEditorWidget::edit_started,
+                  this,
+                  on_edit_started);
+
+    this->connect(this->biome_texture_editor,
+                  &BiomeTextureEditorWidget::edit_ended,
+                  this,
+                  on_edit_ended);
+
+    this->connect(this->biome_texture_editor,
+                  live_update ? &BiomeTextureEditorWidget::value_changed
+                              : &BiomeTextureEditorWidget::edit_ended,
+                  this,
+                  recompute);
+
+    this->connect(this->meta_widget,
+                  &meta::qt::MetaWidget::value_changed,
+                  this->biome_texture_editor,
+                  &BiomeTextureEditorWidget::sync_from_model);
+  }
+
   // --- export nodes: the export itself, where it goes and its resolution
 
   if (ExportActionsWidget::is_needed(*p_node))
@@ -883,6 +925,9 @@ void NodeAttributesWidget::setup_layout()
 
   if (this->biome_lut_editor)
     main_layout->addWidget(this->biome_lut_editor);
+
+  if (this->biome_texture_editor)
+    main_layout->addWidget(this->biome_texture_editor);
 
   main_layout->addWidget(this->meta_widget);
 

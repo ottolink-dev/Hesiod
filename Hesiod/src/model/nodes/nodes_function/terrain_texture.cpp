@@ -166,8 +166,10 @@ void compute_terrain_texture_node(BaseNode &node)
   if (has_biome_field)
   {
     std::vector<const hmap::VirtualArray *> in_ptrs = {p_z, p_snow, p_dep, p_noise};
-    const auto                              bf_ptrs = p_bf->color_channels_ptr();
-    in_ptrs.insert(in_ptrs.end(), bf_ptrs.begin(), bf_ptrs.end());
+    const auto                              w_ptrs  = p_bf->weight_ptrs();
+    in_ptrs.insert(in_ptrs.end(), w_ptrs.begin(), w_ptrs.end());
+
+    const size_t n_biomes = p_bf->biome_count();
 
     hmap::for_each_tile(
         in_ptrs,
@@ -181,24 +183,36 @@ void compute_terrain_texture_node(BaseNode &node)
           const hmap::Array *pa_dep   = p_arrays_in[2];
           const hmap::Array *pa_noise = p_arrays_in[3];
 
-          auto make_role_tex = [&](size_t idx) -> hmap::Texture
+          const glm::ivec2 shape = pa_z->shape;
+
+          auto blend_role = [&](glm::vec3 hmap::BiomeColors::*member_ptr) -> hmap::Texture
           {
-            if (idx + 2 < p_arrays_in.size() && p_arrays_in[idx] &&
-                p_arrays_in[idx + 1] && p_arrays_in[idx + 2])
-              return hmap::Texture(*p_arrays_in[idx],
-                                   *p_arrays_in[idx + 1],
-                                   *p_arrays_in[idx + 2]);
-            return hmap::Texture();
+            hmap::Texture tex(shape, 3);
+
+            for (int j = 0; j < shape.y; ++j)
+              for (int i = 0; i < shape.x; ++i)
+              {
+                glm::vec3 col(0.0f);
+                for (size_t k = 0; k < n_biomes; ++k)
+                {
+                  const hmap::Array *pa_w = p_arrays_in[4 + k];
+                  if (pa_w)
+                    col += (*pa_w)(i, j) * (p_bf->entries[k].biome.colors.*member_ptr);
+                }
+                tex.set_pixel(i, j, {col.r, col.g, col.b});
+              }
+
+            return tex;
           };
 
           hmap::BiomeField tile_bf;
-          tile_bf.colors.base     = make_role_tex(4);
-          tile_bf.colors.dry      = make_role_tex(7);
-          tile_bf.colors.subsoil  = make_role_tex(10);
-          tile_bf.colors.sediment = make_role_tex(13);
-          tile_bf.colors.cliff    = make_role_tex(16);
-          tile_bf.colors.ridge    = make_role_tex(19);
-          tile_bf.colors.cover    = make_role_tex(22);
+          tile_bf.colors.base     = blend_role(&hmap::BiomeColors::base);
+          tile_bf.colors.dry      = blend_role(&hmap::BiomeColors::dry);
+          tile_bf.colors.subsoil  = blend_role(&hmap::BiomeColors::subsoil);
+          tile_bf.colors.sediment = blend_role(&hmap::BiomeColors::sediment);
+          tile_bf.colors.cliff    = blend_role(&hmap::BiomeColors::cliff);
+          tile_bf.colors.ridge    = blend_role(&hmap::BiomeColors::ridge);
+          tile_bf.colors.cover    = blend_role(&hmap::BiomeColors::cover);
 
           hmap::Texture tex = hmap::terrain_texture(*pa_z,
                                                     tile_bf,

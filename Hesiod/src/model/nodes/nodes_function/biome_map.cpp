@@ -3,12 +3,11 @@
  * this software. */
 #include <algorithm>
 #include <map>
-#include <set>
 #include <string>
 #include <vector>
 
 #include "highmap/range.hpp"
-#include "highmap/world/biome/biome_field.hpp"
+#include "highmap/virtual_array/virtual_texture.hpp"
 #include "highmap/world/biome/biome_lut.hpp"
 
 #include "hesiod/logger.hpp"
@@ -67,10 +66,6 @@ const std::map<std::string, int> biome_preview_mode_map = {
     {"Biome ID Colors", BPM_ID_COLORS},
     {"Base Surface Colors", BPM_BASE_COLORS},
 };
-
-constexpr const char *PREVIEW_SCALAR_R = "__hsd_preview_r";
-constexpr const char *PREVIEW_SCALAR_G = "__hsd_preview_g";
-constexpr const char *PREVIEW_SCALAR_B = "__hsd_preview_b";
 
 } // namespace
 
@@ -156,51 +151,30 @@ void compute_biome_map_node(BaseNode &node)
   const float seed_random_proba      = node.val<float>(A_SEED_RANDOM_PROBA);
   const float propagate_random_proba = node.val<float>(A_PROPAGATE_RANDOM_PROBA);
 
-  // --- Build HighMap LUT (inject temporary preview RGB scalars for ID preview)
+  // --- Build HighMap LUT & populate VirtualBiomeField metadata
 
-  hmap::BiomeLUT           lut(2);
-  std::set<std::string>    scalar_key_set;
-  std::vector<std::string> biome_labels;
-  biome_labels.reserve(lut_data.entries.size());
+  const size_t n_biomes = lut_data.entries.size();
+  p_bf->resize_biomes(n_biomes);
 
-  for (const auto &entry : lut_data.entries)
+  hmap::BiomeLUT         lut(2);
+  std::vector<glm::vec3> preview_colors(n_biomes);
+
+  for (size_t k = 0; k < n_biomes; ++k)
   {
-    hmap::Biome biome_copy = entry.biome;
-    biome_labels.push_back(biome_copy.label);
+    const auto      &src = lut_data.entries[k];
+    BiomeFieldEntry &dst = p_bf->entries[k];
 
-    for (const auto &[k, _] : biome_copy.scalars)
-      scalar_key_set.insert(k);
+    dst.id    = !src.source_id.empty() ? src.source_id : ("biome_" + std::to_string(k));
+    dst.label = src.biome.label;
+    dst.display_color = get_entry_display_color(src);
+    dst.biome         = src.biome;
+    dst.surface       = src.surface;
 
-    if (preview_mode == BPM_ID_COLORS)
-    {
-      const glm::vec3 dc                   = get_entry_display_color(entry);
-      biome_copy.scalars[PREVIEW_SCALAR_R] = dc.r;
-      biome_copy.scalars[PREVIEW_SCALAR_G] = dc.g;
-      biome_copy.scalars[PREVIEW_SCALAR_B] = dc.b;
-    }
+    preview_colors[k] = (preview_mode == BPM_ID_COLORS) ? dst.display_color
+                                                        : dst.biome.colors.base;
 
-    lut.add(biome_copy,
-            entry.centroid.x,
-            entry.centroid.y,
-            std::max(entry.weight, 1e-4f));
+    lut.add(src.biome, src.centroid.x, src.centroid.y, std::max(src.weight, 1e-4f));
   }
-
-  // --- Prepare VirtualBiomeField metadata & scalar maps
-
-  p_bf->biome_labels = std::move(biome_labels);
-
-  // remove stale scalar keys no longer in the LUT
-  for (auto it = p_bf->scalars.begin(); it != p_bf->scalars.end();)
-  {
-    if (scalar_key_set.find(it->first) == scalar_key_set.end())
-      it = p_bf->scalars.erase(it);
-    else
-      ++it;
-  }
-
-  std::vector<std::string> scalar_keys(scalar_key_set.begin(), scalar_key_set.end());
-  for (const auto &key : scalar_keys)
-    p_bf->ensure_scalar(key);
 
   // --- Optional global input normalization bounds
 
@@ -219,11 +193,7 @@ void compute_biome_map_node(BaseNode &node)
 
   // --- Assemble output channel pointers for tiled execution
 
-  std::vector<hmap::VirtualArray *> out_ptrs      = p_bf->color_channels_ptr();
-  const size_t                      scalar_offset = out_ptrs.size();
-
-  for (const auto &key : scalar_keys)
-    out_ptrs.push_back(&p_bf->scalars.at(key));
+  std::vector<hmap::VirtualArray *> out_ptrs = p_bf->weight_ptrs();
 
   const size_t id_offset = out_ptrs.size();
   out_ptrs.push_back(p_id);
@@ -257,76 +227,77 @@ void compute_biome_map_node(BaseNode &node)
             ay = (ay - y_min) / (y_max - y_min);
         }
 
-        hmap::BiomeField tile_bf;
+        std::vector<hmap::Array> w_maps;
 
         if (mode == BEM_DELAUNAY)
         {
-          tile_bf = lut.bake_delaunay(ax,
-                                      ay,
-                                      control_points_count,
-                                      seed,
-                                      seed_ratio,
-                                      max_iterations,
-                                      seed_random_proba,
-                                      propagate_random_proba,
-                                      temperature,
-                                      region,
-                                      &comm);
+          w_maps = lut.eval_weights_delaunay(ax,
+                                             ay,
+                                             control_points_count,
+                                             seed,
+                                             seed_ratio,
+                                             max_iterations,
+                                             seed_random_proba,
+                                             propagate_random_proba,
+                                             temperature,
+                                             region,
+                                             &comm);
         }
         else
         {
-          tile_bf = lut.bake(ax, ay, temperature);
+          w_maps = lut.eval_weights(ax, ay, temperature);
         }
 
-        // write 7 surface role textures (3 channels each)
-        auto copy_role = [&](const hmap::Texture &tex, size_t base_idx)
-        {
-          for (size_t c = 0; c < 3 && c < tex.channels.size(); ++c)
-            if (p_arrays_out[base_idx + c])
-              *p_arrays_out[base_idx + c] = tex.channels[c];
-        };
+        if (w_maps.size() != n_biomes)
+          return;
 
-        copy_role(tile_bf.colors.base, 0);
-        copy_role(tile_bf.colors.dry, 3);
-        copy_role(tile_bf.colors.subsoil, 6);
-        copy_role(tile_bf.colors.sediment, 9);
-        copy_role(tile_bf.colors.cliff, 12);
-        copy_role(tile_bf.colors.ridge, 15);
-        copy_role(tile_bf.colors.cover, 18);
-
-        // write blended scalar maps
-        for (size_t s = 0; s < scalar_keys.size(); ++s)
+        // write per-biome weights
+        for (size_t k = 0; k < n_biomes; ++k)
         {
-          auto it = tile_bf.scalars.find(scalar_keys[s]);
-          if (it != tile_bf.scalars.end() && p_arrays_out[scalar_offset + s])
-            *p_arrays_out[scalar_offset + s] = it->second;
+          if (p_arrays_out[k])
+            *p_arrays_out[k] = w_maps[k];
         }
 
-        // write nearest biome IDs
-        if (p_arrays_out[id_offset])
-          *p_arrays_out[id_offset] = lut.eval(ax, ay);
+        const glm::ivec2 shape = ax.shape;
 
-        // write RGBA preview texture
-        if (preview_mode == BPM_ID_COLORS)
-        {
-          auto it_r = tile_bf.scalars.find(PREVIEW_SCALAR_R);
-          auto it_g = tile_bf.scalars.find(PREVIEW_SCALAR_G);
-          auto it_b = tile_bf.scalars.find(PREVIEW_SCALAR_B);
+        hmap::Array *pa_id = p_arrays_out[id_offset];
+        hmap::Array *pa_r  = p_arrays_out[preview_offset + 0];
+        hmap::Array *pa_g  = p_arrays_out[preview_offset + 1];
+        hmap::Array *pa_b  = p_arrays_out[preview_offset + 2];
+        hmap::Array *pa_a  = (preview_offset + 3 < p_arrays_out.size())
+                                 ? p_arrays_out[preview_offset + 3]
+                                 : nullptr;
 
-          if (it_r != tile_bf.scalars.end() && p_arrays_out[preview_offset + 0])
-            *p_arrays_out[preview_offset + 0] = it_r->second;
-          if (it_g != tile_bf.scalars.end() && p_arrays_out[preview_offset + 1])
-            *p_arrays_out[preview_offset + 1] = it_g->second;
-          if (it_b != tile_bf.scalars.end() && p_arrays_out[preview_offset + 2])
-            *p_arrays_out[preview_offset + 2] = it_b->second;
-        }
-        else
-        {
-          copy_role(tile_bf.colors.base, preview_offset);
-        }
+        // write dominant biome ID and blended RGBA preview
+        for (int j = 0; j < shape.y; ++j)
+          for (int i = 0; i < shape.x; ++i)
+          {
+            int       best_k = 0;
+            float     best_w = -1.0f;
+            glm::vec3 col(0.0f);
 
-        if (preview_offset + 3 < p_arrays_out.size() && p_arrays_out[preview_offset + 3])
-          *p_arrays_out[preview_offset + 3] = 1.0f;
+            for (size_t k = 0; k < n_biomes; ++k)
+            {
+              const float w = w_maps[k](i, j);
+              if (w > best_w)
+              {
+                best_w = w;
+                best_k = static_cast<int>(k);
+              }
+              col += w * preview_colors[k];
+            }
+
+            if (pa_id)
+              (*pa_id)(i, j) = static_cast<float>(best_k);
+            if (pa_r)
+              (*pa_r)(i, j) = col.r;
+            if (pa_g)
+              (*pa_g)(i, j) = col.g;
+            if (pa_b)
+              (*pa_b)(i, j) = col.b;
+            if (pa_a)
+              (*pa_a)(i, j) = 1.0f;
+          }
       },
       node.cfg().cm_cpu);
 

@@ -7,6 +7,8 @@
 
 #include "highmap/world/biome/biome.hpp"
 
+#include "hesiod/model/biomes/biome_surface_style.hpp"
+
 namespace hesiod
 {
 
@@ -22,7 +24,8 @@ class BiomeSwatchPreview : public QWidget
 public:
   explicit BiomeSwatchPreview(QWidget *parent = nullptr);
 
-  void  set_biome(const hmap::Biome &biome);
+  void  set_biome(const hmap::Biome       &biome,
+                  const BiomeSurfaceStyle &style = BiomeSurfaceStyle{});
   QSize sizeHint() const override;
 
 protected:
@@ -31,8 +34,9 @@ protected:
 private:
   void render_preview();
 
-  hmap::Biome biome;
-  QImage      preview_image;
+  hmap::Biome       biome;
+  BiomeSurfaceStyle surface_style;
+  QImage            preview_image;
 };
 
 } // namespace hesiod

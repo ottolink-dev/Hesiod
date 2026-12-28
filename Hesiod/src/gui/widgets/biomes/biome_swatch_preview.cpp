@@ -3,6 +3,7 @@
  * this software. */
 #include <algorithm>
 #include <cmath>
+#include <fstream>
 
 #include <QPainter>
 #include <QPainterPath>
@@ -94,9 +95,11 @@ BiomeSwatchPreview::BiomeSwatchPreview(QWidget *parent) : QWidget(parent)
 
 QSize BiomeSwatchPreview::sizeHint() const { return QSize(180, 150); }
 
-void BiomeSwatchPreview::set_biome(const hmap::Biome &new_biome)
+void BiomeSwatchPreview::set_biome(const hmap::Biome       &new_biome,
+                                   const BiomeSurfaceStyle &new_style)
 {
   this->biome = new_biome;
+  this->surface_style = new_style;
   this->render_preview();
   this->update();
 }
@@ -104,6 +107,91 @@ void BiomeSwatchPreview::set_biome(const hmap::Biome &new_biome)
 void BiomeSwatchPreview::render_preview()
 {
   const SyntheticPatch &patch = get_synthetic_patch();
+
+  this->preview_image = QImage(PATCH_RES, PATCH_RES, QImage::Format_RGB888);
+
+  if (this->surface_style.mode == BiomeSurfaceMode::GRADIENT)
+  {
+    const auto             stops = this->surface_style.gradient_stops.empty()
+                                       ? make_default_gradient_stops(this->biome.colors)
+                                       : this->surface_style.gradient_stops;
+    std::vector<float>     pos;
+    std::vector<glm::vec3> cols;
+    for (const auto &s : stops)
+    {
+      pos.push_back(s.position);
+      cols.push_back(s.color);
+    }
+
+    hmap::Texture tex = hmap::colorize(patch.z,
+                                       0.0f,
+                                       1.0f,
+                                       pos,
+                                       cols,
+                                       this->surface_style.gradient_reverse);
+
+    for (int j = 0; j < PATCH_RES; ++j)
+    {
+      uchar *line = this->preview_image.scanLine(PATCH_RES - 1 - j);
+      for (int i = 0; i < PATCH_RES; ++i)
+      {
+        const float shade = 0.72f + 0.35f * patch.z(i, j);
+        line[i * 3 + 0] = static_cast<uchar>(
+            std::clamp(tex.channels[0](i, j) * shade, 0.0f, 1.0f) * 255.0f);
+        line[i * 3 + 1] = static_cast<uchar>(
+            std::clamp(tex.channels[1](i, j) * shade, 0.0f, 1.0f) * 255.0f);
+        line[i * 3 + 2] = static_cast<uchar>(
+            std::clamp(tex.channels[2](i, j) * shade, 0.0f, 1.0f) * 255.0f);
+      }
+    }
+    return;
+  }
+
+  if (this->surface_style.mode == BiomeSurfaceMode::TEXTURE &&
+      !this->surface_style.image_path.empty())
+  {
+    std::ifstream f(this->surface_style.image_path);
+    if (f.good())
+    {
+      hmap::Texture img(this->surface_style.image_path, true);
+      if (img.shape.x > 0 && img.shape.y > 0 && img.channels.size() >= 3)
+      {
+        const float scale = std::max(0.1f, this->surface_style.uv_scale * 0.5f);
+        for (int j = 0; j < PATCH_RES; ++j)
+        {
+          uchar *line = this->preview_image.scanLine(PATCH_RES - 1 - j);
+          for (int i = 0; i < PATCH_RES; ++i)
+          {
+            const float u = std::fmod((static_cast<float>(i) / PATCH_RES) * scale, 1.0f);
+            const float v = std::fmod((static_cast<float>(j) / PATCH_RES) * scale, 1.0f);
+            const int   ix = std::clamp(static_cast<int>(u * (img.shape.x - 1)),
+                                      0,
+                                      img.shape.x - 1);
+            const int   iy = std::clamp(static_cast<int>(v * (img.shape.y - 1)),
+                                      0,
+                                      img.shape.y - 1);
+            const float shade = 0.72f + 0.35f * patch.z(i, j);
+            line[i * 3 + 0] = static_cast<uchar>(
+                std::clamp(img.channels[0](ix, iy) * this->surface_style.tint.r * shade,
+                           0.0f,
+                           1.0f) *
+                255.0f);
+            line[i * 3 + 1] = static_cast<uchar>(
+                std::clamp(img.channels[1](ix, iy) * this->surface_style.tint.g * shade,
+                           0.0f,
+                           1.0f) *
+                255.0f);
+            line[i * 3 + 2] = static_cast<uchar>(
+                std::clamp(img.channels[2](ix, iy) * this->surface_style.tint.b * shade,
+                           0.0f,
+                           1.0f) *
+                255.0f);
+          }
+        }
+        return;
+      }
+    }
+  }
 
   hmap::TerrainTextureParams params;
   params.base = this->biome.colors.base;

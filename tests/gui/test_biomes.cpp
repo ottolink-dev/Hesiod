@@ -14,10 +14,12 @@
 #include "hesiod/gui/widgets/biomes/biome_lut_canvas.hpp"
 #include "hesiod/gui/widgets/biomes/biome_lut_editor_widget.hpp"
 #include "hesiod/gui/widgets/biomes/biome_swatch_preview.hpp"
+#include "hesiod/gui/widgets/biomes/biome_texture_editor_widget.hpp"
 #include "hesiod/model/biomes/biome_library_manager.hpp"
 #include "hesiod/model/biomes/biome_serialization.hpp"
 #include "hesiod/model/biomes/virtual_biome_field.hpp"
 #include "hesiod/model/graph/graph_node.hpp"
+#include "hesiod/model/nodes/biome_texture_node.hpp"
 #include "hesiod/model/nodes/node_factory.hpp"
 
 using namespace hesiod;
@@ -139,15 +141,20 @@ private Q_SLOTS:
 
     QVERIFY(p_bf != nullptr);
     QVERIFY(!p_bf->empty());
-    QVERIFY(!p_bf->biome_labels.empty());
-    QVERIFY(!p_bf->scalars.empty());
+    QVERIFY(p_bf->biome_count() > 0);
+    QVERIFY(!p_bf->collect_scalar_keys().empty());
     QVERIFY(p_id != nullptr);
     QVERIFY(p_prev != nullptr);
 
-    const hmap::Array base_r = p_bf->base.channel(0).to_array(cfg->cm_cpu);
-    QCOMPARE(base_r.shape.x, 64);
-    QCOMPARE(base_r.shape.y, 64);
-    QVERIFY(base_r.max() > 0.0f);
+    const hmap::Array w0 = p_bf->weights[0].to_array(cfg->cm_cpu);
+    QCOMPARE(w0.shape.x, 64);
+    QCOMPARE(w0.shape.y, 64);
+
+    // verify weights sum to ~1 at sample pixel
+    float w_sum = 0.0f;
+    for (size_t k = 0; k < p_bf->biome_count(); ++k)
+      w_sum += p_bf->weights[k].to_array(cfg->cm_cpu)(32, 32);
+    QVERIFY(std::abs(w_sum - 1.0f) < 1e-3f);
 
     // Delaunay mode
     auto *mode_attr = p_bm->get_meta_group()
@@ -166,10 +173,94 @@ private Q_SLOTS:
 
     graph->update(id_bm);
 
-    const hmap::Array del_r = p_bf->base.channel(0).to_array(cfg->cm_cpu);
-    QCOMPARE(del_r.shape.x, 64);
-    QCOMPARE(del_r.shape.y, 64);
-    QVERIFY(del_r.max() > 0.0f);
+    const hmap::Array del_w0 = p_bf->weights[0].to_array(cfg->cm_cpu);
+    QCOMPARE(del_w0.shape.x, 64);
+    QCOMPARE(del_w0.shape.y, 64);
+
+    float del_sum = 0.0f;
+    for (size_t k = 0; k < p_bf->biome_count(); ++k)
+      del_sum += p_bf->weights[k].to_array(cfg->cm_cpu)(32, 32);
+    QVERIFY(std::abs(del_sum - 1.0f) < 1e-2f);
+  }
+
+  void test_biome_scalar_and_mask()
+  {
+    auto cfg = make_small_config({64, 64}, {1, 1});
+    auto graph = std::make_shared<GraphNode>("test_biome_scalar_mask", cfg);
+
+    const std::string id_x = graph->add_node("Slope");
+    const std::string id_y = graph->add_node("Slope");
+    const std::string id_bm = graph->add_node("BiomeMap");
+    const std::string id_bs = graph->add_node("BiomeScalar");
+    const std::string id_bmask = graph->add_node("BiomeMask");
+
+    graph->new_link(id_x, "output", id_bm, "x");
+    graph->new_link(id_y, "output", id_bm, "y");
+    graph->new_link(id_bm, "biome_field", id_bs, "biome_field");
+    graph->new_link(id_bm, "biome_field", id_bmask, "biome_field");
+
+    auto *p_bm = graph->get_node_ref_by_id<BaseNode>(id_bm);
+    auto *p_bs = graph->get_node_ref_by_id<BaseNode>(id_bs);
+    auto *p_bmask = graph->get_node_ref_by_id<BaseNode>(id_bmask);
+    QVERIFY(p_bm != nullptr);
+    QVERIFY(p_bs != nullptr);
+    QVERIFY(p_bmask != nullptr);
+
+    BiomeLutData lut;
+    lut.name = "Two-Biome Test";
+
+    BiomeLutEntryData e0;
+    e0.source_id = "test_a";
+    e0.biome = hmap::Biome("Alpha");
+    e0.biome.scalars["erodibility"] = 0.2f;
+    e0.centroid = {0.1f, 0.5f};
+
+    BiomeLutEntryData e1;
+    e1.source_id = "test_b";
+    e1.biome = hmap::Biome("Beta");
+    e1.biome.scalars["erodibility"] = 0.8f;
+    e1.centroid = {0.9f, 0.5f};
+
+    lut.entries = {e0, e1};
+
+    p_bm->get_meta_group()
+        .current()
+        .find("lut_json")
+        ->try_cast<meta::Attribute<std::string>>()
+        ->set_value(biome_lut_data_to_string(lut));
+
+    p_bs->get_meta_group()
+        .current()
+        .find("scalar_key")
+        ->try_cast<meta::Attribute<std::string>>()
+        ->set_value("erodibility");
+    p_bs->get_meta_group()
+        .current()
+        .find("gain")
+        ->try_cast<meta::Attribute<float>>()
+        ->set_value(2.0f);
+
+    p_bmask->get_meta_group()
+        .current()
+        .find("biomes")
+        ->try_cast<meta::Attribute<std::string>>()
+        ->set_value("Beta");
+
+    graph->update();
+
+    auto *p_scalar_out = p_bs->get_value_ref<hmap::VirtualArray>("output");
+    auto *p_mask_out = p_bmask->get_value_ref<hmap::VirtualArray>("mask");
+    QVERIFY(p_scalar_out != nullptr);
+    QVERIFY(p_mask_out != nullptr);
+
+    const hmap::Array sc = p_scalar_out->to_array(cfg->cm_cpu);
+    QVERIFY(sc.min() >= 0.35f);
+    QVERIFY(sc.max() <= 1.65f);
+
+    const hmap::Array mk = p_mask_out->to_array(cfg->cm_cpu);
+    QVERIFY(mk.min() >= 0.0f);
+    QVERIFY(mk.max() <= 1.0f);
+    QVERIFY(mk.max() > 0.5f);
   }
 
   void test_terrain_texture_with_biome_field()
@@ -213,16 +304,14 @@ private Q_SLOTS:
 
     graph->update();
 
-    // verify BiomeField itself carries the magenta biome surface color
+    // verify BiomeField carries the magenta biome entry and full weight
     auto *p_bf = p_bm->get_value_ref<VirtualBiomeField>("biome_field");
     QVERIFY(p_bf != nullptr);
     QVERIFY(!p_bf->empty());
+    QCOMPARE(p_bf->biome_count(), static_cast<size_t>(1));
 
-    const hmap::Array bf_r = p_bf->base.channel(0).to_array(cfg->cm_cpu);
-    const hmap::Array bf_g = p_bf->base.channel(1).to_array(cfg->cm_cpu);
-    const hmap::Array bf_b = p_bf->base.channel(2).to_array(cfg->cm_cpu);
-    QVERIFY(bf_r.mean() > bf_g.mean() + 0.5f);
-    QVERIFY(bf_b.mean() > bf_g.mean() + 0.5f);
+    const hmap::Array w0 = p_bf->weights[0].to_array(cfg->cm_cpu);
+    QVERIFY(std::abs(w0.mean() - 1.0f) < 1e-4f);
 
     // verify TerrainTexture accepts VirtualBiomeField and produces a valid texture
     auto *p_tt = graph->get_node_ref_by_id<BaseNode>(id_tt);
@@ -256,6 +345,77 @@ private Q_SLOTS:
     BiomeLibraryWidget lib_win;
     lib_win.refresh_all();
     QVERIFY(lib_win.windowTitle() == "Biome Library");
+  }
+
+  void test_biome_texture_modes_and_override_ports()
+  {
+    auto cfg = make_small_config({64, 64}, {1, 1});
+    auto graph = std::make_shared<GraphNode>("test_biome_texture", cfg);
+
+    const std::string id_z = graph->add_node("Slope");
+    const std::string id_y = graph->add_node("Slope");
+    const std::string id_bm = graph->add_node("BiomeMap");
+    const std::string id_bt = graph->add_node("BiomeTexture");
+
+    graph->new_link(id_z, "output", id_bm, "x");
+    graph->new_link(id_y, "output", id_bm, "y");
+    graph->new_link(id_z, "output", id_bt, "elevation");
+    graph->new_link(id_bm, "biome_field", id_bt, "biome_field");
+
+    auto *p_bm = graph->get_node_ref_by_id<BaseNode>(id_bm);
+    auto *p_bt = graph->get_node_ref_by_id<BiomeTextureNode>(id_bt);
+    QVERIFY(p_bm != nullptr);
+    QVERIFY(p_bt != nullptr);
+    QVERIFY(BiomeTextureEditorWidget::is_needed(*p_bt));
+
+    BiomeLutData lut;
+    lut.name = "Mixed Style Test";
+
+    BiomeLutEntryData e0;
+    e0.source_id = "grad_biome";
+    e0.biome = hmap::Biome("GradBiome");
+    e0.centroid = {0.2f, 0.5f};
+    e0.surface.mode = BiomeSurfaceMode::GRADIENT;
+    e0.surface.gradient_stops = {{0.0f, {0.1f, 0.2f, 0.8f}}, {1.0f, {0.9f, 0.8f, 0.2f}}};
+
+    BiomeLutEntryData e1;
+    e1.source_id = "pal_biome";
+    e1.biome = hmap::Biome("PalBiome");
+    e1.centroid = {0.8f, 0.5f};
+    e1.surface.mode = BiomeSurfaceMode::PALETTE;
+
+    lut.entries = {e0, e1};
+
+    p_bm->get_meta_group()
+        .current()
+        .find("lut_json")
+        ->try_cast<meta::Attribute<std::string>>()
+        ->set_value(biome_lut_data_to_string(lut));
+
+    graph->update();
+
+    auto *p_tex = p_bt->get_value_ref<hmap::VirtualTexture>("texture");
+    QVERIFY(p_tex != nullptr);
+    const hmap::Array r0 = p_tex->channel(0).to_array(cfg->cm_cpu);
+    QCOMPARE(r0.shape.x, 64);
+    QCOMPARE(r0.shape.y, 64);
+    QVERIFY(r0.max() > 0.0f);
+
+    BiomeTextureOverridesData ov;
+    ov.overrides["grad_biome"].expose_port = true;
+
+    p_bt->get_meta_group()
+        .current()
+        .find("overrides_json")
+        ->try_cast<meta::Attribute<std::string>>()
+        ->set_value(biome_texture_overrides_to_string(ov));
+    p_bt->sync_override_ports();
+
+    const std::string port_name = biome_override_port_name("grad_biome");
+    QVERIFY(p_bt->has_port(port_name));
+
+    BiomeTextureEditorWidget bt_editor([p_bt]() -> BaseNode * { return p_bt; });
+    bt_editor.sync_from_model();
   }
 };
 

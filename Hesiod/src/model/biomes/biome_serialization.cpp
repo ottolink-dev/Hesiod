@@ -59,6 +59,7 @@ BiomeLutEntryData make_lut_entry_from_record(const BiomeRecord &record,
                     std::clamp(centroid.y, 0.0f, 1.0f)};
   entry.weight = std::max(weight, 0.05f);
   entry.display_color = record.display_color;
+  entry.surface = record.surface;
   return entry;
 }
 
@@ -178,6 +179,8 @@ nlohmann::json biome_record_to_json(const BiomeRecord &record)
   if (record.display_color.has_value())
     j["display_color"] = vec3_to_json(*record.display_color);
 
+  j["surface"] = biome_surface_style_to_json(record.surface);
+
   return j;
 }
 
@@ -209,6 +212,10 @@ void biome_record_from_json(const nlohmann::json &j, BiomeRecord &record)
     vec3_from_json(j["display_color"], col);
     record.display_color = col;
   }
+
+  record.surface = BiomeSurfaceStyle{};
+  if (j.contains("surface"))
+    biome_surface_style_from_json(j["surface"], record.surface);
 }
 
 nlohmann::json biome_lut_entry_to_json(const BiomeLutEntryData &entry)
@@ -224,6 +231,8 @@ nlohmann::json biome_lut_entry_to_json(const BiomeLutEntryData &entry)
   if (entry.display_color.has_value())
     j["display_color"] = vec3_to_json(*entry.display_color);
 
+  j["surface"] = biome_surface_style_to_json(entry.surface);
+
   return j;
 }
 
@@ -238,6 +247,10 @@ void biome_lut_entry_from_json(const nlohmann::json &j, BiomeLutEntryData &entry
   entry.source_id = j.value("source_id", std::string{});
   entry.modified = j.value("modified", false);
   entry.weight = std::max(j.value("weight", 1.0f), 0.05f);
+
+  entry.surface = BiomeSurfaceStyle{};
+  if (j.contains("surface"))
+    biome_surface_style_from_json(j["surface"], entry.surface);
 
   if (j.contains("centroid") && j["centroid"].is_array() && j["centroid"].size() >= 2)
   {

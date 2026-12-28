@@ -11,6 +11,7 @@
 #include "hesiod/model/biomes/biome_serialization.hpp"
 
 class QComboBox;
+class QDoubleSpinBox;
 class QLabel;
 class QLineEdit;
 class QPushButton;
@@ -98,6 +99,14 @@ private:
   ColorSwatch        *display_color_swatch = nullptr;
   QTableWidget       *scalars_table = nullptr;
   QPushButton        *add_scalar_btn = nullptr;
+
+  QComboBox      *surface_mode_combo = nullptr;
+  QWidget        *gradient_panel = nullptr;
+  QComboBox      *gradient_preset_combo = nullptr;
+  QWidget        *texture_panel = nullptr;
+  QLineEdit      *texture_path_edit = nullptr;
+  QPushButton    *texture_browse_btn = nullptr;
+  QDoubleSpinBox *texture_scale_spin = nullptr;
 
   std::array<ColorSwatch *, 7> role_swatches{};
 

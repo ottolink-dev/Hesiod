@@ -2,49 +2,56 @@
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
 #pragma once
+#include <cstdint>
 #include <string>
-#include <unordered_map>
 #include <vector>
 
 #include <glm/vec2.hpp>
+#include <glm/vec3.hpp>
 
 #include "highmap/virtual_array/virtual_array.hpp"
-#include "highmap/virtual_array/virtual_texture.hpp"
+#include "highmap/world/biome/biome.hpp"
+
+#include "hesiod/model/biomes/biome_surface_style.hpp"
 
 namespace hesiod
 {
 
 /**
+ * @struct BiomeFieldEntry
+ * @brief Metadata and properties for a single biome slot in a VirtualBiomeField.
+ */
+struct BiomeFieldEntry
+{
+  std::string       id = "";
+  std::string       label = "";
+  glm::vec3         display_color = {0.5f, 0.5f, 0.5f};
+  hmap::Biome       biome;
+  BiomeSurfaceStyle surface;
+};
+
+/**
  * @struct VirtualBiomeField
- * @brief Tiled virtual equivalent of hmap::BiomeField storing spatially varying
- * 3-channel RGB surface role maps and named scalar maps across graph tiles.
+ * @brief Weight-centric tiled biome partition storing one normalized spatial
+ * weight VirtualArray per biome entry alongside each biome's metadata, colors,
+ * and scalar properties.
  */
 struct VirtualBiomeField
 {
-  static constexpr int ROLE_COUNT = 7;
-  static constexpr int COLOR_CHANNEL_COUNT = ROLE_COUNT * 3;
+  // --- Spatial biome weights (one normalized VirtualArray per entry)
 
-  // --- Surface role RGB maps (3 channels each)
+  std::vector<hmap::VirtualArray> weights;
 
-  hmap::VirtualTexture base;
-  hmap::VirtualTexture dry;
-  hmap::VirtualTexture subsoil;
-  hmap::VirtualTexture sediment;
-  hmap::VirtualTexture cliff;
-  hmap::VirtualTexture ridge;
-  hmap::VirtualTexture cover;
+  // --- Biome entry metadata (same size & order as weights)
 
-  // --- Named scalar maps
+  std::vector<BiomeFieldEntry> entries;
 
-  std::unordered_map<std::string, hmap::VirtualArray> scalars;
+  // --- Grid configuration
 
-  // --- Metadata
-
-  std::vector<std::string> biome_labels;
-  glm::ivec2               shape = {0, 0};
-  glm::ivec2               tile_shape = {0, 0};
-  int                      halo = 0;
-  hmap::StorageMode        storage_mode = hmap::StorageMode::VA_RAM;
+  glm::ivec2        shape = {0, 0};
+  glm::ivec2        tile_shape = {0, 0};
+  int               halo = 0;
+  hmap::StorageMode storage_mode = hmap::StorageMode::VA_RAM;
 
   // --- Constructors
 
@@ -53,133 +60,30 @@ struct VirtualBiomeField
   VirtualBiomeField(glm::ivec2        shape_,
                     glm::ivec2        tile_shape_,
                     int               halo_,
-                    hmap::StorageMode storage_mode_)
-  {
-    this->reconfigure(shape_, tile_shape_, halo_, storage_mode_);
-  }
+                    hmap::StorageMode storage_mode_);
 
   // --- Configuration & queries
 
   void reconfigure(glm::ivec2        shape_,
                    glm::ivec2        tile_shape_,
                    int               halo_,
-                   hmap::StorageMode storage_mode_)
-  {
-    this->shape = shape_;
-    this->tile_shape = tile_shape_;
-    this->halo = halo_;
-    this->storage_mode = storage_mode_;
+                   hmap::StorageMode storage_mode_);
 
-    this->base = hmap::VirtualTexture(shape_, tile_shape_, halo_, 3, storage_mode_);
-    this->dry = hmap::VirtualTexture(shape_, tile_shape_, halo_, 3, storage_mode_);
-    this->subsoil = hmap::VirtualTexture(shape_, tile_shape_, halo_, 3, storage_mode_);
-    this->sediment = hmap::VirtualTexture(shape_, tile_shape_, halo_, 3, storage_mode_);
-    this->cliff = hmap::VirtualTexture(shape_, tile_shape_, halo_, 3, storage_mode_);
-    this->ridge = hmap::VirtualTexture(shape_, tile_shape_, halo_, 3, storage_mode_);
-    this->cover = hmap::VirtualTexture(shape_, tile_shape_, halo_, 3, storage_mode_);
+  void   resize_biomes(size_t count);
+  bool   empty() const;
+  size_t biome_count() const;
 
-    this->scalars.clear();
-  }
+  std::vector<std::string> collect_scalar_keys() const;
+  int                      find_entry_index(const std::string &id_or_label) const;
 
-  bool empty() const
-  {
-    return this->shape.x <= 0 || this->shape.y <= 0 || this->base.channels() < 3;
-  }
+  std::vector<hmap::VirtualArray *>       weight_ptrs();
+  std::vector<const hmap::VirtualArray *> weight_ptrs() const;
 
-  hmap::VirtualArray &ensure_scalar(const std::string &key)
-  {
-    auto it = this->scalars.find(key);
-    if (it != this->scalars.end())
-      return it->second;
+  void   sync_overlap_buffers();
+  size_t live_memory_bytes() const;
 
-    auto [inserted, _] = this->scalars.emplace(key,
-                                               hmap::VirtualArray(this->shape,
-                                                                  this->tile_shape,
-                                                                  this->halo,
-                                                                  this->storage_mode));
-    return inserted->second;
-  }
-
-  std::vector<hmap::VirtualArray *> color_channels_ptr()
-  {
-    std::vector<hmap::VirtualArray *> ptrs;
-    ptrs.reserve(COLOR_CHANNEL_COUNT);
-
-    auto append_role = [&ptrs](hmap::VirtualTexture &tex)
-    {
-      for (int c = 0; c < 3 && c < tex.channels(); ++c)
-        ptrs.push_back(&tex.channel(c));
-    };
-
-    append_role(this->base);
-    append_role(this->dry);
-    append_role(this->subsoil);
-    append_role(this->sediment);
-    append_role(this->cliff);
-    append_role(this->ridge);
-    append_role(this->cover);
-
-    return ptrs;
-  }
-
-  std::vector<const hmap::VirtualArray *> color_channels_ptr() const
-  {
-    std::vector<const hmap::VirtualArray *> ptrs;
-    ptrs.reserve(COLOR_CHANNEL_COUNT);
-
-    auto append_role = [&ptrs](const hmap::VirtualTexture &tex)
-    {
-      for (int c = 0; c < 3 && c < tex.channels(); ++c)
-        ptrs.push_back(&tex.channel(c));
-    };
-
-    append_role(this->base);
-    append_role(this->dry);
-    append_role(this->subsoil);
-    append_role(this->sediment);
-    append_role(this->cliff);
-    append_role(this->ridge);
-    append_role(this->cover);
-
-    return ptrs;
-  }
-
-  void sync_overlap_buffers()
-  {
-    if (this->empty())
-      return;
-
-    this->base.sync_overlap_buffers();
-    this->dry.sync_overlap_buffers();
-    this->subsoil.sync_overlap_buffers();
-    this->sediment.sync_overlap_buffers();
-    this->cliff.sync_overlap_buffers();
-    this->ridge.sync_overlap_buffers();
-    this->cover.sync_overlap_buffers();
-
-    for (auto &[_, arr] : this->scalars)
-      arr.sync_overlap_buffers();
-  }
-
-  size_t live_memory_bytes() const
-  {
-    if (this->empty())
-      return 0;
-
-    size_t total = 0;
-    total += this->base.live_memory_bytes();
-    total += this->dry.live_memory_bytes();
-    total += this->subsoil.live_memory_bytes();
-    total += this->sediment.live_memory_bytes();
-    total += this->cliff.live_memory_bytes();
-    total += this->ridge.live_memory_bytes();
-    total += this->cover.live_memory_bytes();
-
-    for (const auto &[_, arr] : this->scalars)
-      total += arr.live_memory_bytes();
-
-    return total;
-  }
+  std::vector<uint8_t> to_preview_img_8bit(glm::ivec2               img_shape,
+                                           const hmap::ComputeMode &cm) const;
 };
 
 } // namespace hesiod

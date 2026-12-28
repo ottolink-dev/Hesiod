@@ -64,8 +64,8 @@ template <typename T> std::string get_data_info(BaseNode *node, const std::strin
   else if constexpr (std::is_same_v<T, VirtualBiomeField>)
   {
     return std::format("biomes: {}, scalars: {}",
-                       p_val->biome_labels.size(),
-                       p_val->scalars.size());
+                       p_val->biome_count(),
+                       p_val->collect_scalar_keys().size());
   }
   else
   {
