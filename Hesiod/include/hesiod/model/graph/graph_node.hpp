@@ -49,7 +49,7 @@ public:
 
   // --- Config ---
   GraphConfig *get_config_ref();
-  void         change_config_values(const GraphConfig &new_config);
+  void change_config_values(const GraphConfig &new_config, bool trigger_update = true);
 
   // --- Node Factory ---
   std::string add_node(const std::string &node_type, const std::string &id = "");
@@ -81,7 +81,7 @@ public:
   void stop_update();
 
   // --- Others ---
-  void        reseed(bool backward);
+  void        reseed(bool backward, bool trigger_update = true);
   std::string runtime_info_to_string(const char separator = ',') const;
 
   // --- Compute Callbacks ---

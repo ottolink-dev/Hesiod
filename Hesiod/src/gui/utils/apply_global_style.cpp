@@ -193,11 +193,11 @@ void apply_global_style(QApplication &app)
   // synchronize graph viewer and node styles
   apply_graph_style();
 
-  // update all active graph viewers and tab strips
+  // update all active graph viewers (including GraphManagerWidget) and tab strips
   for (QWidget *top : QApplication::topLevelWidgets())
   {
-    for (GraphNodeWidget *gnw : top->findChildren<GraphNodeWidget *>())
-      gnw->update_style();
+    for (gngui::GraphViewer *gv : top->findChildren<gngui::GraphViewer *>())
+      gv->update_style();
 
     for (GraphTabStrip *strip : top->findChildren<GraphTabStrip *>())
       strip->update();

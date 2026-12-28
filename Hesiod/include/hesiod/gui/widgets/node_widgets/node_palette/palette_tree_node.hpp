@@ -2,6 +2,7 @@
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
 #pragma once
+#include <map>
 #include <memory>
 #include <vector>
 
@@ -21,6 +22,12 @@ struct PaletteTreeNode
   QColor                                        accent;
   std::vector<QString>                          leaves; // node types, sorted
   std::vector<std::shared_ptr<PaletteTreeNode>> children;
+
+  // optional per-leaf overrides for virtual categories (e.g. Favorite), so each
+  // node still carries its original category's accent and fallback glyph
+  std::map<QString, QString> leaf_categories;
+  std::map<QString, QColor>  leaf_accents;
+  QString                    empty_hint;
 
   int total_leaves() const
   {

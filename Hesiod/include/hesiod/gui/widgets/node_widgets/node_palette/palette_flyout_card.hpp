@@ -42,12 +42,24 @@ public:
 
   void set_style(const NodePalettePalette &style);
 
+  /// Wire the per-row favorite star toggle; propagated to sub-category cards.
+  void set_favorite_handlers(std::function<bool(const QString &)> is_favorite,
+                             std::function<void(const QString &)> on_toggle_favorite,
+                             const QColor                        &favorite_accent);
+
   /// Show @p node beside @p anchor_global (a point on the edge it opens from),
   /// on the left of it when @p prefer_left or when the screen ends first.
   void present(const std::shared_ptr<PaletteTreeNode> &node,
                const QPoint                           &anchor_global,
                bool                                    prefer_left = false);
+  /// Update the open card's rows and size in place (e.g. Favorite list changed).
+  void refresh_node(const std::shared_ptr<PaletteTreeNode> &node);
+  /// Repaint this card and any open child cards.
+  void repaint_tree();
   void dismiss();
+
+  /// Click target of the favorite star for @p row in widget coordinates, or empty.
+  QRectF star_hit_rect_for_row(int row) const;
 
   bool                   is_open() const;
   const PaletteTreeNode *node() const;
@@ -101,6 +113,7 @@ private:
   void   rebuild_rows();
   QRect  compute_geometry(const QPoint &anchor_global, bool prefer_left);
   int    row_at_pos(const QPointF &pos) const;
+  QRectF star_hit_rect_in_row(const QRectF &row_rect) const;
   void   set_active_row(int row);
   void   step_row(int direction);
   void   scroll_to_row(int row);
@@ -113,15 +126,21 @@ private:
 
   NodePalettePalette                   style;
   std::function<void(const QString &)> on_pick;
+  std::function<bool(const QString &)> is_favorite;
+  std::function<void(const QString &)> on_toggle_favorite;
+  QColor                               favorite_accent;
   std::shared_ptr<PaletteTreeNode>     current_node;
   std::vector<Row>                     rows;
   qreal                                total_content_h = 0.0;
   bool                                 open_state = false;
   bool                                 opened_left = false;
   bool                                 hovered = false;
+  bool                                 star_hovered = false;
   int                                  active_row = -1;
   int                                  open_child_row = -1;
   int                                  pending_child_row = -1;
+  QPoint                               last_anchor;
+  bool                                 last_prefer_left = false;
 
   QRect geom_from;
   QRect geom_to;

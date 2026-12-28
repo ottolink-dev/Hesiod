@@ -58,6 +58,7 @@ const NodeIconDef node_icon_parts[] = {
     {"mask", "O8 8 5.8 # M8 2.2 A8 8 5.8 -90 90 Z !"},
     {"cube", "@hex M8 8 V14 M8 8 L2.8 5 M8 8 L13.2 5"},
     {"wave", "M1.5 8 C3.5 6 5.5 10 8 8 C10.5 6 12.5 10 14.5 8"},
+    {"star", "M8 2 L9.7 6.1 L14 6.5 L10.7 9.4 L11.7 13.7 L8 11.4 L4.3 13.7 L5.3 9.4 L2 6.5 L6.3 6.1 Z"},
 };
 
 const NodeIconDef node_icon_drawings[] = {
@@ -70,6 +71,7 @@ const NodeIconDef node_icon_drawings[] = {
     {"Debug/", "O8 8 4 M8 1.5 V6 M8 10 V14.5 M1.5 8 H6 M10 8 H14.5"},
     {"Erosion/", "D3.5 5 1.1 D11.6 6.8 1.1 D6.8 12 1.1 D9.6 9.6 1.1 D4.2 8.8 1.1"},
     {"Export/", "M2 10 V14 H14 V10 M8 10.5 V2 K8 2 -90 3.4"},
+    {"Favorite/", "@star"},
     {"Filter/", "M2 3.5 H14 L9.5 8.5 V13.5 L6.5 11.8 V8.5 Z"},
     {"Flora/", "M8 2 Q13.5 8 8 13 Q2.5 8 8 2 Z M8 7 V14.5"},
     {"Geometry/", "@cube"},

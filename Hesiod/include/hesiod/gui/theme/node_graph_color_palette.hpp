@@ -66,6 +66,7 @@ struct NodeGraphColorPalette
       {"Boundaries", QColor(152, 105, 195, 255)},
       {"Bridges", QColor(105, 195, 118, 255)},
       {"Export", QColor(105, 173, 195, 255)},
+      {"Favorite", QColor(235, 185, 65, 255)},
       {"Terrain Features", QColor(105, 195, 185, 255)},
   };
 };

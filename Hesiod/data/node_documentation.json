@@ -4516,9 +4516,11 @@
                 "keys": [
                     "gradient1",
                     "reverse_colormap1",
+                    "normalize_input1",
                     "sat_percentile1",
                     "gradient2",
                     "reverse_colormap2",
+                    "normalize_input2",
                     "sat_percentile2",
                     "mix_method",
                     "sharpness"
@@ -4544,6 +4546,18 @@
                 "key": "mix_method",
                 "label": "Color Mix Method",
                 "type": "Enumeration"
+            },
+            "normalize_input1": {
+                "description": "Normalize and clip input 1 to [0, 1] before color mapping.",
+                "key": "normalize_input1",
+                "label": "Normalize Input",
+                "type": "Bool"
+            },
+            "normalize_input2": {
+                "description": "Normalize and clip input 2 to [0, 1] before color mapping.",
+                "key": "normalize_input2",
+                "label": "Normalize Input",
+                "type": "Bool"
             },
             "reverse_colormap1": {
                 "description": "Reverse the colormap 1 range.",
@@ -4613,7 +4627,9 @@
                     "gradient",
                     "reverse_colormap",
                     "reverse_alpha",
-                    "clamp_alpha"
+                    "clamp_alpha",
+                    "normalize_input",
+                    "normalize_alpha"
                 ],
                 "name": "main"
             }
@@ -4630,6 +4646,18 @@
                 "key": "gradient",
                 "label": "gradient",
                 "type": "Color gradient"
+            },
+            "normalize_alpha": {
+                "description": "Normalize and clip the input alpha map to [0, 1].",
+                "key": "normalize_alpha",
+                "label": "Normalize Alpha",
+                "type": "Bool"
+            },
+            "normalize_input": {
+                "description": "Normalize and clip the input values to [0, 1] before color mapping.",
+                "key": "normalize_input",
+                "label": "Normalize Input",
+                "type": "Bool"
             },
             "reverse_alpha": {
                 "description": "Reverse the input alpha map.",
@@ -12842,6 +12870,9 @@
                     "evap_rate",
                     "talus_slope",
                     "collapse_rate",
+                    "ridge_sharpening",
+                    "ridge_reverse",
+                    "flow_noise",
                     "enable_default_bedrock",
                     "bd_elevation_strength",
                     "bd_slope_strength",
@@ -12879,6 +12910,9 @@
                     "evap_rate",
                     "talus_slope",
                     "collapse_rate",
+                    "ridge_sharpening",
+                    "ridge_reverse",
+                    "flow_noise",
                     "enable_default_bedrock",
                     "bd_elevation_strength",
                     "bd_slope_strength",
@@ -13076,6 +13110,18 @@
                 "description": "Amplitude of the ridge forcing relative to the terrain elevation range; controls how strongly ridges are accentuated.",
                 "key": "ridge_elevation_amplitude",
                 "label": "Ridge Height",
+                "type": "Float"
+            },
+            "ridge_reverse": {
+                "description": "If true, sharpens concave valleys and channels instead of convex ridges during the ridge pinching passes.",
+                "key": "ridge_reverse",
+                "label": "Reverse Ridge Sharpening",
+                "type": "Bool"
+            },
+            "ridge_sharpening": {
+                "description": "Planar-ridge sharpening strength in [0, 1] using focused erosion, one-sided bank collapse, and inward-normal ridge pinching.",
+                "key": "ridge_sharpening",
+                "label": "Ridge Sharpening",
                 "type": "Float"
             },
             "ridge_spatial_frequency": {
@@ -21209,22 +21255,50 @@
     },
     "Remap": {
         "category": "Filter/Range",
-        "description": "The Remap operator is used to adjust the elevation values across the entire dataset, effectively changing the range of elevation data to match a desired output scale or to normalize the data.",
+        "description": "The Remap operator adjusts elevation values to a target output range. It supports linear min-max remapping, statistical clamp-and-normalize (clipping outliers around the mean by a standard-deviation multiplier before remapping), and output inversion.",
         "label": "Remap",
         "parameter_groups": [
             {
                 "keys": [
-                    "remap"
+                    "remap",
+                    "inverse",
+                    "clamp_and_normalize",
+                    "multiplier",
+                    "smooth_transition"
                 ],
                 "name": "main"
             }
         ],
         "parameters": {
+            "clamp_and_normalize": {
+                "description": "Enables clamp-and-normalize mode: centers values around the mean, clips outliers to plus or minus multiplier standard deviations, normalizes to [0, 1], and remaps to the target output range.",
+                "key": "clamp_and_normalize",
+                "label": "Clamp and Normalize",
+                "type": "Bool"
+            },
+            "inverse": {
+                "description": "Inverts the values before remapping to the target output range so low input values map to the upper bound and high input values map to the lower bound.",
+                "key": "inverse",
+                "label": "Invert Output",
+                "type": "Bool"
+            },
+            "multiplier": {
+                "description": "Standard deviation multiplier defining the clipping window (mean plus or minus multiplier times standard deviation) when Clamp and Normalize is enabled.",
+                "key": "multiplier",
+                "label": "Std. Dev. Multiplier",
+                "type": "Float"
+            },
             "remap": {
-                "description": "Target range: define the new minimum and maximum values to remap the elevation values to.",
+                "description": "Target output range defining the minimum and maximum values to remap elevation values into.",
                 "key": "remap",
-                "label": "remap",
+                "label": "Output Range",
                 "type": "Value range"
+            },
+            "smooth_transition": {
+                "description": "Applies a cubic smoothstep transition around the clipping boundaries when Clamp and Normalize is enabled.",
+                "key": "smooth_transition",
+                "label": "Smooth Transition",
+                "type": "Bool"
             }
         },
         "ports": {
@@ -21403,7 +21477,7 @@
     },
     "RidgeAccentuate": {
         "category": "Filter/Advanced Filters",
-        "description": "Accentuate ridges by gradient-directed resampling along the terrain normal direction. The terrain surface normal is computed at a scale controlled by radius, and the sampling position is displaced along the horizontal normal direction proportional to strength.",
+        "description": "Accentuates ridges into crisp planar facets using multiscale iterative convex inward-normal pinching. At each active pyramid level, convex ridge shoulders are pinched inward along the horizontal downhill normal in CFL-safe sub-pixel steps while peaks and descending 1D ridge spines remain pinned; only the monotone pinching delta is upsampled and added back, preserving fine terrain detail without blurring. When reverse is true, concave valley shoulders are pinched upward along the uphill normal while preserving valley thalwegs.",
         "label": "RidgeAccentuate",
         "parameter_groups": [
             {
@@ -21508,19 +21582,19 @@
                 "type": "Float"
             },
             "radius": {
-                "description": "Filter radius with respect to the domain size, used to smooth terrain before computing the normal.",
+                "description": "Fine-scale cutoff radius relative to the domain size. Pyramid levels finer than this radius are attenuated or skipped so fine detail and noise are left untouched and unblurred. A value of 0 keeps all scales active.",
                 "key": "radius",
                 "label": "Radius",
                 "type": "Float"
             },
             "reverse": {
-                "description": "If true, inverts the displacement direction to form valleys and channels instead of ridges.",
+                "description": "If true, sharpens concave valleys and channels instead of convex ridges.",
                 "key": "reverse",
                 "label": "Reverse",
                 "type": "Bool"
             },
             "strength": {
-                "description": "Displacement amount and ridge sharpening intensity.",
+                "description": "Normalized displacement budget controlling sharpening intensity in domain units.",
                 "key": "strength",
                 "label": "Strength",
                 "type": "Float"

@@ -202,11 +202,6 @@ void ProjectUI::setup_connections()
                 &GraphTabsWidget::update_tab_widget);
 
   this->connect(this->graph_manager_widget,
-                &GraphManagerWidget::list_reordered,
-                this->graph_tabs_widget,
-                &GraphTabsWidget::update_tab_widget);
-
-  this->connect(this->graph_manager_widget,
                 &GraphManagerWidget::new_graph_added,
                 this->graph_tabs_widget,
                 &GraphTabsWidget::update_tab_widget);
@@ -233,11 +228,6 @@ void ProjectUI::setup_connections()
                 this,
                 [this](const std::string &graph_id, const std::string & /* id */)
                 { this->graph_manager_widget->update_combobox(graph_id); });
-
-  this->connect(this->graph_tabs_widget,
-                &GraphTabsWidget::update_started,
-                this,
-                [this]() { Q_EMIT this->graph_manager_widget->update_started(); });
 
   this->connect(this->graph_tabs_widget,
                 &GraphTabsWidget::update_finished,

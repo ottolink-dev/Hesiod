@@ -12,6 +12,7 @@
 #include <QPointer>
 #include <QPushButton>
 #include <QSplitter>
+#include <QTimer>
 #include <QWidget>
 
 #include "nlohmann/json.hpp"
@@ -20,6 +21,11 @@
 #include "gnodegui/node_proxy.hpp"
 
 #include "hesiod/gui/widgets/graph/coord_frame_widget.hpp"
+
+namespace hmap
+{
+class Array;
+}
 
 namespace hesiod
 {
@@ -65,11 +71,12 @@ public:
 
   std::string get_current_bg_tag() const;
   bool        get_elevation_range(float &vmin, float &vmax) const;
-  GraphNode  *get_p_graph_node();
+  bool sample_elevation_array(hmap::Array &out_array, float &vmin, float &vmax) const;
+  GraphNode *get_p_graph_node();
 
   void           json_from(nlohmann::json const &json);
   nlohmann::json json_to() const;
-  void           update_bg_image(float vmin, float vmax);
+  void update_bg_image(float vmin, float vmax, const hmap::Array *cached_array = nullptr);
 
 signals:
   void bg_image_updated(const std::string &graph_id, const QImage &image);
@@ -96,6 +103,7 @@ class GraphManagerWidget : public QWidget
 public:
   GraphManagerWidget(std::weak_ptr<GraphManager> p_graph_manager,
                      QWidget                    *parent = nullptr);
+  ~GraphManagerWidget() override;
 
   void clear();
 
@@ -107,17 +115,22 @@ public:
   void restore_window_state();
   void save_window_state() const;
 
+  // --- Accessors (used by tests and callers) ---
+  gngui::GraphViewer *get_graph_viewer_ref() const { return this->graph_viewer; }
+  CoordFrameWidget   *get_coord_frame_widget_ref() const
+  {
+    return this->coord_frame_widget;
+  }
+
 signals:
   // --- UI ---
   void graph_removed();
   void has_changed();
-  void list_reordered();
   void new_graph_added();
   void selected_graph_changed(const std::string &graph_id);
   void window_closed();
 
   // --- Graph ---
-  void update_started();
   void update_finished();
 
 public slots:
@@ -140,6 +153,12 @@ private slots:
 
 private:
   void add_graph_item(const std::string &id, QPointF scene_pos = QPointF(0.f, 0.f));
+  void handle_connection_request(const gngui::LinkEndpoints &link);
+  void handle_deletion_request(const std::vector<std::string>          &node_ids,
+                               const std::vector<gngui::LinkEndpoints> &links);
+  void populate_graph_viewer();
+  void remove_graph_internal(const std::string &graph_id);
+  void schedule_bg_images_update();
   void setup_reset_actions();
   void update_all_bg_images();
 
@@ -148,8 +167,12 @@ private:
   gngui::GraphViewer                                      *graph_viewer = nullptr;
   CoordFrameWidget                                        *coord_frame_widget = nullptr;
   QPushButton                                             *apply_button = nullptr;
+  QTimer                                                  *bg_update_timer = nullptr;
+  std::map<std::string, QPointer<GraphNodeProxy>>          node_proxies;
   std::map<std::string, QPointer<GraphPreviewLayerWidget>> preview_widgets;
   bool                                                     is_dirty = false;
+  bool                                                     bg_images_dirty = false;
+  bool                                                     is_syncing_selection = false;
   QList<QAction *>                                         reset_actions;
 };
 

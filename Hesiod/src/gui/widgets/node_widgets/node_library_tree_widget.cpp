@@ -37,6 +37,8 @@ void LibraryTreeWidget::mouseMoveEvent(QMouseEvent *e)
     return;
 
   std::string node_type = item->data(0, Qt::UserRole).toString().toStdString();
+  if (node_type.empty())
+    return;
 
   QMimeData *mime = new QMimeData();
   mime->setText(QString::fromStdString(node_type));

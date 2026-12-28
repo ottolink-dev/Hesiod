@@ -3,6 +3,8 @@
 #pragma once
 #include <filesystem>
 #include <functional>
+#include <string>
+#include <vector>
 
 #include <QApplication>
 #include <QColor>
@@ -58,6 +60,19 @@ void apply_animation_settings(bool enabled);
 
 /// The node palette style currently configured in the application settings.
 NodePalettePalette current_node_palette_palette();
+
+/** @brief Accent color configured for the user-defined Favorite category. */
+QColor favorite_category_color();
+
+/** @brief Replace the user's favorite node list, sync every open node list
+ *  widget across all tabs, and persist immediately to application settings.
+ */
+void apply_favorite_nodes(const std::vector<std::string> &favorites);
+
+/** @brief Add or remove @p node_type from the user's favorites, sync every open
+ *  node list widget, and persist immediately. Returns the new favorite state.
+ */
+bool toggle_favorite_node(const std::string &node_type);
 
 void clear_layout(QLayout *layout);
 

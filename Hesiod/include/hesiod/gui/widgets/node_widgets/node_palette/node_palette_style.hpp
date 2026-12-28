@@ -15,6 +15,12 @@
 namespace hesiod::node_palette
 {
 
+// --- favorite category
+constexpr const char *favorite_category = "Favorite";
+constexpr int         favorite_color_r = 235;
+constexpr int         favorite_color_g = 185;
+constexpr int         favorite_color_b = 65;
+
 // --- the card
 constexpr int   outer = 10; // card to the editor's edges, as the tool rail keeps
 constexpr int   header_min_height = 26; // the search field and the fold button
@@ -100,12 +106,24 @@ constexpr int   flyout_gap = 6;         // from the rail's card, or the parent c
 constexpr int   flyout_min_width = 200; // the card's width follows its longest row
 constexpr int   flyout_max_width = 296;
 constexpr int   flyout_title_room = 46;  // beside the title: its dot and the margins
-constexpr int   flyout_leaf_room = 34;   // beside a node's name: margins
+constexpr int   flyout_leaf_room = 46;   // beside a node's name: margins and star toggle
 constexpr int   flyout_branch_room = 58; // beside a sub-list's name: count and chevron
-constexpr int   flyout_icon = 16;        // the glyph ahead of a row's name
-constexpr int   flyout_icon_left = 9;    // from the row's edge
-constexpr int   flyout_icon_gap = 6;     // between the glyph and the name, in the width
-constexpr qreal flyout_text_gap = 9.0;   // the same, where the name is drawn
+constexpr qreal flyout_star_size = 13.0; // star toggle glyph inside a leaf row
+constexpr qreal flyout_star_hit_w = 24.0;
+constexpr qreal flyout_star_right = 4.0;
+constexpr qreal flyout_star_pill_inset = 2.0;
+constexpr qreal flyout_star_pill_radius = 5.0;
+constexpr qreal flyout_star_pill_alpha = 0.14;
+constexpr qreal flyout_star_rest_ink = 0.65;
+constexpr qreal flyout_star_active_ink = 0.88;
+constexpr qreal flyout_star_hover_ink = 1.0;
+constexpr qreal flyout_star_outline_ink = 0.42;
+constexpr qreal flyout_empty_ink = 0.55;
+constexpr int   flyout_empty_min_height = 56;
+constexpr int   flyout_icon = 16;      // the glyph ahead of a row's name
+constexpr int   flyout_icon_left = 9;  // from the row's edge
+constexpr int   flyout_icon_gap = 6;   // between the glyph and the name, in the width
+constexpr qreal flyout_text_gap = 9.0; // the same, where the name is drawn
 constexpr qreal flyout_text_min = 20.0;
 constexpr int   flyout_separator = 9;     // the room a separator takes
 constexpr qreal flyout_rule_inset = 14.0; // a separator, from the card's sides
