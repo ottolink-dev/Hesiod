@@ -30,6 +30,8 @@ constexpr const char *P_TEXTURE  = "texture";
 constexpr const char *A_GRADIENT1         = "gradient1";
 constexpr const char *A_GRADIENT2         = "gradient2";
 constexpr const char *A_MIX_METHOD        = "mix_method";
+constexpr const char *A_NORMALIZE_INPUT1  = "normalize_input1";
+constexpr const char *A_NORMALIZE_INPUT2  = "normalize_input2";
 constexpr const char *A_REVERSE_COLORMAP1 = "reverse_colormap1";
 constexpr const char *A_REVERSE_COLORMAP2 = "reverse_colormap2";
 constexpr const char *A_SAT_PERC1         = "sat_percentile1";
@@ -62,12 +64,14 @@ void setup_colorize_bivariate_node(BaseNode &node)
   add_color_gradient(node, A_GRADIENT1, "Gradient");
   node.set_metadata(A_GRADIENT1, meta::keys::ui::presets, presets);
   add_bool(node, A_REVERSE_COLORMAP1, "Reverse Colormap", false);
+  add_bool(node, A_NORMALIZE_INPUT1, "Normalize Input", false);
   add_float(node, A_SAT_PERC1, "Saturation Percentile", 0.f, 0.f, 50.f, "{:.1f}%");
 
   node.set_current_category("Colormap 2");
   add_color_gradient(node, A_GRADIENT2, "Gradient");
   node.set_metadata(A_GRADIENT2, meta::keys::ui::presets, presets);
   add_bool(node, A_REVERSE_COLORMAP2, "Reverse Colormap", false);
+  add_bool(node, A_NORMALIZE_INPUT2, "Normalize Input", false);
   add_float(node, A_SAT_PERC2, "Saturation Percentile", 0.f, 0.f, 50.f, "{:.1f}%");
 
   node.set_current_category("Blending");
@@ -100,6 +104,8 @@ void compute_colorize_bivariate_node(BaseNode &node)
   const auto &gradient1         = node.val<meta::ColorGradient>(A_GRADIENT1).value();
   const auto &gradient2         = node.val<meta::ColorGradient>(A_GRADIENT2).value();
   const auto  mix_method        = node.val_enum<hmap::MixMethod>(A_MIX_METHOD);
+  const auto  normalize_input1  = node.val<bool>(A_NORMALIZE_INPUT1);
+  const auto  normalize_input2  = node.val<bool>(A_NORMALIZE_INPUT2);
   const auto  reverse_colormap1 = node.val<bool>(A_REVERSE_COLORMAP1);
   const auto  reverse_colormap2 = node.val<bool>(A_REVERSE_COLORMAP2);
   const auto  sat_perc1         = 0.01f * node.val<float>(A_SAT_PERC1);
@@ -124,17 +130,38 @@ void compute_colorize_bivariate_node(BaseNode &node)
     colormap_colors2.push_back({data.color[0], data.color[1], data.color[2]});
   }
 
+  // --- Optional input normalization
+
+  hmap::VirtualArray  in1_norm;
+  hmap::VirtualArray  in2_norm;
+  hmap::VirtualArray *p_in1_src = p_in1;
+  hmap::VirtualArray *p_in2_src = p_in2;
+
+  if (normalize_input1)
+  {
+    in1_norm.copy_from(*p_in1, node.cfg().cm_cpu);
+    post_apply_normalize_and_clip(node, in1_norm);
+    p_in1_src = &in1_norm;
+  }
+
+  if (normalize_input2)
+  {
+    in2_norm.copy_from(*p_in2, node.cfg().cm_cpu);
+    post_apply_normalize_and_clip(node, in2_norm);
+    p_in2_src = &in2_norm;
+  }
+
   // --- Ranges with saturation percentiles
 
-  glm::vec2 range1 = (sat_perc1 > 0.f) ? p_in1->range_percentile(sat_perc1,
-                                                                 1.f - sat_perc1,
-                                                                 node.cfg().cm_cpu)
-                                       : p_in1->range(node.cfg().cm_cpu);
+  glm::vec2 range1 = (sat_perc1 > 0.f) ? p_in1_src->range_percentile(sat_perc1,
+                                                                     1.f - sat_perc1,
+                                                                     node.cfg().cm_cpu)
+                                       : p_in1_src->range(node.cfg().cm_cpu);
 
-  glm::vec2 range2 = (sat_perc2 > 0.f) ? p_in2->range_percentile(sat_perc2,
-                                                                 1.f - sat_perc2,
-                                                                 node.cfg().cm_cpu)
-                                       : p_in2->range(node.cfg().cm_cpu);
+  glm::vec2 range2 = (sat_perc2 > 0.f) ? p_in2_src->range_percentile(sat_perc2,
+                                                                     1.f - sat_perc2,
+                                                                     node.cfg().cm_cpu)
+                                       : p_in2_src->range(node.cfg().cm_cpu);
 
   if (p_noise)
   {
@@ -148,8 +175,8 @@ void compute_colorize_bivariate_node(BaseNode &node)
 
   hmap::VirtualArray  in1_processed;
   hmap::VirtualArray  in2_processed;
-  hmap::VirtualArray *p_in1_final   = p_in1;
-  hmap::VirtualArray *p_in2_final   = p_in2;
+  hmap::VirtualArray *p_in1_final   = p_in1_src;
+  hmap::VirtualArray *p_in2_final   = p_in2_src;
   hmap::VirtualArray *p_noise_final = p_noise;
 
   glm::vec2 range1_final = range1;
@@ -157,14 +184,14 @@ void compute_colorize_bivariate_node(BaseNode &node)
 
   if (sharpness != 1.f)
   {
-    in1_processed.copy_from(*p_in1, node.cfg().cm_cpu, false);
-    in2_processed.copy_from(*p_in2, node.cfg().cm_cpu, false);
+    in1_processed.copy_from(*p_in1_src, node.cfg().cm_cpu, false);
+    in2_processed.copy_from(*p_in2_src, node.cfg().cm_cpu, false);
 
     float denom1 = (range1.y != range1.x) ? (range1.y - range1.x) : 1.f;
     float denom2 = (range2.y != range2.x) ? (range2.y - range2.x) : 1.f;
 
     hmap::for_each_tile(
-        {p_in1, p_in2, p_noise},
+        {p_in1_src, p_in2_src, p_noise},
         {&in1_processed, &in2_processed},
         [range1, range2, denom1, denom2, sharpness](
             std::vector<const hmap::Array *> p_arrays_in,
