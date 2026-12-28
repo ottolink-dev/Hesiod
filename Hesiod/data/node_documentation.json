@@ -21227,22 +21227,50 @@
     },
     "Remap": {
         "category": "Filter/Range",
-        "description": "The Remap operator is used to adjust the elevation values across the entire dataset, effectively changing the range of elevation data to match a desired output scale or to normalize the data.",
+        "description": "The Remap operator adjusts elevation values to a target output range. It supports linear min-max remapping, statistical clamp-and-normalize (clipping outliers around the mean by a standard-deviation multiplier before remapping), and output inversion.",
         "label": "Remap",
         "parameter_groups": [
             {
                 "keys": [
-                    "remap"
+                    "remap",
+                    "inverse",
+                    "clamp_and_normalize",
+                    "multiplier",
+                    "smooth_transition"
                 ],
                 "name": "main"
             }
         ],
         "parameters": {
+            "clamp_and_normalize": {
+                "description": "Enables clamp-and-normalize mode: centers values around the mean, clips outliers to plus or minus multiplier standard deviations, normalizes to [0, 1], and remaps to the target output range.",
+                "key": "clamp_and_normalize",
+                "label": "Clamp and Normalize",
+                "type": "Bool"
+            },
+            "inverse": {
+                "description": "Inverts the values before remapping to the target output range so low input values map to the upper bound and high input values map to the lower bound.",
+                "key": "inverse",
+                "label": "Invert Output",
+                "type": "Bool"
+            },
+            "multiplier": {
+                "description": "Standard deviation multiplier defining the clipping window (mean plus or minus multiplier times standard deviation) when Clamp and Normalize is enabled.",
+                "key": "multiplier",
+                "label": "Std. Dev. Multiplier",
+                "type": "Float"
+            },
             "remap": {
-                "description": "Target range: define the new minimum and maximum values to remap the elevation values to.",
+                "description": "Target output range defining the minimum and maximum values to remap elevation values into.",
                 "key": "remap",
-                "label": "remap",
+                "label": "Output Range",
                 "type": "Value range"
+            },
+            "smooth_transition": {
+                "description": "Applies a cubic smoothstep transition around the clipping boundaries when Clamp and Normalize is enabled.",
+                "key": "smooth_transition",
+                "label": "Smooth Transition",
+                "type": "Bool"
             }
         },
         "ports": {
