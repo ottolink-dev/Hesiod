@@ -803,7 +803,7 @@ void GraphManagerWidget::handle_connection_request(const gngui::LinkEndpoints &l
     }
   }
 
-  gm->get_worker().stop();
+  gm->get_worker().cancel();
 
   if (existing_to_replace)
   {
@@ -868,7 +868,7 @@ void GraphManagerWidget::handle_deletion_request(
         affected_set.insert(dw);
   }
 
-  gm->get_worker().stop();
+  gm->get_worker().cancel();
 
   bool changed = false;
 

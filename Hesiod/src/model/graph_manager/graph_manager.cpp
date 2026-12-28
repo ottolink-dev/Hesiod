@@ -323,6 +323,7 @@ void GraphManager::update_graphs(const std::vector<std::string> &order,
     }
     catch (...)
     {
+      this->active_global_graph_id.clear();
       this->on_update_failed(std::current_exception());
     }
     return;
