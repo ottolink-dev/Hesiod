@@ -108,11 +108,43 @@ std::string helper_get_preferred_port_label(
   return value;
 }
 
-bool node_has_port(const BaseNode &node, const std::string &port_label)
+bool is_compatible_port_type(const std::string &slot, const std::string &data_type)
+{
+  if (slot == "elevation" || slot == "water_depth")
+    return data_type == typeid(hmap::VirtualArray).name();
+
+  if (slot == "color")
+  {
+    return data_type == typeid(hmap::VirtualTexture).name() ||
+           data_type == typeid(hmap::VirtualArray).name();
+  }
+
+  if (slot == "normal_map")
+    return data_type == typeid(hmap::VirtualTexture).name();
+
+  if (slot == "points")
+    return data_type == typeid(hmap::Cloud).name();
+
+  if (slot == "path")
+    return data_type == typeid(hmap::Path).name();
+
+  if (slot == "trees")
+    return data_type == typeid(hmap::Forest).name();
+
+  if (slot == "rocks")
+    return data_type == typeid(hmap::RockField).name();
+
+  return false;
+}
+
+bool node_has_compatible_port(const BaseNode    &node,
+                              const std::string &slot,
+                              const std::string &port_label)
 {
   for (int k = 0; k < node.get_nports(); ++k)
   {
-    if (node.get_port_label(k) == port_label)
+    if (node.get_port_label(k) == port_label &&
+        is_compatible_port_type(slot, node.get_data_type(k)))
       return true;
   }
 
@@ -148,16 +180,17 @@ void apply_view_param_overrides(ViewerNodeParam &view_param, const BaseNode &nod
     if (!view_param.port_ids.contains(slot))
       continue;
 
-    if (port_label.empty() || node_has_port(node, port_label))
+    if (port_label.empty() || node_has_compatible_port(node, slot, port_label))
     {
       view_param.port_ids[slot] = port_label;
     }
     else
     {
-      Logger::log()->warn(
-          "wild_guess_view_param: override port '{}' not found on node type '{}'",
-          port_label,
-          node_type);
+      Logger::log()->warn("wild_guess_view_param: override port '{}' for slot '{}' "
+                          "not found or incompatible on node type '{}'",
+                          port_label,
+                          slot,
+                          node_type);
     }
   }
 }
