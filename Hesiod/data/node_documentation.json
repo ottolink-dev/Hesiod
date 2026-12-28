@@ -29474,32 +29474,32 @@
                 "type": "Float"
             }
         },
-        "ports": [
-            {
+        "ports": {
+            "noise_z": {
                 "caption": "noise_z",
                 "data_type": "VirtualArray",
                 "description": "Optional input noise in [0, 1] used to remove a ratio of the cone elevation within the radius.",
                 "type": "input"
             },
-            {
+            "envelope": {
                 "caption": "envelope",
                 "data_type": "VirtualArray",
                 "description": "Heightmap used as a post-process amplitude multiplier for the generated volcano.",
                 "type": "input"
             },
-            {
+            "output": {
                 "caption": "output",
                 "data_type": "VirtualArray",
                 "description": "Generated volcano heightmap.",
                 "type": "output"
             },
-            {
+            "volcano_mask": {
                 "caption": "volcano_mask",
                 "data_type": "VirtualArray",
                 "description": "Output mask of the volcano footprint (0.5 on the inner cone, 1 on the cone, 0 elsewhere).",
                 "type": "output"
             }
-        ]
+        }
     },
     "Warp": {
         "category": "Operator/Transform",
