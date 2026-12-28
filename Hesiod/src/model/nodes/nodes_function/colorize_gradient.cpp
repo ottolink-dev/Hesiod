@@ -67,6 +67,8 @@ void setup_colorize_gradient_node(BaseNode &node)
   add_float(node, A_SHADE_RADIUS, "Radius", 0.05f, 0.001f, 0.2f);
   add_float(node, A_SHADE_STRENGTH, "Strength", 1.f, 0.f, 4.f);
   // clang-format on
+
+  set_enabled_by(node, A_ENABLE_SHADE, {A_SHADE_RADIUS, A_SHADE_STRENGTH});
 }
 
 // -----------------------------------------------------------------------------

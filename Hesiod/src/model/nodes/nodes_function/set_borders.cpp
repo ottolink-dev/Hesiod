@@ -66,6 +66,17 @@ void setup_set_borders_node(BaseNode &node)
   // clang-format on
 
   // --- Attribute order
+
+  set_enabled_by(node, A_UNIFORM_RADIUS, {A_RADIUS}, true);
+  set_enabled_by(node,
+                 A_UNIFORM_RADIUS,
+                 {A_RADIUS_WEST, A_RADIUS_EAST, A_RADIUS_NORTH, A_RADIUS_SOUTH},
+                 false);
+  set_enabled_by(node, A_UNIFORM_VALUE, {A_VALUE}, true);
+  set_enabled_by(node,
+                 A_UNIFORM_VALUE,
+                 {A_VALUE_WEST, A_VALUE_EAST, A_VALUE_NORTH, A_VALUE_SOUTH},
+                 false);
 }
 
 // -----------------------------------------------------------------------------

@@ -44,6 +44,8 @@ constexpr const char *A_DRAG_RATE                 = "drag_rate";
 constexpr const char *A_EVAP_RATE                 = "evap_rate";
 constexpr const char *A_TALUS_SLOPE               = "talus_slope";
 constexpr const char *A_COLLAPSE_RATE             = "collapse_rate";
+constexpr const char *A_RIDGE_SHARPENING          = "ridge_sharpening";
+constexpr const char *A_FLOW_NOISE                = "flow_noise";
 constexpr const char *A_ENABLE_DEFAULT_BEDROCK    = "enable_default_bedrock";
 constexpr const char *A_BD_ELEVATION_STRENGTH     = "bd_elevation_strength";
 constexpr const char *A_BD_SLOPE_STRENGTH         = "bd_slope_strength";
@@ -74,6 +76,10 @@ static void setup_common_particle_attributes(BaseNode &node)
   add_float(node, A_TALUS_SLOPE, "Talus Slope", 2.f, 0.f, 10.f);
   add_float(node, A_COLLAPSE_RATE, "Collapse Rate", 0.25f, 0.f, 0.25f);
 
+  node.set_current_category("Ridge Sharpening & Flow Noise");
+  add_float(node, A_RIDGE_SHARPENING, "Ridge Sharpening", 0.35f, 0.f, 1.f);
+  add_float(node, A_FLOW_NOISE, "Flow Noise", 0.35f, 0.f, 1.f);
+
   node.set_current_category("Bedrock");
   add_bool(node, A_ENABLE_DEFAULT_BEDROCK, "Enable Bedrock Resistance", true);
   add_float(node, A_BD_ELEVATION_STRENGTH, "Bedrock Elevation Gap", 0.2f, 0.f, 0.2f);
@@ -85,6 +91,13 @@ static void setup_common_particle_attributes(BaseNode &node)
   add_float(node, A_RIDGE_SPATIAL_FREQUENCY, "Ridge Spatial Frequency", 32.f, 0.f, FLT_MAX);
   add_float(node, A_RIDGE_ELEVATION_AMPLITUDE, "Ridge Height", 0.1f, 0.f, 1.f);
   // clang-format on
+
+  set_enabled_by(node,
+                 A_ENABLE_DEFAULT_BEDROCK,
+                 {A_BD_ELEVATION_STRENGTH, A_BD_SLOPE_STRENGTH, A_BD_SLOPE});
+  set_enabled_by(node,
+                 A_ENABLE_RIDGE_FORCING,
+                 {A_RIDGE_SPATIAL_FREQUENCY, A_RIDGE_ELEVATION_AMPLITUDE});
 
   setup_normalize_during_processing_attribute(node);
   setup_pre_process_mask_attributes(node);
@@ -163,15 +176,17 @@ void compute_hydraulic_particle_node(BaseNode &node)
   const std::uint32_t seed = static_cast<std::uint32_t>(node.val<int>(A_SEED));
   const float         particle_density = node.val<float>(A_PARTICLE_DENSITY);
 
-  const float c_capacity    = node.val<float>(A_C_CAPACITY);
-  const float c_erosion     = node.val<float>(A_C_EROSION);
-  const float c_deposition  = node.val<float>(A_C_DEPOSITION);
-  const float c_inertia     = node.val<float>(A_C_INERTIA);
-  const float c_gravity     = 1.f;
-  const float drag_rate     = node.val<float>(A_DRAG_RATE);
-  const float evap_rate     = node.val<float>(A_EVAP_RATE);
-  const float talus_slope   = node.val<float>(A_TALUS_SLOPE);
-  const float collapse_rate = node.val<float>(A_COLLAPSE_RATE);
+  const float c_capacity       = node.val<float>(A_C_CAPACITY);
+  const float c_erosion        = node.val<float>(A_C_EROSION);
+  const float c_deposition     = node.val<float>(A_C_DEPOSITION);
+  const float c_inertia        = node.val<float>(A_C_INERTIA);
+  const float c_gravity        = 1.f;
+  const float drag_rate        = node.val<float>(A_DRAG_RATE);
+  const float evap_rate        = node.val<float>(A_EVAP_RATE);
+  const float talus_slope      = node.val<float>(A_TALUS_SLOPE);
+  const float collapse_rate    = node.val<float>(A_COLLAPSE_RATE);
+  const float ridge_sharpening = node.val<float>(A_RIDGE_SHARPENING);
+  const float flow_noise       = node.val<float>(A_FLOW_NOISE);
 
   const bool  enable_default_bedrock = node.val<bool>(A_ENABLE_DEFAULT_BEDROCK);
   const float bd_elevation_strength  = node.val<float>(A_BD_ELEVATION_STRENGTH);
@@ -303,7 +318,10 @@ void compute_hydraulic_particle_node(BaseNode &node)
                                                    evap_rate,
                                                    talus_slope,
                                                    collapse_rate,
-                                                   mix);
+                                                   mix,
+                                                   /* warp */ 0.35f,
+                                                   ridge_sharpening,
+                                                   flow_noise);
         }
         else
         {
@@ -328,7 +346,9 @@ void compute_hydraulic_particle_node(BaseNode &node)
                                         evap_rate,
                                         talus_slope,
                                         collapse_rate,
-                                        /* iterations */ 1);
+                                        /* iterations */ 1,
+                                        ridge_sharpening,
+                                        flow_noise);
         }
       },
       node.cfg().cm_gpu);

@@ -63,6 +63,10 @@ void setup_forest_process_node(BaseNode &node)
   add_range(node, A_ELEVATION_RANGE, "Elevation Range", {0.f, 1.f}, -1.f, 2.f);
   add_float(node, A_SLOPE_CUTOFF, "Slope Cut-off", 1.0f, 0.0f, 1.0f);
 
+  set_enabled_by(node,
+                 A_ENABLE_ELEVATION_SLOPE_PRUNING,
+                 {A_ELEVATION_RANGE, A_SLOPE_CUTOFF});
+
   node.set_current_category("Output & Seed");
   add_bool(node, A_COMPUTE_DENSITY, "Compute Density", false);
   add_seed(node, A_SEED, "Seed");

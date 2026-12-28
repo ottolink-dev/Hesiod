@@ -88,6 +88,14 @@ void setup_strata_node(BaseNode &node)
   add_float(node, A_MASK_GAMMA, "Mask Gamma", 1.f, 0.01f, 4.f);
   // clang-format on
 
+  set_enabled_by(node,
+                 A_ENABLE_RIDGE_NOISE,
+                 {A_RIDGE_NOISE_KW,
+                  A_RIDGE_ANGLE_SHIFT,
+                  A_RIDGE_NOISE_AMP,
+                  A_RIDGE_CLAMP_VMIN,
+                  A_RIDGE_REMAP_VMIN});
+
   // --- Attribute(s) order
 
   setup_pre_process_mask_attributes(node);

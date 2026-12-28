@@ -406,4 +406,23 @@ meta::Attribute<glm::vec2> &add_xy(BaseNode          &node,
   return a;
 }
 
+void set_enabled_by(BaseNode                       &node,
+                    const std::string              &master_key,
+                    const std::vector<std::string> &dependent_keys,
+                    bool                            enabled_when)
+{
+  auto &c = node.get_meta_group().current();
+
+  for (const auto &key : dependent_keys)
+  {
+    auto *attr = c.find(key);
+    if (!attr)
+      continue;
+
+    attr->metadata().try_add(std::string(meta::keys::ui::enabled_by),
+                             std::string(master_key));
+    attr->metadata().try_add(std::string(meta::keys::ui::enabled_when), enabled_when);
+  }
+}
+
 } // namespace hesiod

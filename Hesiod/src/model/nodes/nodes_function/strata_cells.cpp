@@ -75,6 +75,8 @@ void setup_strata_cells_node(BaseNode &node)
   add_float(node, A_NOISE_AMP, "Base Noise Amplitude", 0.05f, 0.f, 1.f);
   // clang-format on
 
+  set_enabled_by(node, A_ENABLE_DEFAULT_NOISE, {A_NOISE_AMP});
+
   setup_pre_process_mask_attributes(node);
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = false});

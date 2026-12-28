@@ -47,6 +47,8 @@ void setup_heightmap_to_kernel_node(BaseNode &node)
   add_enum(node, A_ENVELOPE_KERNEL, "envelope_kernel", enum_mappings.kernel_type_map, "cubic_pulse");
   // clang-format on
 
+  set_enabled_by(node, A_ENVELOPE, {A_ENVELOPE_KERNEL});
+
   // --- Attribute(s) order
 }
 

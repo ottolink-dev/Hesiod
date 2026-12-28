@@ -52,6 +52,8 @@ void setup_loose_symmetry_node(BaseNode &node)
   add_bool(node, A_FLATTEN_CENTER, "Flatten Center", false);
   add_float(node, A_FLATTEN_RADIUS, "Flatten Radius", 0.25f, 0.f, 1.f);
 
+  set_enabled_by(node, A_FLATTEN_CENTER, {A_FLATTEN_RADIUS});
+
   node.set_current_category("Synthesis");
   add_float(node, A_PATCH_RADIUS, "Patch Radius", 0.1f, 0.f, 1.f);
   add_int(node, A_SPARSITY, "Sparsity", 4, 1, 16);

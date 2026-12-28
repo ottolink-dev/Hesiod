@@ -57,6 +57,8 @@ static void setup_common_advection_attributes(BaseNode &node)
   add_bool(node, A_POST_FILTERING, "post_filtering", false);
   add_float(node, A_POST_FILTERING_SIGMA, "post_filtering_sigma", 0.07f, 0.f, 0.125f);
 
+  set_enabled_by(node, A_POST_FILTERING, {A_POST_FILTERING_SIGMA});
+
   setup_pre_process_mask_attributes(node);
 }
 

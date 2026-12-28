@@ -67,6 +67,10 @@ void setup_default_noise(BaseNode &node, const DefaultNoiseOptions &options)
   add_float(node, "dn_kw", "Spatial Frequency", options.kw, 0.f, FLT_MAX);
   add_float(node, "dn_smoothness", "Smoothness", options.smoothness, 0.f, 1.f);
   // clang-format on
+
+  set_enabled_by(node,
+                 "dn_add_default_noise",
+                 {"dn_noise_type", "dn_seed", "dn_noise_amp", "dn_kw", "dn_smoothness"});
 }
 
 } // namespace hesiod

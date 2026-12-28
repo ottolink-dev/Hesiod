@@ -58,6 +58,8 @@ void setup_blender_bridge_node(BaseNode &node)
   add_bool(node, A_ENABLE_TESSELLATION, "Enable Tessellation", false);
   add_float(node, A_MAX_ERROR, "Max Error", 1e-3f, 1e-5f, 1e-1f, "{:.2e}", true);
 
+  set_enabled_by(node, A_ENABLE_TESSELLATION, {A_MAX_ERROR});
+
   node.set_current_category("Material");
   add_bool(node, A_ENABLE_NORMAL_MAP, "Enable Normal Map", true);
 

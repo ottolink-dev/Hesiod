@@ -94,6 +94,8 @@ void setup_basalt_field_node(BaseNode &node)
   add_float(node, A_FLATTEN_KW_RATIO, "flatten_kw_ratio", 0.5f, 0.f, FLT_MAX);
   add_float(node, A_FLATTEN_AMP, "flatten_amp", 0.f, 0.f, 1.f);
 
+  set_enabled_by(node, A_FLATTEN_ACTIVATE, {A_FLATTEN_KW_RATIO, A_FLATTEN_AMP});
+
   setup_post_process_heightmap_attributes(
       node,
       {.add_mix = false, .remap_active_state = false});

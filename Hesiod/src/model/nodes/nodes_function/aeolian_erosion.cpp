@@ -175,23 +175,15 @@ void compute_aeolian_erosion_node(BaseNode &node)
 
   // --- Compute
 
-  std::vector<hmap::VirtualArray *> outputs = p_tex->channels_ptr();
-  outputs.insert(outputs.begin(), p_bedrock_out);
-  outputs.insert(outputs.begin(), p_sediment);
-  outputs.insert(outputs.begin(), p_out);
-
   hmap::for_each_tile(
-      {p_bedrock, p_sand_map, p_vegetation, p_abrasion_mask},
-      outputs,
+      {p_bedrock, p_sand_map},
+      {p_out},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
           const hmap::UvTile              &region)
       {
-        auto [pa_bedrock, pa_sand_map, pa_vegetation, pa_abrasion_mask] = unpack<4>(
-            p_arrays_in);
-        hmap::Array *pa_out         = p_arrays_out[0];
-        hmap::Array *pa_sediment    = p_arrays_out[1];
-        hmap::Array *pa_bedrock_out = p_arrays_out[2];
+        auto [pa_bedrock, pa_sand_map] = unpack<2>(p_arrays_in);
+        hmap::Array *pa_out            = p_arrays_out[0];
 
         *pa_out = hmap::Array(region.shape, 0.f);
 
@@ -202,30 +194,49 @@ void compute_aeolian_erosion_node(BaseNode &node)
           *pa_out += (*pa_sand_map) * sand_height;
         else
           *pa_out += sand_height;
+      },
+      node.cfg().cm_cpu);
 
-        hmap::aeolian_erosion_multiscale(*pa_out,
-                                         steps,
-                                         seed,
-                                         wind,
-                                         pa_bedrock,
-                                         pa_vegetation,
-                                         pa_abrasion_mask,
-                                         pa_sediment,
-                                         pa_bedrock_out,
-                                         /* cell_size */ -1.f,
-                                         matter_to_move,
-                                         sand_repose_angle,
-                                         shadow_angle_min,
-                                         shadow_angle_max,
-                                         max_shadow_dist,
-                                         abrasion_rate,
-                                         repose_rate,
-                                         levels,
-                                         coarse_fraction,
-                                         /* min_level_size */ 64,
-                                         /* shadow_map_interval */ 1,
-                                         /* repose_interval */ 2,
-                                         max_abrasion_depth);
+  p_out->sync_overlap_buffers();
+
+  hmap::va::aeolian_erosion(node.cfg().cm_gpu,
+                            *p_out,
+                            steps,
+                            /* cutoff_resolution */ 512,
+                            seed,
+                            wind,
+                            p_bedrock,
+                            p_vegetation,
+                            p_abrasion_mask,
+                            p_sediment,
+                            p_bedrock_out,
+                            /* cell_size */ -1.f,
+                            matter_to_move,
+                            sand_repose_angle,
+                            shadow_angle_min,
+                            shadow_angle_max,
+                            max_shadow_dist,
+                            abrasion_rate,
+                            repose_rate,
+                            levels,
+                            coarse_fraction,
+                            /* min_level_size */ 64,
+                            /* shadow_map_interval */ 1,
+                            /* repose_interval */ 2,
+                            max_abrasion_depth);
+
+  // --- Color view
+
+  std::vector<hmap::VirtualArray *> tex_outputs = p_tex->channels_ptr();
+
+  hmap::for_each_tile(
+      {p_out, p_sediment, p_vegetation},
+      tex_outputs,
+      [&](std::vector<const hmap::Array *> p_arrays_in,
+          std::vector<hmap::Array *>       p_arrays_out,
+          const hmap::UvTile              &region)
+      {
+        auto [pa_out, pa_sediment, pa_vegetation] = unpack<3>(p_arrays_in);
 
         hmap::Array coverage = *pa_sediment / std::max(coverage_depth, 1e-6f);
         hmap::clamp(coverage, 0.f, 1.f);
@@ -244,18 +255,10 @@ void compute_aeolian_erosion_node(BaseNode &node)
             region,
             transparent_ground);
 
-        for (size_t ch = 3; ch < p_arrays_out.size(); ++ch)
-          *p_arrays_out[ch] = std::move(tex.channels[ch - 3]);
+        for (size_t ch = 0; ch < p_arrays_out.size(); ++ch)
+          *p_arrays_out[ch] = std::move(tex.channels[ch]);
       },
-      node.cfg().cm_gpu);
-
-  p_out->sync_overlap_buffers();
-
-  if (p_sediment)
-    p_sediment->sync_overlap_buffers();
-
-  if (p_bedrock_out)
-    p_bedrock_out->sync_overlap_buffers();
+      node.cfg().cm_cpu);
 
   p_tex->sync_overlap_buffers();
 

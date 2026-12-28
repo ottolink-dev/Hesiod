@@ -51,11 +51,15 @@ void setup_rifts_node(BaseNode &node)
   node.add_port<hmap::VirtualArray>(gnode::PortType::OUT, P_OUT, CONFIG(node));
 
   // attribute(s)
+  node.set_current_category("Rifts");
   glm::vec2 kw_default = {4.f, 1.2f};
   add_wavenumber(node, A_KW, "Spatial Frequency", kw_default, 0.f, 32.f, false);
   add_float(node, A_ANGLE, "angle", 0.f, -180.f, 180.f);
   add_float(node, A_AMPLITUDE, "amplitude", 0.1f, 0.f, 1.f);
   add_seed(node, A_SEED, "Seed");
+  add_xy(node, A_CENTER, "center");
+
+  node.set_current_category("Profile");
   add_float(node, A_K_SMOOTH_BOTTOM, "k_smooth_bottom", 0.05f, 0.f, 0.3f);
   add_float(node, A_K_SMOOTH_TOP, "k_smooth_top", 0.05f, 0.f, 0.3f);
   add_float(node, A_RADIAL_SPREAD_AMP, "radial_spread_amp", 0.2f, -1.f, 1.f);
@@ -63,10 +67,13 @@ void setup_rifts_node(BaseNode &node)
   add_float(node, A_CLAMP_VMIN, "clamp_vmin", 0.5f, 0.f, 1.f);
   add_float(node, A_REMAP_VMIN, "remap_vmin", 0.6f, 0.f, 1.f);
   add_float(node, A_ELEVATION_NOISE_SHIFT, "elevation_noise_shift", 0.f, -1.f, 1.f);
+
+  node.set_current_category("Masking");
   add_bool(node, A_APPLY_MASK, "apply_mask", true);
   add_bool(node, A_REVERSE_MASK, "reverse_mask", false);
   add_float(node, A_MASK_GAMMA, "mask_gamma", 1.f, 0.01f, 4.f);
-  add_xy(node, A_CENTER, "center");
+
+  set_enabled_by(node, A_APPLY_MASK, {A_REVERSE_MASK, A_MASK_GAMMA});
 
   setup_default_noise(node, {.noise_amp = 0.1f, .kw = 4.f});
   setup_pre_process_mask_attributes(node);
