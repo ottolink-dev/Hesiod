@@ -269,10 +269,6 @@ def apply_heightmap_to_hou_geo(geo, packet: HesiodPacket) -> None:
     h = packet.height
     heights = unpack_floats(packet.heightmap or b"")
 
-    cf = packet.coord_frame or CoordFrame()
-    sx = cf.size_x if cf.size_x != 0.0 else 1.0
-    sy = cf.size_y if cf.size_y != 0.0 else 1.0
-
     geo.clear()
     points = []
     for iy in range(h):
@@ -405,42 +401,77 @@ class HesiodListener:
                         pass
 
 
+def _classify_packet_kind(packet: HesiodPacket) -> str:
+    if packet.flags & FLAG_IS_CLOUD:
+        return "rocks" if packet.packet_id >= 100000 else "forest"
+    return "terrain"
+
+
 _LISTENER: Optional[HesiodListener] = None
+_SUBSCRIBERS: Dict[str, str] = {}
+_SUBSCRIBERS_LOCK = threading.Lock()
+
+
+def _notify_subscribers(packet: HesiodPacket) -> None:
+    kind = _classify_packet_kind(packet)
+    with _SUBSCRIBERS_LOCK:
+        targets = [
+            node_path
+            for node_path, sub_kind in _SUBSCRIBERS.items()
+            if sub_kind in ("any", kind)
+        ]
+
+    if not targets:
+        return
+
+    try:
+        import hdefereval
+        import hou
+    except Exception as exc:
+        print(f"[Hesiod] Failed to import Houdini modules for recook: {exc}")
+        return
+
+    for node_path in targets:
+        def _recook(path: str = node_path) -> None:
+            try:
+                node = hou.node(path)
+                if node is not None:
+                    node.cook(force=True)
+            except Exception as exc:
+                print(f"[Hesiod] Failed to recook {path}: {exc}")
+
+        hdefereval.executeDeferred(_recook)
 
 
 def start_listener(
     host: str = DEFAULT_HOST,
     port: int = DEFAULT_PORT,
     node_path: Optional[str] = None,
+    kind: str = "any",
 ) -> HesiodListener:
     """Start (or reuse) a global listener and optionally recook ``node_path``.
 
-    When ``node_path`` is given inside Houdini, each incoming packet schedules
-    a main-thread recook of that SOP via ``hdefereval.executeDeferred``.
+    When ``node_path`` is given inside Houdini, each matching incoming packet
+    schedules a main-thread recook of that SOP via ``hdefereval.executeDeferred``.
     """
     global _LISTENER
+    if node_path is not None:
+        with _SUBSCRIBERS_LOCK:
+            _SUBSCRIBERS[node_path] = kind
+
+    if (
+        _LISTENER is not None
+        and _LISTENER.is_running
+        and _LISTENER.host == host
+        and _LISTENER.port == port
+    ):
+        return _LISTENER
+
     if _LISTENER is not None:
         _LISTENER.stop()
 
     listener = HesiodListener(host=host, port=port)
-
-    if node_path is not None:
-        def _on_packet(_packet: HesiodPacket) -> None:
-            try:
-                import hdefereval
-                import hou
-
-                def _recook() -> None:
-                    node = hou.node(node_path)
-                    if node is not None:
-                        node.cook(force=True)
-
-                hdefereval.executeDeferred(_recook)
-            except Exception as exc:
-                print(f"[Hesiod] Failed to recook {node_path}: {exc}")
-
-        listener.set_callback(_on_packet)
-
+    listener.set_callback(_notify_subscribers)
     listener.start()
     _LISTENER = listener
     return listener
@@ -449,6 +480,8 @@ def start_listener(
 def stop_listener() -> None:
     """Stop the global listener if running."""
     global _LISTENER
+    with _SUBSCRIBERS_LOCK:
+        _SUBSCRIBERS.clear()
     if _LISTENER is not None:
         _LISTENER.stop()
         _LISTENER = None
@@ -465,16 +498,14 @@ def sync_hou_node(
     port: int = DEFAULT_PORT,
     kind: str = "terrain",
 ) -> bool:
-    """Auto-start the listener for ``node`` and apply the latest cached packet.
+    """Auto-start/register the listener for ``node`` and apply the latest cached packet.
 
     ``kind`` selects which stream to display: ``"terrain"`` (default),
     ``"forest"``, ``"rocks"``, or ``"any"``.
 
     Returns ``True`` if geometry was updated, ``False`` if no packet has arrived yet.
     """
-    listener = get_listener()
-    if listener is None or not listener.is_running:
-        listener = start_listener(host=host, port=port, node_path=node.path())
+    listener = start_listener(host=host, port=port, node_path=node.path(), kind=kind)
 
     packet = listener.get_latest() if kind == "any" else listener.get_latest(kind=kind)
     if packet is None:

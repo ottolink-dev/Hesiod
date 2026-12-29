@@ -1,6 +1,7 @@
 /* Copyright (c) 2026 Otto Link. Distributed under the terms of the GNU General Public
  * License. The full license is in the file LICENSE, distributed with this software. */
 #include <cstdint>
+#include <exception>
 #include <string>
 
 #include "highmap/coord_frame.hpp"
@@ -109,6 +110,20 @@ void compute_houdini_bridge_node(BaseNode &node)
 
   constexpr float vis_ratio = 0.12f;
 
+  auto parse_node_id = [](const std::string &id_str) -> int
+  {
+    try
+    {
+      return std::stoi(id_str);
+    }
+    catch (const std::exception &)
+    {
+      return 0;
+    }
+  };
+
+  const int node_id = parse_node_id(node.get_id());
+
   auto send_scatter_field = [&](const hmap::ScatterField &field, int stream_id)
   {
     if (field.size() == 0)
@@ -151,10 +166,10 @@ void compute_houdini_bridge_node(BaseNode &node)
   };
 
   if (p_forest)
-    send_scatter_field(*p_forest, std::stoi(node.get_id()));
+    send_scatter_field(*p_forest, node_id);
 
   if (p_rock_field)
-    send_scatter_field(*p_rock_field, std::stoi(node.get_id()) + 100000);
+    send_scatter_field(*p_rock_field, node_id + 100000);
 
   if (enable_tessellation)
   {
@@ -180,7 +195,7 @@ void compute_houdini_bridge_node(BaseNode &node)
                                raw_tex  = std::move(raw_tex),
                                raw_nmap = std::move(raw_nmap),
                                shape    = node.cfg().shape,
-                               id       = std::stoi(node.get_id()),
+                               id       = node_id,
                                coord_frame]()
                               {
                                 streamer.start(port);
@@ -210,7 +225,7 @@ void compute_houdini_bridge_node(BaseNode &node)
                                raw_tex  = std::move(raw_tex),
                                raw_nmap = std::move(raw_nmap),
                                shape    = node.cfg().shape,
-                               id       = std::stoi(node.get_id()),
+                               id       = node_id,
                                coord_frame]()
                               {
                                 // only restart if the port is changed

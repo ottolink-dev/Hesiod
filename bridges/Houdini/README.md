@@ -1,6 +1,6 @@
 # Houdini Bridge
 
-![img](images/hesiod_icon_64.png) ![img](images/houdini_logo_64.png)
+![img](images/hesiod_icon_64.png)
 
 The Houdini Bridge allows Hesiod to stream terrain data directly into Houdini over TCP (default port **9002**), reusing the same binary packet protocol as the Blender Bridge.
 
