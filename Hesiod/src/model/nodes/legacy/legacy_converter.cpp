@@ -1007,6 +1007,37 @@ nlohmann::json convert_legacy_container_group_json(const meta::ContainerGroup &g
   if (!j.is_object())
     return j;
 
+  auto migrate_control_points_density =
+      [](const meta::AttributeContainer *container, nlohmann::json &obj)
+  {
+    if (!container->find("control_points_density") ||
+        obj.contains("control_points_density") ||
+        !obj.contains("control_points_count"))
+    {
+      return;
+    }
+
+    const auto &count_json = obj["control_points_count"];
+    float       count = 0.f;
+
+    if (count_json.is_object() && count_json.contains("value") &&
+        count_json["value"].is_number())
+    {
+      count = count_json["value"].get<float>();
+    }
+    else if (count_json.is_number())
+    {
+      count = count_json.get<float>();
+    }
+
+    if (count > 0.f)
+    {
+      constexpr float ref_pixels = 1024.f * 1024.f;
+      const float     density = std::clamp(count / ref_pixels, 0.0001f, 0.1f);
+      obj["control_points_density"] = {{"value", density}};
+    }
+  };
+
   // If already in ContainerGroup format (has "containers"), convert container contents if
   // needed
   if (j.contains("containers") && j["containers"].is_object())
@@ -1048,6 +1079,8 @@ nlohmann::json convert_legacy_container_group_json(const meta::ContainerGroup &g
           {
             cjson["output"] = cjson["out"];
           }
+
+          migrate_control_points_density(container, cjson);
 
           for (const auto &key : container->insertion_order())
           {
@@ -1094,6 +1127,8 @@ nlohmann::json convert_legacy_container_group_json(const meta::ContainerGroup &g
     {
       j_copy["output"] = j_copy["out"];
     }
+
+    migrate_control_points_density(container, j_copy);
 
     for (const auto &key : container->insertion_order())
     {

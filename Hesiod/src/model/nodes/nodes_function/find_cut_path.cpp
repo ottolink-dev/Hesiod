@@ -20,16 +20,16 @@ namespace hesiod
 constexpr const char *P_PATH = "path";
 constexpr const char *P_IN   = "input";
 
-constexpr const char *A_SEED                  = "seed";
-constexpr const char *A_START                 = "start";
-constexpr const char *A_END                   = "end";
-constexpr const char *A_CONTROL_POINTS_COUNT  = "control_points_count";
-constexpr const char *A_FAVOR_BOUNDARY_CENTER = "favor_boundary_center";
-constexpr const char *A_FAVOR_CENTER          = "favor_center";
-constexpr const char *A_FAVOR_LOWER_ELEVATION = "favor_lower_elevation";
-constexpr const char *A_FAVOR_SINKS           = "favor_sinks";
-constexpr const char *A_SMOOTH_PATH           = "smooth_path";
-constexpr const char *A_SMOOTH_SAMPLING       = "smooth_sampling";
+constexpr const char *A_SEED                   = "seed";
+constexpr const char *A_START                  = "start";
+constexpr const char *A_END                    = "end";
+constexpr const char *A_CONTROL_POINTS_DENSITY = "control_points_density";
+constexpr const char *A_FAVOR_BOUNDARY_CENTER  = "favor_boundary_center";
+constexpr const char *A_FAVOR_CENTER           = "favor_center";
+constexpr const char *A_FAVOR_LOWER_ELEVATION  = "favor_lower_elevation";
+constexpr const char *A_FAVOR_SINKS            = "favor_sinks";
+constexpr const char *A_SMOOTH_PATH            = "smooth_path";
+constexpr const char *A_SMOOTH_SAMPLING        = "smooth_sampling";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -54,7 +54,14 @@ void setup_find_cut_path_node(BaseNode &node)
 
   node.set_current_category("Shortest Path");
   add_seed(node, A_SEED, "Seed");
-  add_int(node, A_CONTROL_POINTS_COUNT, "Control Points Count", 4096, 100, 30000);
+  add_float(node,
+            A_CONTROL_POINTS_DENSITY,
+            "Control Points Density",
+            0.004f,
+            0.0001f,
+            0.1f,
+            "{:.4f}",
+            true);
   add_bool(node, A_FAVOR_CENTER, "Favor Domain Center", true);
 
   node.set_current_category("Smoothing");
@@ -85,7 +92,12 @@ void compute_find_cut_path_node(BaseNode &node)
   const auto start                 = node.val_enum<hmap::DomainBoundary>(A_START);
   const auto end                   = node.val_enum<hmap::DomainBoundary>(A_END);
   const auto seed                  = static_cast<std::uint32_t>(node.val<int>(A_SEED));
-  const auto control_points_count  = static_cast<size_t>(node.val<int>(A_CONTROL_POINTS_COUNT));
+  const auto n_pixels = static_cast<size_t>(p_in->shape.x) *
+                        static_cast<size_t>(p_in->shape.y);
+  const auto control_points_density = node.val<float>(A_CONTROL_POINTS_DENSITY);
+  const auto control_points_count   = std::max<size_t>(
+      100,
+      static_cast<size_t>(std::round(control_points_density * n_pixels)));
   const auto favor_boundary_center = node.val<bool>(A_FAVOR_BOUNDARY_CENTER);
   const auto favor_center          = node.val<bool>(A_FAVOR_CENTER);
   const auto favor_lower_elevation = node.val<bool>(A_FAVOR_LOWER_ELEVATION);
