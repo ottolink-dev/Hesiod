@@ -98,7 +98,6 @@ void compute_houdini_bridge_node(BaseNode &node)
   const hmap::CoordFrame coord_frame = p_frame ? *p_frame : hmap::CoordFrame{};
 
   hmap::Array z = p_in->to_array(node.cfg().cm_cpu);
-  hmap::remap(z);
 
   std::vector<float> raw_tex;
   if (p_tex)
@@ -155,11 +154,13 @@ void compute_houdini_bridge_node(BaseNode &node)
   if (p_rock_field)
     send_scatter_field(*p_rock_field, std::stoi(node.get_id()) + 100000);
 
+  constexpr float vis_ratio = 0.12f;
+
   if (enable_tessellation)
   {
     hmap::HeightmapMesh mesh = hmap::build_mesh(z,
                                                 hmap::MeshType::TRI_OPTIMIZED,
-                                                0.12f,
+                                                vis_ratio,
                                                 max_error,
                                                 true,
                                                 true,
@@ -199,6 +200,8 @@ void compute_houdini_bridge_node(BaseNode &node)
   }
   else
   {
+    z *= vis_ratio;
+
     // the streamer and its socket belong to the GUI thread
     QMetaObject::invokeMethod(&streamer,
                               [&streamer,
