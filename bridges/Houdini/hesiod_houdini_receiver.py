@@ -236,9 +236,9 @@ def apply_mesh_to_hou_geo(geo, packet: HesiodPacket) -> None:
 
     points = []
     for i in range(packet.n_vertices):
-        hx = vertices[i * 3 + 0]
+        hx = vertices[i * 3 + 0] + 0.5
         hy = vertices[i * 3 + 2]
-        hz = -vertices[i * 3 + 1]
+        hz = -(vertices[i * 3 + 1] + 0.5)
         pt = geo.createPoint()
         pt.setPosition((hx, hy, hz))
         if uv_attrib is not None:
@@ -276,9 +276,9 @@ def apply_heightmap_to_hou_geo(geo, packet: HesiodPacket) -> None:
     geo.clear()
     points = []
     for iy in range(h):
-        vz = -(cf.origin_y + ((iy / max(h - 1, 1)) - 0.5) * sy)
+        vz = -(iy / max(h - 1, 1))
         for ix in range(w):
-            vx = cf.origin_x + ((ix / max(w - 1, 1)) - 0.5) * sx
+            vx = ix / max(w - 1, 1)
             vy = heights[iy * w + ix]
             pt = geo.createPoint()
             pt.setPosition((vx, vy, vz))
@@ -327,6 +327,7 @@ class HesiodListener:
         self._thread: Optional[threading.Thread] = None
         self._packets: Dict[int, HesiodPacket] = {}
         self._last_packet: Optional[HesiodPacket] = None
+        self._last_by_kind: Dict[str, HesiodPacket] = {}
         self._on_packet: Optional[Callable[[HesiodPacket], None]] = None
 
     @property
@@ -337,11 +338,20 @@ class HesiodListener:
         """Register a callback invoked whenever a new packet arrives."""
         self._on_packet = callback
 
-    def get_latest(self, packet_id: Optional[int] = None) -> Optional[HesiodPacket]:
-        """Return the most recently received packet (optionally by stream ID)."""
+    def get_latest(
+        self,
+        packet_id: Optional[int] = None,
+        kind: Optional[str] = None,
+    ) -> Optional[HesiodPacket]:
+        """Return the most recently received packet.
+
+        ``kind`` may be ``"terrain"``, ``"forest"``, ``"rocks"``, or ``None``.
+        """
         with self._lock:
             if packet_id is not None:
                 return self._packets.get(packet_id)
+            if kind is not None:
+                return self._last_by_kind.get(kind)
             return self._last_packet
 
     def start(self) -> None:
@@ -376,6 +386,11 @@ class HesiodListener:
                     with self._lock:
                         self._packets[packet.packet_id] = packet
                         self._last_packet = packet
+                        if packet.flags & FLAG_IS_CLOUD:
+                            kind = "rocks" if packet.packet_id >= 100000 else "forest"
+                        else:
+                            kind = "terrain"
+                        self._last_by_kind[kind] = packet
 
                     if self._on_packet is not None:
                         self._on_packet(packet)
@@ -448,8 +463,12 @@ def sync_hou_node(
     node,
     host: str = DEFAULT_HOST,
     port: int = DEFAULT_PORT,
+    kind: str = "terrain",
 ) -> bool:
     """Auto-start the listener for ``node`` and apply the latest cached packet.
+
+    ``kind`` selects which stream to display: ``"terrain"`` (default),
+    ``"forest"``, ``"rocks"``, or ``"any"``.
 
     Returns ``True`` if geometry was updated, ``False`` if no packet has arrived yet.
     """
@@ -457,7 +476,7 @@ def sync_hou_node(
     if listener is None or not listener.is_running:
         listener = start_listener(host=host, port=port, node_path=node.path())
 
-    packet = listener.get_latest()
+    packet = listener.get_latest() if kind == "any" else listener.get_latest(kind=kind)
     if packet is None:
         return False
 

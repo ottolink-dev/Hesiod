@@ -107,6 +107,8 @@ void compute_houdini_bridge_node(BaseNode &node)
   if (enable_normal_map)
     raw_nmap = hmap::normal_map_rgba(z);
 
+  constexpr float vis_ratio = 0.12f;
+
   auto send_scatter_field = [&](const hmap::ScatterField &field, int stream_id)
   {
     if (field.size() == 0)
@@ -126,7 +128,7 @@ void compute_houdini_bridge_node(BaseNode &node)
 
       positions.push_back(item.position.x);
       positions.push_back(item.position.y);
-      positions.push_back(z(ix, iy));
+      positions.push_back(z(ix, iy) * vis_ratio);
       radii.push_back(item.radius);
     }
 
@@ -153,8 +155,6 @@ void compute_houdini_bridge_node(BaseNode &node)
 
   if (p_rock_field)
     send_scatter_field(*p_rock_field, std::stoi(node.get_id()) + 100000);
-
-  constexpr float vis_ratio = 0.12f;
 
   if (enable_tessellation)
   {

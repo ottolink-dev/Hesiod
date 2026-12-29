@@ -6,10 +6,10 @@ The Houdini Bridge allows Hesiod to stream terrain data directly into Houdini ov
 
 ## What Gets Transferred
 
-- **Heightmap** (`elevation`) — streamed as a centered quad grid mesh (or an adaptive tessellated triangle mesh when **Enable Tessellation** is checked in Hesiod). Both use the same `0.12` visualization height ratio and preserve Hesiod's elevation range.
+- **Heightmap** (`elevation`) — streamed as a quad grid mesh (or an adaptive tessellated triangle mesh when **Enable Tessellation** is checked in Hesiod). Both use the same `0.12` visualization height ratio and preserve Hesiod's elevation range.
 - **Texture** (`texture`, optional) — applied to Houdini's point color attribute (`Cd`), so it shows up directly in the viewport with no extra material setup.
-- **Scatter point clouds** (`forest` / `rock_field`, optional) — transferred as point geometry with a per-point `pscale` attribute for direct use with **Copy to Points**.
-- **Coordinate frame** — Hesiod Z-up coordinates are mapped to Houdini Y-up (`(x, z, -y)`).
+- **Scatter point clouds** (`forest` / `rock_field`, optional) — transferred as point geometry with the same `0.12` elevation scaling and a per-point `pscale` attribute for direct use with **Copy to Points**.
+- **Coordinate frame** — all exports use a unit square with bottom-left corner at `(0, 0)` mapped from Hesiod Z-up to Houdini Y-up (`x ∈ [0, 1]`, `z ∈ [-1, 0]`).
 
 ## Files in This Folder
 
@@ -94,7 +94,21 @@ Register `bridges/Houdini` with Houdini so you never have to hardcode `sys.path`
   hhr.sync_hou_node(hou.pwd(), host="127.0.0.1", port=9003)
   ```
 - **Using scatter point clouds (`forest` / `rock_field`)**:
-  Each point stores its radius in `pscale`, so you can wire the output straight into the second input of a **Copy to Points** SOP.
+  Create a separate **Python** SOP for each stream and pass `kind`:
+
+  **Rock field:**
+  ```python
+  import hesiod_houdini_receiver as hhr
+  hhr.sync_hou_node(hou.pwd(), kind="rocks")
+  ```
+
+  **Forest:**
+  ```python
+  import hesiod_houdini_receiver as hhr
+  hhr.sync_hou_node(hou.pwd(), kind="forest")
+  ```
+
+  Each point lies in the same `[0, 1]` unit square with matching `0.12` elevation scaling and stores its radius in `pscale`, so you can wire the output straight into the second input of a **Copy to Points** SOP.
 
 ---
 
