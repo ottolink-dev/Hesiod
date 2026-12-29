@@ -152,6 +152,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"BlenderBridge", "Bridges"},
       {"BlendPoissonBf", "Operator/Blend"},
       {"Brush", "Primitive/Authoring"},
+      {"HoudiniBridge", "Bridges"},
       {"NodeIn", "Graph IO"},
       {"NodeOut", "Graph IO"},
       {"TerrainMerge", "Graph IO"},
@@ -455,6 +456,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
   switch (str2int(node_type.c_str()))
   {
     SETUP_NODE(BlenderBridge, blender_bridge);
+    SETUP_NODE(HoudiniBridge, houdini_bridge);
     SETUP_NODE(Debug, debug);
     SETUP_NODE(ExportHeightmap, export_heightmap);
     SETUP_NODE(FloodingUniformLevel, flooding_uniform_level);
