@@ -96,6 +96,7 @@ const NodeIconDef node_icon_drawings[] = {
 
     // --- Bridges
     {"BlenderBridge", "M1.5 5.5 H14.5 M3.5 13.5 C3.5 8.2 12.5 8.2 12.5 13.5 ~ M8 5.5 V9.5"},
+    {"HoudiniBridge", "M1.5 5.5 H14.5 M3.5 13.5 C3.5 8.2 12.5 8.2 12.5 13.5 ~ M8 5.5 V9.5"},
 
     // --- Converter
     {"HeightmapToKernel", "@box D6 6 1 D10 6 1 D6 10 1 D10 10 1"},

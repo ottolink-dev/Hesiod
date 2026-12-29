@@ -154,6 +154,9 @@ HesiodApplication::HesiodApplication(int &argc, char **argv, StartupMode mode)
   // Blender streamer
   this->blender_streamer.start();
 
+  // Houdini streamer
+  this->houdini_streamer.start();
+
   // meta design registration
   meta::qt::stock::register_design();
 
@@ -469,6 +472,11 @@ bool HesiodApplication::confirm_discard_unsaved_changes(const QString &action_ti
 BlenderStreamer &HesiodApplication::get_blender_streamer()
 {
   return this->blender_streamer;
+}
+
+TcpStreamer &HesiodApplication::get_houdini_streamer()
+{
+  return this->houdini_streamer;
 }
 
 AppContext &HesiodApplication::get_context() { return this->context; }
