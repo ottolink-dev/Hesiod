@@ -34,7 +34,7 @@ void setup_cloud_to_rocks_node(BaseNode &node)
   // --- Attributes
 
   add_int(node, A_CLASS_ID, "Class ID", 0, 0, INT_MAX);
-  add_float(node, A_DEFAULT_RADIUS, "Default Radius", 0.005f, 1e-5f, 1.0f, "{:.4f}");
+  add_float(node, A_DEFAULT_RADIUS, "Default Radius", 0.005f, 1e-5f, 1.0f, "{:.2e}", true);
 }
 
 void compute_cloud_to_rocks_node(BaseNode &node)

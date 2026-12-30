@@ -105,8 +105,8 @@ void setup_rock_simulation_node(BaseNode &node)
   add_seed(node, A_SEED, "Seed");
 
   node.set_current_category("Size Distribution");
-  add_float(node, A_RADIUS_MIN, "Min Radius", 0.0005f, 0.0001f, 0.05f, "{:.4f}");
-  add_float(node, A_RADIUS_MAX, "Max Radius", 0.002f, 0.0001f, 0.1f, "{:.4f}");
+  add_float(node, A_RADIUS_MIN, "Min Radius", 0.0005f, 1e-5f, 0.05f, "{:.2e}", true);
+  add_float(node, A_RADIUS_MAX, "Max Radius", 0.002f, 1e-5f, 0.1f, "{:.2e}", true);
   add_float(node, A_POWER_LAW_ALPHA, "Power Law Alpha", 4.0f, 1.0f, 10.0f);
 
   node.set_current_category("Collision Resolution");
