@@ -31,6 +31,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
 
 // minimal set of dev / debug (/!\ also add the node source file in the cmake)
 DECLARE_NODE(blender_bridge)
+DECLARE_NODE(houdini_bridge)
 DECLARE_NODE(broadcast)
 DECLARE_NODE(coherent_noise)
 DECLARE_NODE(debug)

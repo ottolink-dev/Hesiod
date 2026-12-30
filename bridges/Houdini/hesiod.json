@@ -1,0 +1,13 @@
+{
+  "env": [
+    {
+      "HESIOD_BRIDGE": "/path/to/Hesiod/bridges/Houdini"
+    },
+    {
+      "PYTHONPATH": {
+        "value": "$HESIOD_BRIDGE",
+        "method": "append"
+      }
+    }
+  ]
+}

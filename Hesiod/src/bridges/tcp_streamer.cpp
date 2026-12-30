@@ -1,10 +1,12 @@
+/* Copyright (c) 2026 Otto Link. Distributed under the terms of the GNU General Public
+   License. The full license is in the file LICENSE, distributed with this software. */
 #include <QByteArray>
 #include <QTcpServer>
 #include <QTcpSocket>
 #include <cstdint>
 #include <zlib.h>
 
-#include "hesiod/bridges/blender/blender_streamer.hpp"
+#include "hesiod/bridges/tcp_streamer.hpp"
 #include "hesiod/logger.hpp"
 
 namespace hesiod
@@ -66,13 +68,22 @@ bool compress_buffer(const void *data, size_t raw_size, QByteArray &out)
 
 } // namespace
 
-std::uint16_t BlenderStreamer::get_port() const { return this->current_port; }
-
-void BlenderStreamer::start(std::uint16_t port)
+TcpStreamer::TcpStreamer(std::uint16_t      default_port,
+                         const std::string &name,
+                         QObject           *parent)
+    : QObject(parent), current_port(default_port), name(name)
 {
-  Logger::log()->trace("BlenderStreamer::start: port {}", port);
+}
 
-  if (this->started && port == this->current_port && this->server.isListening())
+std::uint16_t TcpStreamer::get_port() const { return this->current_port; }
+
+void TcpStreamer::start(std::uint16_t port)
+{
+  const std::uint16_t target_port = (port == 0) ? this->current_port : port;
+
+  Logger::log()->trace("{}::start: port {}", this->name, target_port);
+
+  if (this->started && target_port == this->current_port && this->server.isListening())
     return;
 
   if (!this->started)
@@ -87,14 +98,14 @@ void BlenderStreamer::start(std::uint16_t port)
 
               this->client_socket = this->server.nextPendingConnection();
 
-              Logger::log()->info("BlenderStreamer: Blender connected");
+              Logger::log()->info("{}: client connected", this->name);
 
               connect(this->client_socket,
                       &QTcpSocket::disconnected,
                       this,
                       [this]()
                       {
-                        Logger::log()->info("BlenderStreamer: Blender disconnected");
+                        Logger::log()->info("{}: client disconnected", this->name);
                         if (this->client_socket)
                         {
                           this->client_socket->deleteLater();
@@ -107,23 +118,24 @@ void BlenderStreamer::start(std::uint16_t port)
   if (this->server.isListening())
     this->server.close();
 
-  if (!this->server.listen(QHostAddress::Any, port))
+  if (!this->server.listen(QHostAddress::Any, target_port))
   {
-    Logger::log()->error("BlenderStreamer::start: failed to listen on port {}: {}",
-                         port,
+    Logger::log()->error("{}::start: failed to listen on port {}: {}",
+                         this->name,
+                         target_port,
                          this->server.errorString().toStdString());
     return;
   }
 
   this->started = true;
-  this->current_port = port;
+  this->current_port = target_port;
 }
 
-void BlenderStreamer::send_heightmap(const float            *data,
-                                     int                     width,
-                                     int                     height,
-                                     int                     id,
-                                     const hmap::CoordFrame &coord_frame)
+void TcpStreamer::send_heightmap(const float            *data,
+                                 int                     width,
+                                 int                     height,
+                                 int                     id,
+                                 const hmap::CoordFrame &coord_frame)
 {
   this->send_heightmap_and_texture(data,
                                    nullptr,
@@ -134,13 +146,13 @@ void BlenderStreamer::send_heightmap(const float            *data,
                                    coord_frame);
 }
 
-void BlenderStreamer::send_heightmap_and_texture(const float            *h_data,
-                                                 const float            *rgba_data,
-                                                 int                     width,
-                                                 int                     height,
-                                                 int                     id,
-                                                 const float            *nmap_data,
-                                                 const hmap::CoordFrame &coord_frame)
+void TcpStreamer::send_heightmap_and_texture(const float            *h_data,
+                                             const float            *rgba_data,
+                                             int                     width,
+                                             int                     height,
+                                             int                     id,
+                                             const float            *nmap_data,
+                                             const hmap::CoordFrame &coord_frame)
 {
   if (!this->started)
     this->start();
@@ -204,17 +216,17 @@ void BlenderStreamer::send_heightmap_and_texture(const float            *h_data,
   this->client_socket->write(packet);
 }
 
-void BlenderStreamer::send_mesh(const float            *vertices,
-                                const float            *uvs,
-                                const uint32_t         *indices,
-                                uint32_t                n_vertices,
-                                uint32_t                n_triangles,
-                                const float            *rgba_data,
-                                const float            *nmap_data,
-                                int                     tex_width,
-                                int                     tex_height,
-                                int                     id,
-                                const hmap::CoordFrame &coord_frame)
+void TcpStreamer::send_mesh(const float            *vertices,
+                            const float            *uvs,
+                            const uint32_t         *indices,
+                            uint32_t                n_vertices,
+                            uint32_t                n_triangles,
+                            const float            *rgba_data,
+                            const float            *nmap_data,
+                            int                     tex_width,
+                            int                     tex_height,
+                            int                     id,
+                            const hmap::CoordFrame &coord_frame)
 {
   if (!this->started)
     this->start();
@@ -297,11 +309,11 @@ void BlenderStreamer::send_mesh(const float            *vertices,
   this->client_socket->write(packet);
 }
 
-void BlenderStreamer::send_cloud(const float            *positions,
-                                 const float            *values,
-                                 uint32_t                n_points,
-                                 int                     id,
-                                 const hmap::CoordFrame &coord_frame)
+void TcpStreamer::send_cloud(const float            *positions,
+                             const float            *values,
+                             uint32_t                n_points,
+                             int                     id,
+                             const hmap::CoordFrame &coord_frame)
 {
   if (!this->client_socket ||
       this->client_socket->state() != QAbstractSocket::ConnectedState)

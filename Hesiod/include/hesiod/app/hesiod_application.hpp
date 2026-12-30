@@ -74,6 +74,7 @@ public:
   QApplication &get_qapp();
 
   BlenderStreamer  &get_blender_streamer();
+  TcpStreamer      &get_houdini_streamer();
   AppContext       &get_context();
   const AppContext &get_context() const;
   ProjectUI        *get_project_ui_ref();
@@ -150,6 +151,7 @@ private:
   QPointer<QAction> show_node_library_pan_action; // owned by the menu bar
 
   BlenderStreamer blender_streamer;
+  TcpStreamer     houdini_streamer{9002, "HoudiniStreamer"};
 
   UpdateService         *updates = nullptr;       // child of this
   CrashReports          *crash_reports = nullptr; // child of this

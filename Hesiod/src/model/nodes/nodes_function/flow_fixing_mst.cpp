@@ -61,7 +61,7 @@ void setup_flow_fixing_mst_node(BaseNode &node)
   add_float(node, A_MINIMUM_DEPTH, "Minimum Depth", 1e-2f, 1e-4f, 1e-1f, "{:.2e}", true);
 
   node.set_current_category("Riverbank Carving");
-  add_float(node, A_MERGING_RADIUS, "Merging Radius", 5e-2f, 1e-4f, 1e-1f, "{:.2e}", true);
+  add_float(node, A_MERGING_RADIUS, "Merging Radius", 1e-2f, 1e-4f, 1e-1f, "{:.2e}", true);
   add_enum(node, A_RADIAL_PROFILE, "Radial Profile", enum_mappings.radial_profile_map, "Smoothstep Upper");
   add_float(node, A_RADIAL_PROFILE_PARAMETER, "Profile Sharpness", 2.f, 0.f, 8.f);
   // clang-format on
