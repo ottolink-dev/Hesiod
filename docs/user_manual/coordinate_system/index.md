@@ -109,6 +109,18 @@ During graph computation:
 * No meters, kilometers, or physical slopes exist
 * All computations happen in normalized space
 
+## Example: Mapping Real-World Metrics
+
+Because the domain size is always `1.0` in Hesiod, convert real-world measurements by dividing them by the physical width of your domain.
+
+Assuming your domain represents **10 km** (`10 000 m = 1.0` in Hesiod):
+
+| Real-World Metric | Conversion | Value in Hesiod |
+| ----------------- | ---------- | --------------- |
+| Domain width | 10 000 m / 10 000 m | `1.0` |
+| Tree radius (1 m) | 1 / 10 000 | `0.0001` |
+| Mountain elevation (1 000 m) | 1 000 / 10 000 | `0.1` |
+
 # Summary Table
 
 | Concept                     | Meaning                        | Example / Notes                           |
