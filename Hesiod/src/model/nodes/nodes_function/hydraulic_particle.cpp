@@ -67,8 +67,8 @@ static void setup_common_particle_attributes(BaseNode &node)
   // clang-format off
   node.set_current_category("Erosion & Deposition");
   add_float(node, A_C_CAPACITY, "Sediment Capacity", 5.f, 0.1f, 40.f);
-  add_float(node, A_C_EROSION, "Erosion Rate", 0.05f, 0.f, 0.3f);
-  add_float(node, A_C_DEPOSITION, "Deposition Rate", 0.05f, 0.f, 0.3f);
+  add_float(node, A_C_EROSION, "Erosion Rate", 0.05f, 0.f, 0.3f, "{:.3f}");
+  add_float(node, A_C_DEPOSITION, "Deposition Rate", 0.05f, 0.f, 0.3f, "{:.3f}");
   add_float(node, A_C_INERTIA, "Particle Inertia Factor", 0.f, 0.f, 0.9f);
   add_float(node, A_DRAG_RATE, "Velocity Drag Rate", 1e-3f, 1e-6f, 1e-1f, "{:.2e}", true);
   add_float(node, A_EVAP_RATE, "Evaporation Rate", 1e-3f, 1e-6f, 1e-1f, "{:.2e}", true);
