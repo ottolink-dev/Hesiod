@@ -15,11 +15,11 @@ namespace hesiod
 namespace
 {
 
-constexpr uint32_t FLAG_HAS_TEXTURE    = 1u << 0;
+constexpr uint32_t FLAG_HAS_TEXTURE = 1u << 0;
 constexpr uint32_t FLAG_HAS_NORMAL_MAP = 1u << 1;
-constexpr uint32_t FLAG_IS_MESH        = 1u << 2;
+constexpr uint32_t FLAG_IS_MESH = 1u << 2;
 constexpr uint32_t FLAG_HAS_COORDFRAME = 1u << 3;
-constexpr uint32_t FLAG_IS_CLOUD       = 1u << 4;
+constexpr uint32_t FLAG_IS_CLOUD = 1u << 4;
 
 struct PacketHeader
 {
@@ -42,10 +42,10 @@ struct CoordFramePayload
 void append_coord_frame(QByteArray &packet, const hmap::CoordFrame &coord_frame)
 {
   CoordFramePayload payload{};
-  payload.origin_x       = coord_frame.get_origin().x;
-  payload.origin_y       = coord_frame.get_origin().y;
-  payload.size_x         = coord_frame.get_size().x;
-  payload.size_y         = coord_frame.get_size().y;
+  payload.origin_x = coord_frame.get_origin().x;
+  payload.origin_y = coord_frame.get_origin().y;
+  payload.size_x = coord_frame.get_size().x;
+  payload.size_y = coord_frame.get_size().y;
   payload.rotation_angle = coord_frame.get_rotation_angle();
 
   packet.append(reinterpret_cast<const char *>(&payload), sizeof(CoordFramePayload));
@@ -127,7 +127,7 @@ void TcpStreamer::start(std::uint16_t port)
     return;
   }
 
-  this->started      = true;
+  this->started = true;
   this->current_port = target_port;
 }
 
@@ -184,11 +184,11 @@ void TcpStreamer::send_heightmap_and_texture(const float            *h_data,
   // --- Header
 
   PacketHeader header{};
-  header.id      = static_cast<uint32_t>(id);
-  header.width   = static_cast<uint32_t>(width);
-  header.height  = static_cast<uint32_t>(height);
+  header.id = static_cast<uint32_t>(id);
+  header.width = static_cast<uint32_t>(width);
+  header.height = static_cast<uint32_t>(height);
   header.hm_size = static_cast<uint32_t>(hm_compressed.size());
-  header.flags   = (has_texture ? FLAG_HAS_TEXTURE : 0u) |
+  header.flags = (has_texture ? FLAG_HAS_TEXTURE : 0u) |
                  (has_nmap ? FLAG_HAS_NORMAL_MAP : 0u) | FLAG_HAS_COORDFRAME;
 
   // --- Packet
@@ -265,11 +265,11 @@ void TcpStreamer::send_mesh(const float            *vertices,
   // --- Header
 
   PacketHeader header{};
-  header.id      = static_cast<uint32_t>(id);
-  header.width   = static_cast<uint32_t>(tex_width);
-  header.height  = static_cast<uint32_t>(tex_height);
+  header.id = static_cast<uint32_t>(id);
+  header.width = static_cast<uint32_t>(tex_width);
+  header.height = static_cast<uint32_t>(tex_height);
   header.hm_size = 0;
-  header.flags   = FLAG_IS_MESH | (has_texture ? FLAG_HAS_TEXTURE : 0u) |
+  header.flags = FLAG_IS_MESH | (has_texture ? FLAG_HAS_TEXTURE : 0u) |
                  (has_nmap ? FLAG_HAS_NORMAL_MAP : 0u) | FLAG_HAS_COORDFRAME;
 
   // --- Packet
@@ -278,8 +278,8 @@ void TcpStreamer::send_mesh(const float            *vertices,
   packet.append(reinterpret_cast<const char *>(&header), sizeof(PacketHeader));
 
   uint32_t verts_size = static_cast<uint32_t>(verts_compressed.size());
-  uint32_t uvs_size   = static_cast<uint32_t>(uvs_compressed.size());
-  uint32_t tris_size  = static_cast<uint32_t>(tris_compressed.size());
+  uint32_t uvs_size = static_cast<uint32_t>(uvs_compressed.size());
+  uint32_t tris_size = static_cast<uint32_t>(tris_compressed.size());
 
   packet.append(reinterpret_cast<const char *>(&n_vertices), sizeof(uint32_t));
   packet.append(reinterpret_cast<const char *>(&n_triangles), sizeof(uint32_t));
@@ -338,11 +338,11 @@ void TcpStreamer::send_cloud(const float            *positions,
   }
 
   PacketHeader header{};
-  header.id      = static_cast<uint32_t>(id);
-  header.width   = n_points;
-  header.height  = 0;
+  header.id = static_cast<uint32_t>(id);
+  header.width = n_points;
+  header.height = 0;
   header.hm_size = static_cast<uint32_t>(pos_compressed.size());
-  header.flags   = FLAG_IS_CLOUD | FLAG_HAS_COORDFRAME;
+  header.flags = FLAG_IS_CLOUD | FLAG_HAS_COORDFRAME;
 
   QByteArray packet;
   packet.append(reinterpret_cast<const char *>(&header), sizeof(PacketHeader));

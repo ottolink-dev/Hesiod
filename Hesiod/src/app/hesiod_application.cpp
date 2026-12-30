@@ -474,10 +474,7 @@ BlenderStreamer &HesiodApplication::get_blender_streamer()
   return this->blender_streamer;
 }
 
-TcpStreamer &HesiodApplication::get_houdini_streamer()
-{
-  return this->houdini_streamer;
-}
+TcpStreamer &HesiodApplication::get_houdini_streamer() { return this->houdini_streamer; }
 
 AppContext &HesiodApplication::get_context() { return this->context; }
 

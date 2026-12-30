@@ -8,7 +8,6 @@
 
 #include "hesiod/model/nodes/attributes.hpp"
 
-#include "hesiod/app/enum_mappings.hpp"
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
 
@@ -24,22 +23,20 @@ constexpr const char *P_OUT         = "output";
 constexpr const char *P_SOURCES     = "sources";
 constexpr const char *P_WATER_DEPTH = "water_depth";
 
-constexpr const char *A_CONTROL_POINTS_COUNT     = "control_points_count";
-constexpr const char *A_DEPTH                    = "depth";
-constexpr const char *A_DISTANCE_EXPONENT        = "distance_exponent";
-constexpr const char *A_ELEVATION_RATIO          = "elevation_ratio";
-constexpr const char *A_FAVOR_DOMAIN_CENTER      = "favor_domain_center";
-constexpr const char *A_FAVOR_STREAM_MERGING     = "favor_stream_merging";
-constexpr const char *A_RADIAL_PROFILE           = "radial_profile";
-constexpr const char *A_RADIAL_PROFILE_PARAMETER = "radial_profile_parameter";
-constexpr const char *A_SEED                     = "seed";
-constexpr const char *A_SLOPE                    = "slope";
-constexpr const char *A_TRUNCATE_MERGING_PATHS   = "truncate_merging_paths";
-constexpr const char *A_UPWARD_PENALIZATION      = "upward_penalization";
-constexpr const char *A_VALLEY_FACTOR            = "valley_factor";
-constexpr const char *A_VALLEY_RADIUS            = "valley_radius";
-constexpr const char *A_WIDTH                    = "width";
-constexpr const char *A_WIDTH_EXPONENT           = "width_exponent";
+constexpr const char *A_CONTROL_POINTS_COUNT   = "control_points_count";
+constexpr const char *A_DEPTH                  = "depth";
+constexpr const char *A_DISTANCE_EXPONENT      = "distance_exponent";
+constexpr const char *A_ELEVATION_RATIO        = "elevation_ratio";
+constexpr const char *A_FAVOR_DOMAIN_CENTER    = "favor_domain_center";
+constexpr const char *A_FAVOR_STREAM_MERGING   = "favor_stream_merging";
+constexpr const char *A_SEED                   = "seed";
+constexpr const char *A_SLOPE                  = "slope";
+constexpr const char *A_TRUNCATE_MERGING_PATHS = "truncate_merging_paths";
+constexpr const char *A_UPWARD_PENALIZATION    = "upward_penalization";
+constexpr const char *A_VALLEY_FACTOR          = "valley_factor";
+constexpr const char *A_VALLEY_RADIUS          = "valley_radius";
+constexpr const char *A_WIDTH                  = "width";
+constexpr const char *A_WIDTH_EXPONENT         = "width_exponent";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -77,13 +74,11 @@ void setup_flow_stream_node(BaseNode &node)
 
   node.set_current_category("Riverbed");
   add_float(node, A_DEPTH, "Depth", 0.02f, 0.f, 0.2f);
-  add_float(node, A_SLOPE, "Slope", 0.5f, 0.01f, 10.f);
+  add_float(node, A_SLOPE, "Slope", 8.f, 0.1f, FLT_MAX);
 
   node.set_current_category("Carving");
   add_float(node, A_WIDTH, "Width", 0.02f, 0.001f, 0.2f);
   add_float(node, A_WIDTH_EXPONENT, "Width Exponent", 2.f, 0.1f, 3.f);
-  add_enum(node, A_RADIAL_PROFILE, "Radial Profile", enum_mappings.radial_profile_map, "Smoothstep Upper");
-  add_float(node, A_RADIAL_PROFILE_PARAMETER, "Profile Sharpness", 2.f, 0.f, 8.f);
   // clang-format on
 }
 
@@ -130,8 +125,6 @@ void compute_flow_stream_node(BaseNode &node)
   const auto talus                    = node.val_talus(A_SLOPE);
   const auto width                    = node.val<float>(A_WIDTH);
   const auto width_exponent           = node.val<float>(A_WIDTH_EXPONENT);
-  const auto radial_profile           = node.val_enum<hmap::RadialProfile>(A_RADIAL_PROFILE);
-  const auto radial_profile_parameter = node.val<float>(A_RADIAL_PROFILE_PARAMETER);
   // clang-format on
 
   // --- Flow stream paths
@@ -217,10 +210,8 @@ void compute_flow_stream_node(BaseNode &node)
                           width_exponent,
                           depth,
                           /* depth_exponent */ 0.3f,
-                          seed,
-                          /* talus_noise_ratio */ 0.05f,
-                          radial_profile,
-                          radial_profile_parameter,
+                          /* shoulder_height */ 0.f,
+                          /* p_noise_r */ nullptr,
                           /* p_river_mask */ nullptr,
                           region.uv_rect);
       },
@@ -233,7 +224,7 @@ void compute_flow_stream_node(BaseNode &node)
       {p_water_depth},
       [&](std::vector<const hmap::Array *> p_arrays_in,
           std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::UvTile              &region)
+          const hmap::UvTile &)
       {
         auto [pa_in, pa_out]  = unpack<2>(p_arrays_in);
         auto [pa_water_depth] = unpack<1>(p_arrays_out);
@@ -248,7 +239,7 @@ void compute_flow_stream_node(BaseNode &node)
       },
       node.cfg().cm_cpu);
 
-  // p_water_depth->sync_overlap_buffers();
+  p_water_depth->sync_overlap_buffers();
 }
 
 } // namespace hesiod

@@ -19,8 +19,8 @@ class TcpStreamer : public QObject
 
 public:
   explicit TcpStreamer(std::uint16_t      default_port = 9001,
-                       const std::string &name         = "TcpStreamer",
-                       QObject           *parent       = nullptr);
+                       const std::string &name = "TcpStreamer",
+                       QObject           *parent = nullptr);
 
   void start(std::uint16_t port = 0);
 
@@ -37,7 +37,7 @@ public:
       int                     width,
       int                     height,
       int                     id,
-      const float            *nmap_data   = nullptr,
+      const float            *nmap_data = nullptr,
       const hmap::CoordFrame &coord_frame = hmap::CoordFrame{});
   void send_mesh(const float            *vertices,
                  const float            *uvs,
@@ -57,7 +57,7 @@ public:
                   const hmap::CoordFrame &coord_frame = hmap::CoordFrame{});
 
 private:
-  bool          started      = false;
+  bool          started = false;
   std::uint16_t current_port = 9001;
   std::string   name;
   QTcpServer    server;

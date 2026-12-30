@@ -1,7 +1,7 @@
 /* Copyright (c) 2026 Otto Link. Distributed under the terms of the GNU General
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
-#include "highmap/hydrology/hydrology.hpp"
+#include "highmap/hydrology/flow_fixing.hpp"
 
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/attributes.hpp"
@@ -25,6 +25,8 @@ constexpr const char *A_ORDER_DEPRESSIONS = "order_depressions";
 constexpr const char *A_CARVE_RIVERBED    = "carve_riverbed";
 constexpr const char *A_TALUS_RIVERBANK   = "talus_riverbank";
 constexpr const char *A_SHOULDER_HEIGHT   = "shoulder_height";
+constexpr const char *A_OUTLET_WIDTH      = "outlet_width";
+constexpr const char *A_WIDTH_EXPONENT    = "width_exponent";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -51,10 +53,15 @@ void setup_flow_fixing_priority_flood_node(BaseNode &node)
   node.set_current_category("Riverbank Carving");
   add_bool(node, A_CARVE_RIVERBED, "Carve Riverbed", false);
   add_float(node, A_TALUS_RIVERBANK, "Riverbank Slope", 8.f, 0.1f, FLT_MAX);
-  add_float(node, A_SHOULDER_HEIGHT, "Shoulder Height", 0.02f, 0.f, 0.5f);
+  add_float(node, A_SHOULDER_HEIGHT, "Shoulder Height", 0.f, 0.f, 0.5f);
+  add_float(node, A_OUTLET_WIDTH, "Outlet Width", 0.f, 0.f, 0.2f);
+  add_float(node, A_WIDTH_EXPONENT, "Width Exponent", 0.5f, 0.1f, 3.f);
   // clang-format on
 
-  set_enabled_by(node, A_CARVE_RIVERBED, {A_TALUS_RIVERBANK, A_SHOULDER_HEIGHT});
+  set_enabled_by(
+      node,
+      A_CARVE_RIVERBED,
+      {A_TALUS_RIVERBANK, A_SHOULDER_HEIGHT, A_OUTLET_WIDTH, A_WIDTH_EXPONENT});
 
   setup_default_noise(node, {.noise_amp = 0.8f, .kw = 8.f, .smoothness = 0.f});
   setup_post_process_heightmap_attributes(node,
@@ -86,6 +93,8 @@ void compute_flow_fixing_priority_flood_node(BaseNode &node)
   const auto carve_riverbed    = node.val<bool>(A_CARVE_RIVERBED);
   const auto talus_riverbank   = node.val_talus(A_TALUS_RIVERBANK);
   const auto shoulder_height   = node.val<float>(A_SHOULDER_HEIGHT);
+  const auto outlet_width   = static_cast<float>(node.val_pixel_radius(A_OUTLET_WIDTH));
+  const auto width_exponent = node.val<float>(A_WIDTH_EXPONENT);
 
   // --- Prepare default noise
 
@@ -113,7 +122,9 @@ void compute_flow_fixing_priority_flood_node(BaseNode &node)
                                                    talus_riverbank,
                                                    shoulder_height,
                                                    pa_noise_r,
-                                                   nullptr);
+                                                   nullptr,
+                                                   outlet_width,
+                                                   width_exponent);
       },
       node.cfg().cm_single_array);
 
