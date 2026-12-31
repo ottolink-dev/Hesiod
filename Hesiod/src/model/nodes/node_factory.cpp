@@ -222,6 +222,7 @@ std::map<std::string, std::string> get_node_inventory()
       {"ExportScene", "WIP"},
       {"ExportTexture", "Export"},
       {"ExportTextureStreamed", "Export"},
+      {"ExtractRiverNetwork", "Hydrology"},
       {"ExportTiled", "Export"},
       {"Falloff", "Boundaries"},
       {"FillMaskedHoles", "Operator/Resynthesis"},
@@ -546,6 +547,7 @@ std::shared_ptr<gnode::Node> node_factory(const std::string         &node_type,
     SETUP_NODE(ExportTexture, export_texture);
     SETUP_NODE(ExportTextureStreamed, export_texture_streamed);
     SETUP_NODE(ExportTiled, export_tiled);
+    SETUP_NODE(ExtractRiverNetwork, extract_river_network);
     SETUP_NODE(Falloff, falloff);
     SETUP_NODE(FillMaskedHoles, fill_masked_holes);
     SETUP_NODE(FillTalus, fill_talus);

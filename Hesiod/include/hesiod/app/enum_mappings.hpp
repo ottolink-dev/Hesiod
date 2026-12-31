@@ -11,6 +11,7 @@
 #include "highmap/erosion.hpp"
 #include "highmap/filters.hpp"
 #include "highmap/geometry/cloud.hpp"
+#include "highmap/hydrology/river_network.hpp"
 #include "highmap/kernels.hpp"
 #include "highmap/local_metrics.hpp"
 #include "highmap/math.hpp"
@@ -25,6 +26,15 @@
 
 namespace hesiod
 {
+
+enum class GraphSmoothingMethod
+{
+  NONE = 0,
+  BEZIER,
+  BEZIER_ROUND,
+  BSPLINE,
+  CATMULL_ROM
+};
 
 static struct EnumMappings
 {
@@ -184,6 +194,19 @@ static struct EnumMappings
       {"union", MaskCombineMethod::UNION},
       {"intersection", MaskCombineMethod::INTERSECTION},
       {"exclusion", MaskCombineMethod::EXCLUSION}};
+
+  const std::map<std::string, int> graph_smoothing_method_map = {
+      {"None", static_cast<int>(GraphSmoothingMethod::NONE)},
+      {"Bezier", static_cast<int>(GraphSmoothingMethod::BEZIER)},
+      {"Bezier Round", static_cast<int>(GraphSmoothingMethod::BEZIER_ROUND)},
+      {"B-Spline", static_cast<int>(GraphSmoothingMethod::BSPLINE)},
+      {"Catmull-Rom", static_cast<int>(GraphSmoothingMethod::CATMULL_ROM)},
+  };
+
+  const std::map<std::string, int> lake_handling_map = {
+      {"Stop at Lake", static_cast<int>(hmap::LakeHandling::STOP_AT_LAKE)},
+      {"Breach Through", static_cast<int>(hmap::LakeHandling::BREACH_THROUGH)},
+  };
 
   const std::map<std::string, int> min_max_kernel_map = {
       {"Disk", static_cast<int>(hmap::MinMaxKernel::DISK)},

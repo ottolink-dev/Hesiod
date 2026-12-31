@@ -70,6 +70,7 @@ void apply_node_status_icons(const std::string      &node_type,
       "ExportScene",
       "ExportTexture",
       "ExportTiled",
+      "ExtractRiverNetwork",
       "Flip",
       "FlowFixingPriorityFlood", // TODO
       "FlowStream",              // TODO
