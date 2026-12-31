@@ -145,6 +145,7 @@ const NodeIconDef node_icon_drawings[] = {
     {"ExportTexture", "@tile @out"},
     {"ExportTextureStreamed", "@tile @out ~ D2.3 3 .8 D5 3 .8 D7.7 3 .8"},
     {"ExportTiled", "R1.5 5.2 4.2 4.2 1 R6.8 5.2 4.2 4.2 1 R1.5 10.3 4.2 4.2 1 R6.8 10.3 4.2 4.2 1 @out"},
+    {"ExtractRiverNetwork", "M8 14 L8 9 M8 9 L4 5 M8 9 L12 5 M4 5 L2.5 2.5 M4 5 L5.5 2.5 D8 14 1.1 D8 9 1.1 D4 5 1.1 D12 5 1.1 D2.5 2.5 0.9 D5.5 2.5 0.9"},
     {"ImportHeightmap", "@peaks @in"},
     {"ImportTexture", "@tile @in"},
 
