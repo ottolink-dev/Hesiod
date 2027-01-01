@@ -8336,7 +8336,7 @@
     },
     "ExtractRiverNetwork": {
         "category": "Hydrology",
-        "description": "Extract a topologically consistent river network from a heightmap using FlowGraph, optionally apply graph smoothing modifiers, and carve the river channels.",
+        "description": "Extract a topologically consistent river network from a heightmap using FlowGraph, optionally apply graph modifiers, and carve the river channels.",
         "label": "ExtractRiverNetwork",
         "parameter_groups": {
             "main": [
@@ -8356,10 +8356,19 @@
                 "simplify_tolerance",
                 "smooth_iterations",
                 "smooth_strength",
-                "graph_smoothing_method",
-                "graph_curvature_ratio",
-                "graph_edge_divisions",
+                "enable_decimate",
+                "decimate_sampling",
+                "fractalize",
+                "fractalize_iterations",
+                "fractalize_sigma",
+                "fractalize_persistence",
+                "meanderize",
+                "meander_ratio",
+                "meander_noise_ratio",
+                "meander_iterations",
+                "meander_edge_divisions",
                 "enforce_downhill_slope",
+                "carve_river",
                 "width",
                 "headwater_width",
                 "width_exponent",
@@ -8434,21 +8443,57 @@
                 "description": "Blend factor per smoothing pass.",
                 "type": "Float"
             },
-            "graph_smoothing_method": {
-                "description": "Graph smoothing modifier applied before carving.",
-                "type": "Enumeration"
+            "enable_decimate": {
+                "description": "Apply Visvalingam-Whyatt decimation to the extracted graph before carving.",
+                "type": "Bool"
             },
-            "graph_curvature_ratio": {
-                "description": "Curvature ratio for Bezier graph smoothing.",
+            "decimate_sampling": {
+                "description": "Target vertex count sampling parameter for graph decimation.",
+                "type": "Int"
+            },
+            "fractalize": {
+                "description": "Subdivide and displace graph edges with fractal noise.",
+                "type": "Bool"
+            },
+            "fractalize_iterations": {
+                "description": "Number of fractal subdivision iterations.",
+                "type": "Int"
+            },
+            "fractalize_sigma": {
+                "description": "Displacement amplitude for fractalization.",
                 "type": "Float"
             },
-            "graph_edge_divisions": {
-                "description": "Number of subdivisions per graph edge.",
+            "fractalize_persistence": {
+                "description": "Amplitude persistence factor across fractalization iterations.",
+                "type": "Float"
+            },
+            "meanderize": {
+                "description": "Apply meandering displacement to graph edges.",
+                "type": "Bool"
+            },
+            "meander_ratio": {
+                "description": "Amplitude ratio for meandering.",
+                "type": "Float"
+            },
+            "meander_noise_ratio": {
+                "description": "Noise contribution ratio for meandering.",
+                "type": "Float"
+            },
+            "meander_iterations": {
+                "description": "Number of meandering passes.",
+                "type": "Int"
+            },
+            "meander_edge_divisions": {
+                "description": "Number of subdivisions per graph edge when meandering.",
                 "type": "Int"
             },
             "enforce_downhill_slope": {
                 "description": "Enforce monotonic downhill elevation along graph edges (0 = off).",
                 "type": "Float"
+            },
+            "carve_river": {
+                "description": "Carve the extracted river channels into the output heightmap.",
+                "type": "Bool"
             },
             "width": {
                 "description": "River width at outlets.",
@@ -13717,7 +13762,7 @@
     },
     "HydraulicStreamLog": {
         "category": "Erosion/Hydraulic",
-        "description": "HydraulicStreamLog is a multiscale hydraulic erosion operator using a flow-stream formulation and an infinite flow-direction algorithm (D\u221e). Erosion intensity is driven by flow accumulation, terrain gradient, moisture, and optional bedrock limits. Multi-resolution scheduling carves broad macro-valleys with optional domain warping at coarse levels before fine-detail channel incision.",
+        "description": "HydraulicStreamLog is a multiscale hydraulic erosion operator using a flow-stream formulation and an infinite flow-direction algorithm (D∞). Erosion intensity is driven by flow accumulation, terrain gradient, moisture, and optional bedrock limits. Multi-resolution scheduling carves broad macro-valleys with optional domain warping at coarse levels before fine-detail channel incision.",
         "label": "HydraulicStreamLog",
         "parameter_groups": [
             {
@@ -14539,7 +14584,7 @@
             "land_mask": {
                 "caption": "land_mask",
                 "data_type": "VirtualArray",
-                "description": "Binary mask defining the island\u2019s footprint; nonzero pixels are considered land. Consider using the node IslandLandMask to generate this mask.",
+                "description": "Binary mask defining the island’s footprint; nonzero pixels are considered land. Consider using the node IslandLandMask to generate this mask.",
                 "type": "input"
             },
             "output": {
@@ -17898,7 +17943,7 @@
                 "type": "Float"
             },
             "noise_inflate": {
-                "description": "Controls how noise affects the step profile. \u2018Inflate\u2019 pushes elevations outward, while \u2018Deflate\u2019 pulls them inward.",
+                "description": "Controls how noise affects the step profile. ‘Inflate’ pushes elevations outward, while ‘Deflate’ pulls them inward.",
                 "key": "noise_inflate",
                 "label": "",
                 "type": "Bool"
@@ -28930,7 +28975,7 @@
             "output": {
                 "caption": "output",
                 "data_type": "VirtualArray",
-                "description": "Resulting heightmap that combines the target\u2019s base shape with the source\u2019s high-frequency details.",
+                "description": "Resulting heightmap that combines the target’s base shape with the source’s high-frequency details.",
                 "type": "output"
             },
             "source": {

@@ -33,6 +33,8 @@ constexpr const char *A_OCTAVES            = "octaves";
 constexpr const char *A_WEIGHT             = "weight";
 constexpr const char *A_PERSISTENCE        = "persistence";
 constexpr const char *A_LACUNARITY         = "lacunarity";
+constexpr const char *A_RIDGE_SHARPENING   = "ridge_sharpening";
+constexpr const char *A_RIDGE_REVERSE      = "ridge_reverse";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -64,6 +66,8 @@ void setup_gabor_wave_fbm_node(BaseNode &node)
   add_float(node, A_WEIGHT, "Weight", 0.7f, 0.f, 1.f);
   add_float(node, A_PERSISTENCE, "Persistence", 0.5f, 0.f, 1.f);
   add_float(node, A_LACUNARITY, "Lacunarity", 2.f, 0.01f, 4.f);
+  add_float(node, A_RIDGE_SHARPENING, "Ridge Sharpening", 0.f, 0.f, 1.f);
+  add_bool(node, A_RIDGE_REVERSE, "Reverse Ridge Sharpening", false);
 
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = true, .remap_active_state = true});
@@ -108,6 +112,8 @@ void compute_gabor_wave_fbm_node(BaseNode &node)
                                             node.val<float>(A_WEIGHT),
                                             node.val<float>(A_PERSISTENCE),
                                             node.val<float>(A_LACUNARITY),
+                                            node.val<float>(A_RIDGE_SHARPENING),
+                                            node.val<bool>(A_RIDGE_REVERSE),
                                             pa_ctrl,
                                             pa_dx,
                                             pa_dy,

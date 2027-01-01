@@ -319,19 +319,36 @@ void compute_extract_river_network_node(BaseNode &node)
 
   // --- Water depth
 
-  hmap::for_each_tile(
-      {p_in, p_out},
-      {p_water_depth},
-      [&](std::vector<const hmap::Array *> p_arrays_in,
-          std::vector<hmap::Array *>       p_arrays_out,
-          const hmap::UvTile &)
-      {
-        auto [pa_in, pa_out]  = unpack<2>(p_arrays_in);
-        auto [pa_water_depth] = unpack<1>(p_arrays_out);
+  if (!carve_river || graph.empty())
+  {
+    hmap::for_each_tile(
+        {},
+        {p_water_depth},
+        [&](std::vector<const hmap::Array *>,
+            std::vector<hmap::Array *> p_arrays_out,
+            const hmap::UvTile &)
+        {
+          auto [pa_water_depth] = unpack<1>(p_arrays_out);
+          *pa_water_depth       = 0.f;
+        },
+        node.cfg().cm_cpu);
+  }
+  else
+  {
+    hmap::for_each_tile(
+        {p_in, p_out},
+        {p_water_depth},
+        [&](std::vector<const hmap::Array *> p_arrays_in,
+            std::vector<hmap::Array *>       p_arrays_out,
+            const hmap::UvTile &)
+        {
+          auto [pa_in, pa_out]  = unpack<2>(p_arrays_in);
+          auto [pa_water_depth] = unpack<1>(p_arrays_out);
 
-        *pa_water_depth = hmap::maximum(*pa_in - *pa_out, 0.f);
-      },
-      node.cfg().cm_cpu);
+          *pa_water_depth = hmap::maximum(*pa_in - *pa_out, 0.f);
+        },
+        node.cfg().cm_cpu);
+  }
 
   p_water_depth->sync_overlap_buffers();
 }
