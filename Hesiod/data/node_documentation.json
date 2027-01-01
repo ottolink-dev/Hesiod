@@ -8334,6 +8334,229 @@
             }
         }
     },
+    "ExtractRiverNetwork": {
+        "category": "Hydrology",
+        "description": "Extract a topologically consistent river network from a heightmap using FlowGraph, optionally apply graph modifiers, and carve the river channels.",
+        "label": "ExtractRiverNetwork",
+        "parameter_groups": {
+            "main": [
+                "seed",
+                "use_sea_level",
+                "sea_level",
+                "seed_borders",
+                "stochastic_exponent",
+                "lake_handling",
+                "auto_extract",
+                "area_threshold",
+                "slope_exponent",
+                "min_strahler_order",
+                "min_reach_length",
+                "max_basins",
+                "source_snap_radius",
+                "simplify_tolerance",
+                "smooth_iterations",
+                "smooth_strength",
+                "enable_decimate",
+                "decimate_sampling",
+                "fractalize",
+                "fractalize_iterations",
+                "fractalize_sigma",
+                "fractalize_persistence",
+                "meanderize",
+                "meander_ratio",
+                "meander_noise_ratio",
+                "meander_iterations",
+                "meander_edge_divisions",
+                "enforce_downhill_slope",
+                "carve_river",
+                "width",
+                "headwater_width",
+                "width_exponent",
+                "depth",
+                "depth_exponent",
+                "slope",
+                "shoulder_height"
+            ]
+        },
+        "parameters": {
+            "seed": {
+                "description": "Random seed for stochastic flow routing.",
+                "type": "Seed"
+            },
+            "use_sea_level": {
+                "description": "Treat cells at or below sea level as outlets.",
+                "type": "Bool"
+            },
+            "sea_level": {
+                "description": "Sea-level elevation threshold.",
+                "type": "Float"
+            },
+            "seed_borders": {
+                "description": "Domain borders act as outlets.",
+                "type": "Bool"
+            },
+            "stochastic_exponent": {
+                "description": "0 for steepest descent; > 0 for stochastic receiver routing.",
+                "type": "Float"
+            },
+            "lake_handling": {
+                "description": "Policy for handling closed depressions (lakes).",
+                "type": "Enumeration"
+            },
+            "auto_extract": {
+                "description": "Extract channels automatically from FlowGraph.",
+                "type": "Bool"
+            },
+            "area_threshold": {
+                "description": "Drainage area threshold for channel initiation.",
+                "type": "Float"
+            },
+            "slope_exponent": {
+                "description": "Slope weighting exponent for channel initiation.",
+                "type": "Float"
+            },
+            "min_strahler_order": {
+                "description": "Prune automatic channels below this Strahler order.",
+                "type": "Int"
+            },
+            "min_reach_length": {
+                "description": "Prune automatic headwater stubs shorter than this (UV units).",
+                "type": "Float"
+            },
+            "max_basins": {
+                "description": "0 = keep all basins; > 0 = keep top-K basins by outlet drainage area.",
+                "type": "Int"
+            },
+            "source_snap_radius": {
+                "description": "Snap radius for user-provided sources to local max drainage area (UV units).",
+                "type": "Float"
+            },
+            "simplify_tolerance": {
+                "description": "Douglas-Peucker simplification tolerance in UV units.",
+                "type": "Float"
+            },
+            "smooth_iterations": {
+                "description": "Junction-preserving smoothing passes per reach.",
+                "type": "Int"
+            },
+            "smooth_strength": {
+                "description": "Blend factor per smoothing pass.",
+                "type": "Float"
+            },
+            "enable_decimate": {
+                "description": "Apply Visvalingam-Whyatt decimation to the extracted graph before carving.",
+                "type": "Bool"
+            },
+            "decimate_sampling": {
+                "description": "Target vertex count sampling parameter for graph decimation.",
+                "type": "Int"
+            },
+            "fractalize": {
+                "description": "Subdivide and displace graph edges with fractal noise.",
+                "type": "Bool"
+            },
+            "fractalize_iterations": {
+                "description": "Number of fractal subdivision iterations.",
+                "type": "Int"
+            },
+            "fractalize_sigma": {
+                "description": "Displacement amplitude for fractalization.",
+                "type": "Float"
+            },
+            "fractalize_persistence": {
+                "description": "Amplitude persistence factor across fractalization iterations.",
+                "type": "Float"
+            },
+            "meanderize": {
+                "description": "Apply meandering displacement to graph edges.",
+                "type": "Bool"
+            },
+            "meander_ratio": {
+                "description": "Amplitude ratio for meandering.",
+                "type": "Float"
+            },
+            "meander_noise_ratio": {
+                "description": "Noise contribution ratio for meandering.",
+                "type": "Float"
+            },
+            "meander_iterations": {
+                "description": "Number of meandering passes.",
+                "type": "Int"
+            },
+            "meander_edge_divisions": {
+                "description": "Number of subdivisions per graph edge when meandering.",
+                "type": "Int"
+            },
+            "enforce_downhill_slope": {
+                "description": "Enforce monotonic downhill elevation along graph edges (0 = off).",
+                "type": "Float"
+            },
+            "carve_river": {
+                "description": "Carve the extracted river channels into the output heightmap.",
+                "type": "Bool"
+            },
+            "width": {
+                "description": "River width at outlets.",
+                "type": "Float"
+            },
+            "headwater_width": {
+                "description": "River width at headwaters.",
+                "type": "Float"
+            },
+            "width_exponent": {
+                "description": "Exponent controlling width scaling with drainage area.",
+                "type": "Float"
+            },
+            "depth": {
+                "description": "Riverbed carving depth.",
+                "type": "Float"
+            },
+            "depth_exponent": {
+                "description": "Exponent controlling depth scaling with drainage area.",
+                "type": "Float"
+            },
+            "slope": {
+                "description": "Riverbank talus slope.",
+                "type": "Float"
+            },
+            "shoulder_height": {
+                "description": "Vertical height scale over which riverbank slope tapers.",
+                "type": "Float"
+            }
+        },
+        "ports": [
+            {
+                "caption": "input",
+                "data_type": "VirtualArray",
+                "description": "Input heightmap.",
+                "type": "in"
+            },
+            {
+                "caption": "sources",
+                "data_type": "Cloud",
+                "description": "Optional user-provided river source points.",
+                "type": "in"
+            },
+            {
+                "caption": "rain",
+                "data_type": "VirtualArray",
+                "description": "Optional precipitation/runoff weight map.",
+                "type": "in"
+            },
+            {
+                "caption": "output",
+                "data_type": "VirtualArray",
+                "description": "Heightmap with carved river network.",
+                "type": "out"
+            },
+            {
+                "caption": "water_depth",
+                "data_type": "VirtualArray",
+                "description": "Carved river water depth.",
+                "type": "out"
+            }
+        ]
+    },
     "Falloff": {
         "category": "Boundaries",
         "description": "Falloff is an operator that enforces values close to zero at the domain edges.",

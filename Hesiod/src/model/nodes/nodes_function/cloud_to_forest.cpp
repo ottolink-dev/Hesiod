@@ -34,7 +34,14 @@ void setup_cloud_to_forest_node(BaseNode &node)
   // --- Attributes
 
   add_int(node, A_SPECIES_ID, "Species ID", 0, 0, INT_MAX);
-  add_float(node, A_DEFAULT_RADIUS, "Default Radius", 0.001f, 1e-5f, 1.0f, "{:.2e}", true);
+  add_float(node,
+            A_DEFAULT_RADIUS,
+            "Default Radius",
+            0.001f,
+            1e-5f,
+            1.0f,
+            "{:.2e}",
+            true);
 }
 
 void compute_cloud_to_forest_node(BaseNode &node)

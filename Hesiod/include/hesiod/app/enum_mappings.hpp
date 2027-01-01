@@ -11,6 +11,7 @@
 #include "highmap/erosion.hpp"
 #include "highmap/filters.hpp"
 #include "highmap/geometry/cloud.hpp"
+#include "highmap/hydrology/river_network.hpp"
 #include "highmap/kernels.hpp"
 #include "highmap/local_metrics.hpp"
 #include "highmap/math.hpp"
@@ -184,6 +185,11 @@ static struct EnumMappings
       {"union", MaskCombineMethod::UNION},
       {"intersection", MaskCombineMethod::INTERSECTION},
       {"exclusion", MaskCombineMethod::EXCLUSION}};
+
+  const std::map<std::string, int> lake_handling_map = {
+      {"Stop at Lake", static_cast<int>(hmap::LakeHandling::STOP_AT_LAKE)},
+      {"Breach Through", static_cast<int>(hmap::LakeHandling::BREACH_THROUGH)},
+  };
 
   const std::map<std::string, int> min_max_kernel_map = {
       {"Disk", static_cast<int>(hmap::MinMaxKernel::DISK)},

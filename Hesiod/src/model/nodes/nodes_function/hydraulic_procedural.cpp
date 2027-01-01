@@ -44,6 +44,8 @@ constexpr const char *A_APPLY_DEPOSITION          = "apply_deposition";
 constexpr const char *A_DEPOSITION_STRENGTH       = "deposition_strength";
 constexpr const char *A_ENABLE_DEFAULT_NOISE      = "enable_default_noise";
 constexpr const char *A_NOISE_AMP                 = "noise_amp";
+constexpr const char *A_RIDGE_SHARPENING          = "ridge_sharpening";
+constexpr const char *A_RIDGE_REVERSE             = "ridge_reverse";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -92,6 +94,8 @@ void setup_hydraulic_procedural_node(BaseNode &node)
   node.set_current_category("Noise");
   add_bool(node, A_ENABLE_DEFAULT_NOISE, "Enable Base Noise", true);
   add_float(node, A_NOISE_AMP, "Noise Amplitude", 0.005f, 0.0001f, 0.1f, "{:.2e}", true);
+  add_float(node, A_RIDGE_SHARPENING, "Ridge Sharpening", 0.f, 0.f, 1.f);
+  add_bool(node, A_RIDGE_REVERSE, "Reverse Ridge Sharpening", false);
   // clang-format on
 
   set_enabled_by(node, A_APPLY_DEPOSITION, {A_DEPOSITION_STRENGTH});
@@ -152,6 +156,8 @@ void compute_hydraulic_procedural_node(BaseNode &node)
       float                deposition_strength;
       bool                 enable_default_noise;
       float                noise_amp;
+      float                ridge_sharpening;
+      bool                 ridge_reverse;
     };
 
     const float talus = node.val_talus(A_TALUS_REF);
@@ -176,6 +182,8 @@ void compute_hydraulic_procedural_node(BaseNode &node)
         .deposition_strength       = node.val<float>(A_DEPOSITION_STRENGTH),
         .enable_default_noise      = node.val<bool>(A_ENABLE_DEFAULT_NOISE),
         .noise_amp                 = node.val<float>(A_NOISE_AMP),
+        .ridge_sharpening          = node.val<float>(A_RIDGE_SHARPENING),
+        .ridge_reverse             = node.val<bool>(A_RIDGE_REVERSE),
     };
   }();
 
@@ -224,6 +232,8 @@ void compute_hydraulic_procedural_node(BaseNode &node)
                                             params.deposition_strength,
                                             params.enable_default_noise,
                                             params.noise_amp,
+                                            params.ridge_sharpening,
+                                            params.ridge_reverse,
                                             pa_kp_multiplier,
                                             pa_angle_shift,
                                             pa_noise_x,
