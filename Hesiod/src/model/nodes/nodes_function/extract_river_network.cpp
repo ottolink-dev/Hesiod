@@ -94,7 +94,7 @@ void setup_extract_river_network_node(BaseNode &node)
   add_bool(node, A_USE_SEA_LEVEL, "Use Sea Level", false);
   add_float(node, A_SEA_LEVEL, "Sea Level", 0.f, -1.f, 1.f);
   add_bool(node, A_SEED_BORDERS, "Seed Borders", true);
-  add_float(node, A_STOCHASTIC_EXPONENT, "Stochastic Exponent", 0.f, 0.f, 4.f);
+  add_float(node, A_STOCHASTIC_EXPONENT, "Stochastic Exponent", 1.f, 0.f, 4.f);
   add_enum(node, A_LAKE_HANDLING, "Lake Handling", enum_mappings.lake_handling_map, "Breach Through");
 
   node.set_current_category("Channel Extraction");
