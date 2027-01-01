@@ -34,6 +34,8 @@ constexpr const char *A_FLOW_ACC_EXPONENT_DEPO = "flow_acc_exponent_depo";
 constexpr const char *A_FLOW_ROUTING_EXPONENT  = "flow_routing_exponent";
 constexpr const char *A_THERMAL_WEIGHT         = "thermal_weight";
 constexpr const char *A_DEPOSITION_WEIGHT      = "deposition_weight";
+constexpr const char *A_RIDGE_SHARPENING       = "ridge_sharpening";
+constexpr const char *A_RIDGE_REVERSE          = "ridge_reverse";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -70,6 +72,8 @@ void setup_hydraulic_schott_node(BaseNode &node)
   node.set_current_category("Talus Slope");
   add_float(node, A_TALUS, "Talus Slope", 2.f, 0.f, 10.f);
   add_bool(node, A_SCALE_TALUS, "Scale Talus with Elevation", false);
+  add_float(node, A_RIDGE_SHARPENING, "Ridge Sharpening", 0.f, 0.f, 1.f);
+  add_bool(node, A_RIDGE_REVERSE, "Reverse Ridge Sharpening", false);
   // clang-format on
 
   setup_normalize_during_processing_attribute(node);
@@ -118,6 +122,8 @@ void compute_hydraulic_schott_node(BaseNode &node)
   const auto flow_acc_exponent      = node.val<float>(A_FLOW_ACC_EXPONENT);
   const auto flow_acc_exponent_depo = node.val<float>(A_FLOW_ACC_EXPONENT_DEPO);
   const auto flow_routing_exponent  = node.val<float>(A_FLOW_ROUTING_EXPONENT);
+  const auto ridge_sharpening       = node.val<float>(A_RIDGE_SHARPENING);
+  const auto ridge_reverse          = node.val<bool>(A_RIDGE_REVERSE);
   const auto thermal_weight         = node.val<float>(A_THERMAL_WEIGHT);
   const auto deposition_weight      = node.val<float>(A_DEPOSITION_WEIGHT);
   const auto scale_talus            = node.val<bool>(A_SCALE_TALUS);
@@ -169,6 +175,8 @@ void compute_hydraulic_schott_node(BaseNode &node)
                                     flow_routing_exponent,
                                     thermal_weight,
                                     deposition_weight,
+                                    ridge_sharpening,
+                                    ridge_reverse,
                                     pa_flow_map);
       },
       node.cfg().cm_gpu);

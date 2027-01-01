@@ -33,6 +33,8 @@ constexpr const char *A_KW_MULTIPLIER      = "kw_multiplier";
 constexpr const char *A_LACUNARITY         = "lacunarity";
 constexpr const char *A_OCTAVES            = "octaves";
 constexpr const char *A_PERSISTENCE        = "persistence";
+constexpr const char *A_RIDGE_REVERSE      = "ridge_reverse";
+constexpr const char *A_RIDGE_SHARPENING   = "ridge_sharpening";
 constexpr const char *A_SEED               = "seed";
 constexpr const char *A_SLOPE_STRENGTH     = "slope_strength";
 constexpr const char *A_Z_CUT_MAX          = "z_cut_max";
@@ -71,6 +73,8 @@ void setup_gavoronoise_node(BaseNode &node)
   add_int(node, A_OCTAVES, "Octaves", 8, 0, 32);
   add_float(node, A_PERSISTENCE, "Persistence", 0.4f, 0.f, 1.f);
   add_float(node, A_LACUNARITY, "Lacunarity", 2.f, 0.01f, 4.f);
+  add_float(node, A_RIDGE_SHARPENING, "Ridge Sharpening", 0.1f, 0.f, 1.f);
+  add_bool(node, A_RIDGE_REVERSE, "Reverse Ridge Sharpening", false);
 
   setup_post_process_heightmap_attributes(node,
                                           {.add_mix = false, .remap_active_state = true});
@@ -116,6 +120,8 @@ void compute_gavoronoise_node(BaseNode &node)
                                          node.val<int>(A_OCTAVES),
                                          node.val<float>(A_PERSISTENCE),
                                          node.val<float>(A_LACUNARITY),
+                                         node.val<float>(A_RIDGE_SHARPENING),
+                                         node.val<bool>(A_RIDGE_REVERSE),
                                          pa_ctrl,
                                          pa_dx,
                                          pa_dy,

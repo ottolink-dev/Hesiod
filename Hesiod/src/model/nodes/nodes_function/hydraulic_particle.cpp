@@ -260,6 +260,8 @@ void compute_hydraulic_particle_node(BaseNode &node)
                                                          weight,
                                                          persistence,
                                                          lacunarity,
+                                                         0.f,
+                                                         false,
                                                          nullptr,
                                                          nullptr,
                                                          nullptr,

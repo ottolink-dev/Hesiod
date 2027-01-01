@@ -25,16 +25,18 @@ constexpr const char *P_ANGLE   = "angle";
 constexpr const char *P_NOISE_X = "noise_x";
 constexpr const char *P_NOISE_Y = "noise_y";
 
-constexpr const char *A_SEED            = "seed";
-constexpr const char *A_KP_GLOBAL       = "kp_global";
-constexpr const char *A_ANGLE_SHIFT     = "angle_shift";
-constexpr const char *A_OCTAVES         = "octaves";
-constexpr const char *A_WEIGHT          = "weight";
-constexpr const char *A_PERSISTENCE     = "persistence";
-constexpr const char *A_LACUNARITY      = "lacunarity";
-constexpr const char *A_PROFILE         = "profile";
-constexpr const char *A_DELTA           = "delta";
-constexpr const char *A_PHASE_SMOOTHING = "phase_smoothing";
+constexpr const char *A_SEED             = "seed";
+constexpr const char *A_KP_GLOBAL        = "kp_global";
+constexpr const char *A_ANGLE_SHIFT      = "angle_shift";
+constexpr const char *A_OCTAVES          = "octaves";
+constexpr const char *A_WEIGHT           = "weight";
+constexpr const char *A_PERSISTENCE      = "persistence";
+constexpr const char *A_LACUNARITY       = "lacunarity";
+constexpr const char *A_PROFILE          = "profile";
+constexpr const char *A_DELTA            = "delta";
+constexpr const char *A_PHASE_SMOOTHING  = "phase_smoothing";
+constexpr const char *A_RIDGE_SHARPENING = "ridge_sharpening";
+constexpr const char *A_RIDGE_REVERSE    = "ridge_reverse";
 
 // -----------------------------------------------------------------------------
 // Setup
@@ -64,6 +66,8 @@ void setup_phasor_node(BaseNode &node)
   add_float(node, A_LACUNARITY, "Lacunarity", 2.f, 0.01f, 4.f);
   add_float(node, A_DELTA, "Profile Sharpness", 3.f, 0.001f, 100.f, "{:.2e}", true);
   add_float(node, A_PHASE_SMOOTHING, "Phase Transition Smoothing", 10.f, 0.001f, 100.f, "{:.2e}", true);
+  add_float(node, A_RIDGE_SHARPENING, "Ridge Sharpening", 0.f, 0.f, 1.f);
+  add_bool(node, A_RIDGE_REVERSE, "Reverse Ridge Sharpening", false);
   // clang-format on
 
   // --- Attribute(s) order
@@ -103,6 +107,8 @@ void compute_phasor_node(BaseNode &node)
   const auto lacunarity       = node.val<float>(A_LACUNARITY);
   const auto delta            = node.val<float>(A_DELTA);
   const auto phase_smoothing  = node.val<float>(A_PHASE_SMOOTHING);
+  const auto ridge_sharpening = node.val<float>(A_RIDGE_SHARPENING);
+  const auto ridge_reverse    = node.val<bool>(A_RIDGE_REVERSE);
   // clang-format on
 
   constexpr float normalization = 1.f;
@@ -132,6 +138,8 @@ void compute_phasor_node(BaseNode &node)
                                         {1.f, 1.f},
                                         delta,
                                         phase_smoothing,
+                                        ridge_sharpening,
+                                        ridge_reverse,
                                         pa_angle,
                                         pa_noise_x,
                                         pa_noise_y,

@@ -17,11 +17,12 @@ namespace hesiod
 // Ports & Attributes
 // -----------------------------------------------------------------------------
 
-constexpr const char *P_DX   = "dx";
-constexpr const char *P_DY   = "dy";
-constexpr const char *P_CTRL = "control";
-constexpr const char *P_ENV  = "envelope";
-constexpr const char *P_OUT  = "output";
+constexpr const char *P_DX    = "dx";
+constexpr const char *P_DY    = "dy";
+constexpr const char *P_CTRL  = "control";
+constexpr const char *P_ANGLE = "angle";
+constexpr const char *P_ENV   = "envelope";
+constexpr const char *P_OUT   = "output";
 
 constexpr const char *A_NOISE_TYPE     = "noise_type";
 constexpr const char *A_KW             = "kw";
@@ -68,6 +69,7 @@ void setup_coherent_noise_node(BaseNode &node)
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_DX);
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_DY);
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_CTRL);
+  node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_ANGLE);
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_ENV);
   node.add_port<hmap::VirtualArray>(gnode::PortType::OUT, P_OUT, CONFIG(node));
 
@@ -290,11 +292,12 @@ void compute_coherent_noise_node(BaseNode &node)
 
   // --- Inputs / Outputs
 
-  auto *p_dx   = node.get_value_ref<hmap::VirtualArray>(P_DX);
-  auto *p_dy   = node.get_value_ref<hmap::VirtualArray>(P_DY);
-  auto *p_ctrl = node.get_value_ref<hmap::VirtualArray>(P_CTRL);
-  auto *p_env  = node.get_value_ref<hmap::VirtualArray>(P_ENV);
-  auto *p_out  = node.get_value_ref<hmap::VirtualArray>(P_OUT);
+  auto *p_dx    = node.get_value_ref<hmap::VirtualArray>(P_DX);
+  auto *p_dy    = node.get_value_ref<hmap::VirtualArray>(P_DY);
+  auto *p_ctrl  = node.get_value_ref<hmap::VirtualArray>(P_CTRL);
+  auto *p_angle = node.get_value_ref<hmap::VirtualArray>(P_ANGLE);
+  auto *p_env   = node.get_value_ref<hmap::VirtualArray>(P_ENV);
+  auto *p_out   = node.get_value_ref<hmap::VirtualArray>(P_OUT);
 
   // --- Current group
 
@@ -331,14 +334,14 @@ void compute_coherent_noise_node(BaseNode &node)
     const auto periodic   = node.val<bool>(A_PERIODIC);
 
     hmap::for_each_tile(
-        {p_dx, p_dy, p_ctrl},
+        {p_dx, p_dy, p_ctrl, p_angle},
         {p_out},
         [&](std::vector<const hmap::Array *> p_arrays_in,
             std::vector<hmap::Array *>       p_arrays_out,
             const hmap::UvTile              &region)
         {
-          auto [pa_dx, pa_dy, pa_ctrl] = unpack<3>(p_arrays_in);
-          auto [pa_out]                = unpack<1>(p_arrays_out);
+          auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
+          auto [pa_out]                          = unpack<1>(p_arrays_out);
 
           // When periodic, snap kw to integer cells so the lattice wrap
           // aligns with the noise frequency and the result tiles
@@ -370,7 +373,8 @@ void compute_coherent_noise_node(BaseNode &node)
                                          period,
                                          angle,
                                          stretch,
-                                         stretch_decay);
+                                         stretch_decay,
+                                         pa_angle);
         },
         node.cfg().cm_gpu);
   }
@@ -384,14 +388,14 @@ void compute_coherent_noise_node(BaseNode &node)
     const auto bias_strength  = node.val<float>(A_BIAS_STRENGTH);
 
     hmap::for_each_tile(
-        {p_dx, p_dy, p_ctrl},
+        {p_dx, p_dy, p_ctrl, p_angle},
         {p_out},
         [&](std::vector<const hmap::Array *> p_arrays_in,
             std::vector<hmap::Array *>       p_arrays_out,
             const hmap::UvTile              &region)
         {
-          auto [pa_dx, pa_dy, pa_ctrl] = unpack<3>(p_arrays_in);
-          auto [pa_out]                = unpack<1>(p_arrays_out);
+          auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
+          auto [pa_out]                          = unpack<1>(p_arrays_out);
 
           *pa_out = hmap::gpu::noise_slope(noise_type,
                                            region.shape,
@@ -413,7 +417,8 @@ void compute_coherent_noise_node(BaseNode &node)
                                            glm::ivec2(0, 0),
                                            angle,
                                            stretch,
-                                           stretch_decay);
+                                           stretch_decay,
+                                           pa_angle);
         },
         node.cfg().cm_gpu);
   }
@@ -423,14 +428,14 @@ void compute_coherent_noise_node(BaseNode &node)
     const auto k_smoothing = node.val<float>(A_K_SMOOTHING);
 
     hmap::for_each_tile(
-        {p_dx, p_dy, p_ctrl},
+        {p_dx, p_dy, p_ctrl, p_angle},
         {p_out},
         [&](std::vector<const hmap::Array *> p_arrays_in,
             std::vector<hmap::Array *>       p_arrays_out,
             const hmap::UvTile              &region)
         {
-          auto [pa_dx, pa_dy, pa_ctrl] = unpack<3>(p_arrays_in);
-          auto [pa_out]                = unpack<1>(p_arrays_out);
+          auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
+          auto [pa_out]                          = unpack<1>(p_arrays_out);
 
           *pa_out = hmap::noise_ridged(noise_type,
                                        region.shape,
@@ -447,7 +452,8 @@ void compute_coherent_noise_node(BaseNode &node)
                                        region.uv_rect,
                                        angle,
                                        stretch,
-                                       stretch_decay);
+                                       stretch_decay,
+                                       pa_angle);
         },
         node.cfg().cm_cpu);
   }
@@ -457,14 +463,14 @@ void compute_coherent_noise_node(BaseNode &node)
     const auto gradient_scale = node.val<float>(A_GRADIENT_SCALE);
 
     hmap::for_each_tile(
-        {p_dx, p_dy, p_ctrl},
+        {p_dx, p_dy, p_ctrl, p_angle},
         {p_out},
         [&](std::vector<const hmap::Array *> p_arrays_in,
             std::vector<hmap::Array *>       p_arrays_out,
             const hmap::UvTile              &region)
         {
-          auto [pa_dx, pa_dy, pa_ctrl] = unpack<3>(p_arrays_in);
-          auto [pa_out]                = unpack<1>(p_arrays_out);
+          auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
+          auto [pa_out]                          = unpack<1>(p_arrays_out);
 
           *pa_out = hmap::noise_iq(noise_type,
                                    region.shape,
@@ -481,7 +487,8 @@ void compute_coherent_noise_node(BaseNode &node)
                                    region.uv_rect,
                                    angle,
                                    stretch,
-                                   stretch_decay);
+                                   stretch_decay,
+                                   pa_angle);
         },
         node.cfg().cm_cpu);
   }
@@ -494,14 +501,14 @@ void compute_coherent_noise_node(BaseNode &node)
     const auto damp_scale = node.val<float>(A_DAMP_SCALE);
 
     hmap::for_each_tile(
-        {p_dx, p_dy, p_ctrl},
+        {p_dx, p_dy, p_ctrl, p_angle},
         {p_out},
         [&](std::vector<const hmap::Array *> p_arrays_in,
             std::vector<hmap::Array *>       p_arrays_out,
             const hmap::UvTile              &region)
         {
-          auto [pa_dx, pa_dy, pa_ctrl] = unpack<3>(p_arrays_in);
-          auto [pa_out]                = unpack<1>(p_arrays_out);
+          auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
+          auto [pa_out]                          = unpack<1>(p_arrays_out);
 
           *pa_out = hmap::noise_jordan(noise_type,
                                        region.shape,
@@ -521,7 +528,8 @@ void compute_coherent_noise_node(BaseNode &node)
                                        region.uv_rect,
                                        angle,
                                        stretch,
-                                       stretch_decay);
+                                       stretch_decay,
+                                       pa_angle);
         },
         node.cfg().cm_cpu);
   }
@@ -530,14 +538,14 @@ void compute_coherent_noise_node(BaseNode &node)
     const auto mu = node.val<float>(A_MU);
 
     hmap::for_each_tile(
-        {p_dx, p_dy, p_ctrl},
+        {p_dx, p_dy, p_ctrl, p_angle},
         {p_out},
         [&](std::vector<const hmap::Array *> p_arrays_in,
             std::vector<hmap::Array *>       p_arrays_out,
             const hmap::UvTile              &region)
         {
-          auto [pa_dx, pa_dy, pa_ctrl] = unpack<3>(p_arrays_in);
-          auto [pa_out]                = unpack<1>(p_arrays_out);
+          auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
+          auto [pa_out]                          = unpack<1>(p_arrays_out);
 
           *pa_out = hmap::noise_parberry(region.shape,
                                          kw,
@@ -553,7 +561,8 @@ void compute_coherent_noise_node(BaseNode &node)
                                          region.uv_rect,
                                          angle,
                                          stretch,
-                                         stretch_decay);
+                                         stretch_decay,
+                                         pa_angle);
         },
         node.cfg().cm_cpu);
   }
@@ -562,14 +571,14 @@ void compute_coherent_noise_node(BaseNode &node)
     const auto noise_type = node.val_enum<hmap::NoiseType>(A_NOISE_TYPE);
 
     hmap::for_each_tile(
-        {p_dx, p_dy, p_ctrl},
+        {p_dx, p_dy, p_ctrl, p_angle},
         {p_out},
         [&](std::vector<const hmap::Array *> p_arrays_in,
             std::vector<hmap::Array *>       p_arrays_out,
             const hmap::UvTile              &region)
         {
-          auto [pa_dx, pa_dy, pa_ctrl] = unpack<3>(p_arrays_in);
-          auto [pa_out]                = unpack<1>(p_arrays_out);
+          auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
+          auto [pa_out]                          = unpack<1>(p_arrays_out);
 
           *pa_out = hmap::noise_pingpong(noise_type,
                                          region.shape,
@@ -585,7 +594,8 @@ void compute_coherent_noise_node(BaseNode &node)
                                          region.uv_rect,
                                          angle,
                                          stretch,
-                                         stretch_decay);
+                                         stretch_decay,
+                                         pa_angle);
         },
         node.cfg().cm_cpu);
   }
@@ -595,14 +605,14 @@ void compute_coherent_noise_node(BaseNode &node)
     const auto warp_scale = node.val<float>(A_WARP_SCALE);
 
     hmap::for_each_tile(
-        {p_dx, p_dy, p_ctrl},
+        {p_dx, p_dy, p_ctrl, p_angle},
         {p_out},
         [&](std::vector<const hmap::Array *> p_arrays_in,
             std::vector<hmap::Array *>       p_arrays_out,
             const hmap::UvTile              &region)
         {
-          auto [pa_dx, pa_dy, pa_ctrl] = unpack<3>(p_arrays_in);
-          auto [pa_out]                = unpack<1>(p_arrays_out);
+          auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
+          auto [pa_out]                          = unpack<1>(p_arrays_out);
 
           *pa_out = hmap::noise_swiss(noise_type,
                                       region.shape,
@@ -619,7 +629,8 @@ void compute_coherent_noise_node(BaseNode &node)
                                       region.uv_rect,
                                       angle,
                                       stretch,
-                                      stretch_decay);
+                                      stretch_decay,
+                                      pa_angle);
         },
         node.cfg().cm_cpu);
   }
