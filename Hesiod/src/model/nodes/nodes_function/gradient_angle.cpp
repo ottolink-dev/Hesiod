@@ -31,8 +31,9 @@ void setup_gradient_angle_node(BaseNode &node)
   // attribute(s)
   add_float(node, A_SMOOTHING_RADIUS, "smoothing_radius", 0.f, 0.f, 0.2f);
 
-  setup_post_process_heightmap_attributes(node,
-                                          {.add_mix = false, .remap_active_state = true});
+  setup_post_process_heightmap_attributes(
+      node,
+      {.add_mix = false, .remap_active_state = false});
 }
 
 void compute_gradient_angle_node(BaseNode &node)

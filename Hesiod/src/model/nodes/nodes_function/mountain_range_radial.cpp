@@ -46,7 +46,7 @@ void setup_mountain_range_radial_node(BaseNode &node)
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_CONTROL);
   node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_ENVELOPE);
   node.add_port<hmap::VirtualArray>(gnode::PortType::OUT, P_OUT, CONFIG(node));
-  node.add_port<hmap::VirtualArray>(gnode::PortType::IN, P_ANGLE);
+  node.add_port<hmap::VirtualArray>(gnode::PortType::OUT, P_ANGLE, CONFIG(node));
 
   // attribute(s)
   add_wavenumber(node, A_KW, "kw", glm::vec2(4.f, 4.f), 0.f, FLT_MAX, true);
@@ -79,14 +79,14 @@ void compute_mountain_range_radial_node(BaseNode &node)
   hmap::VirtualArray *p_angle = node.get_value_ref<hmap::VirtualArray>(P_ANGLE);
 
   hmap::for_each_tile(
-      {p_ctrl, p_dx, p_dy, p_angle},
-      {p_out},
+      {p_ctrl, p_dx, p_dy},
+      {p_out, p_angle},
       [&node](std::vector<const hmap::Array *> p_arrays_in,
               std::vector<hmap::Array *>       p_arrays_out,
               const hmap::UvTile              &region)
       {
-        auto [pa_ctrl, pa_dx, pa_dy, pa_angle] = unpack<4>(p_arrays_in);
-        auto [pa_out]                          = unpack<1>(p_arrays_out);
+        auto [pa_ctrl, pa_dx, pa_dy] = unpack<3>(p_arrays_in);
+        auto [pa_out, pa_angle]      = unpack<2>(p_arrays_out);
 
         *pa_out = hmap::gpu::mountain_range_radial(region.shape,
                                                    node.val_wavenumber(A_KW),
@@ -108,6 +108,9 @@ void compute_mountain_range_radial_node(BaseNode &node)
                                                    region.uv_rect);
       },
       node.cfg().cm_gpu);
+
+  if (p_angle)
+    p_angle->sync_overlap_buffers();
 
   // post-process
   post_apply_enveloppe(node, *p_out, p_env);

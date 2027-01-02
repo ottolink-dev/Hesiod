@@ -1,6 +1,7 @@
 /* Copyright (c) 2023 Otto Link. Distributed under the terms of the GNU General
  * Public License. The full license is in the file LICENSE, distributed with
  * this software. */
+#include "highmap/math/constants.hpp"
 #include "highmap/opencl/gpu_opencl.hpp"
 #include "highmap/primitives.hpp"
 
@@ -343,6 +344,15 @@ void compute_coherent_noise_node(BaseNode &node)
           auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
           auto [pa_out]                          = unpack<1>(p_arrays_out);
 
+          hmap::Array        angle_deg;
+          const hmap::Array *pa_angle_deg = nullptr;
+
+          if (pa_angle)
+          {
+            angle_deg    = (*pa_angle) * hmap::cte::rad_to_deg;
+            pa_angle_deg = &angle_deg;
+          }
+
           // When periodic, snap kw to integer cells so the lattice wrap
           // aligns with the noise frequency and the result tiles
           // seamlessly.
@@ -374,7 +384,7 @@ void compute_coherent_noise_node(BaseNode &node)
                                          angle,
                                          stretch,
                                          stretch_decay,
-                                         pa_angle);
+                                         pa_angle_deg);
         },
         node.cfg().cm_gpu);
   }
@@ -397,6 +407,15 @@ void compute_coherent_noise_node(BaseNode &node)
           auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
           auto [pa_out]                          = unpack<1>(p_arrays_out);
 
+          hmap::Array        angle_deg;
+          const hmap::Array *pa_angle_deg = nullptr;
+
+          if (pa_angle)
+          {
+            angle_deg    = (*pa_angle) * hmap::cte::rad_to_deg;
+            pa_angle_deg = &angle_deg;
+          }
+
           *pa_out = hmap::gpu::noise_slope(noise_type,
                                            region.shape,
                                            kw,
@@ -418,7 +437,7 @@ void compute_coherent_noise_node(BaseNode &node)
                                            angle,
                                            stretch,
                                            stretch_decay,
-                                           pa_angle);
+                                           pa_angle_deg);
         },
         node.cfg().cm_gpu);
   }
@@ -437,6 +456,15 @@ void compute_coherent_noise_node(BaseNode &node)
           auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
           auto [pa_out]                          = unpack<1>(p_arrays_out);
 
+          hmap::Array        angle_deg;
+          const hmap::Array *pa_angle_deg = nullptr;
+
+          if (pa_angle)
+          {
+            angle_deg    = (*pa_angle) * hmap::cte::rad_to_deg;
+            pa_angle_deg = &angle_deg;
+          }
+
           *pa_out = hmap::noise_ridged(noise_type,
                                        region.shape,
                                        kw,
@@ -453,7 +481,7 @@ void compute_coherent_noise_node(BaseNode &node)
                                        angle,
                                        stretch,
                                        stretch_decay,
-                                       pa_angle);
+                                       pa_angle_deg);
         },
         node.cfg().cm_cpu);
   }
@@ -472,6 +500,15 @@ void compute_coherent_noise_node(BaseNode &node)
           auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
           auto [pa_out]                          = unpack<1>(p_arrays_out);
 
+          hmap::Array        angle_deg;
+          const hmap::Array *pa_angle_deg = nullptr;
+
+          if (pa_angle)
+          {
+            angle_deg    = (*pa_angle) * hmap::cte::rad_to_deg;
+            pa_angle_deg = &angle_deg;
+          }
+
           *pa_out = hmap::noise_iq(noise_type,
                                    region.shape,
                                    kw,
@@ -488,7 +525,7 @@ void compute_coherent_noise_node(BaseNode &node)
                                    angle,
                                    stretch,
                                    stretch_decay,
-                                   pa_angle);
+                                   pa_angle_deg);
         },
         node.cfg().cm_cpu);
   }
@@ -510,6 +547,15 @@ void compute_coherent_noise_node(BaseNode &node)
           auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
           auto [pa_out]                          = unpack<1>(p_arrays_out);
 
+          hmap::Array        angle_deg;
+          const hmap::Array *pa_angle_deg = nullptr;
+
+          if (pa_angle)
+          {
+            angle_deg    = (*pa_angle) * hmap::cte::rad_to_deg;
+            pa_angle_deg = &angle_deg;
+          }
+
           *pa_out = hmap::noise_jordan(noise_type,
                                        region.shape,
                                        kw,
@@ -529,7 +575,7 @@ void compute_coherent_noise_node(BaseNode &node)
                                        angle,
                                        stretch,
                                        stretch_decay,
-                                       pa_angle);
+                                       pa_angle_deg);
         },
         node.cfg().cm_cpu);
   }
@@ -547,6 +593,15 @@ void compute_coherent_noise_node(BaseNode &node)
           auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
           auto [pa_out]                          = unpack<1>(p_arrays_out);
 
+          hmap::Array        angle_deg;
+          const hmap::Array *pa_angle_deg = nullptr;
+
+          if (pa_angle)
+          {
+            angle_deg    = (*pa_angle) * hmap::cte::rad_to_deg;
+            pa_angle_deg = &angle_deg;
+          }
+
           *pa_out = hmap::noise_parberry(region.shape,
                                          kw,
                                          seed,
@@ -562,7 +617,7 @@ void compute_coherent_noise_node(BaseNode &node)
                                          angle,
                                          stretch,
                                          stretch_decay,
-                                         pa_angle);
+                                         pa_angle_deg);
         },
         node.cfg().cm_cpu);
   }
@@ -580,6 +635,15 @@ void compute_coherent_noise_node(BaseNode &node)
           auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
           auto [pa_out]                          = unpack<1>(p_arrays_out);
 
+          hmap::Array        angle_deg;
+          const hmap::Array *pa_angle_deg = nullptr;
+
+          if (pa_angle)
+          {
+            angle_deg    = (*pa_angle) * hmap::cte::rad_to_deg;
+            pa_angle_deg = &angle_deg;
+          }
+
           *pa_out = hmap::noise_pingpong(noise_type,
                                          region.shape,
                                          kw,
@@ -595,7 +659,7 @@ void compute_coherent_noise_node(BaseNode &node)
                                          angle,
                                          stretch,
                                          stretch_decay,
-                                         pa_angle);
+                                         pa_angle_deg);
         },
         node.cfg().cm_cpu);
   }
@@ -614,6 +678,15 @@ void compute_coherent_noise_node(BaseNode &node)
           auto [pa_dx, pa_dy, pa_ctrl, pa_angle] = unpack<4>(p_arrays_in);
           auto [pa_out]                          = unpack<1>(p_arrays_out);
 
+          hmap::Array        angle_deg;
+          const hmap::Array *pa_angle_deg = nullptr;
+
+          if (pa_angle)
+          {
+            angle_deg    = (*pa_angle) * hmap::cte::rad_to_deg;
+            pa_angle_deg = &angle_deg;
+          }
+
           *pa_out = hmap::noise_swiss(noise_type,
                                       region.shape,
                                       kw,
@@ -630,7 +703,7 @@ void compute_coherent_noise_node(BaseNode &node)
                                       angle,
                                       stretch,
                                       stretch_decay,
-                                      pa_angle);
+                                      pa_angle_deg);
         },
         node.cfg().cm_cpu);
   }
