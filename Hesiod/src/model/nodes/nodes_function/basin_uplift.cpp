@@ -6,6 +6,7 @@
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/attributes.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
+#include "hesiod/model/nodes/gpu_fallback.hpp"
 #include "hesiod/model/nodes/post_process.hpp"
 
 namespace hesiod
@@ -130,20 +131,42 @@ void compute_basin_uplift_node(BaseNode &node)
         auto [pa_in, pa_dx, pa_dy, pa_mask]   = unpack<4>(p_arrays_in);
         auto [pa_out, pa_uplift, pa_basin_id] = unpack<3>(p_arrays_out);
 
-        *pa_out = hmap::basin_uplift(*pa_in,
-                                     pa_mask,
-                                     amplitude,
-                                     seed,
-                                     prefilter_ir,
-                                     scarp_ir,
-                                     tilt_amplitude,
-                                     min_area_fraction,
-                                     invert_terrain,
-                                     fast_approx,
-                                     pa_dx,
-                                     pa_dy,
-                                     pa_uplift,
-                                     pa_basin_id);
+        // the GPU version is always exact, "fast approximation" is for the CPU
+        compute_gpu_or_cpu(
+            node,
+            [&]()
+            {
+              *pa_out = hmap::gpu::basin_uplift(*pa_in,
+                                                pa_mask,
+                                                amplitude,
+                                                seed,
+                                                prefilter_ir,
+                                                scarp_ir,
+                                                tilt_amplitude,
+                                                min_area_fraction,
+                                                invert_terrain,
+                                                pa_dx,
+                                                pa_dy,
+                                                pa_uplift,
+                                                pa_basin_id);
+            },
+            [&]()
+            {
+              *pa_out = hmap::basin_uplift(*pa_in,
+                                           pa_mask,
+                                           amplitude,
+                                           seed,
+                                           prefilter_ir,
+                                           scarp_ir,
+                                           tilt_amplitude,
+                                           min_area_fraction,
+                                           invert_terrain,
+                                           fast_approx,
+                                           pa_dx,
+                                           pa_dy,
+                                           pa_uplift,
+                                           pa_basin_id);
+            });
       },
       node.cfg().cm_single_array);
 

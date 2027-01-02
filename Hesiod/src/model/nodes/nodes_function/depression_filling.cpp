@@ -7,6 +7,7 @@
 
 #include "hesiod/logger.hpp"
 #include "hesiod/model/nodes/base_node.hpp"
+#include "hesiod/model/nodes/gpu_fallback.hpp"
 #include "hesiod/model/nodes/post_process.hpp"
 
 namespace hesiod
@@ -95,16 +96,31 @@ void compute_depression_filling_node(BaseNode &node)
         auto [pa_in]               = unpack<1>(p_arrays_in);
         auto [pa_out, pa_fill_map] = unpack<2>(p_arrays_out);
 
-        *pa_out = *pa_in;
+        auto compute_cpu = [&]()
+        {
+          *pa_out = *pa_in;
+          hmap::depression_filling_priority_flood(*pa_out,
+                                                  smoothing,
+                                                  true, // outflow_left
+                                                  true, // ...
+                                                  true, // ...
+                                                  true, // ...
+                                                  region,
+                                                  comm);
+        };
 
-        hmap::depression_filling_priority_flood(*pa_out,
-                                                smoothing,
-                                                true, // outflow_left
-                                                true, // ...
-                                                true, // ...
-                                                true, // ...
-                                                region,
-                                                comm);
+        // the tiles of the distributed algorithm exchange their borders, on the CPU
+        if (use_distributed_computation)
+          compute_cpu();
+        else
+          compute_gpu_or_cpu(
+              node,
+              [&]()
+              {
+                *pa_out = *pa_in;
+                hmap::gpu::depression_filling(*pa_out, smoothing);
+              },
+              compute_cpu);
 
         *pa_fill_map = *pa_out - *pa_in;
       },
